@@ -1,0 +1,257 @@
+import {UserError} from './settings.js';
+import {exhibits} from './surfaces.js';
+import {venueById} from './second/catalog.js';
+import {isTrail} from './second/read.js';
+
+export function begin(world){
+  const display=exhibits(world);
+  return {world,display,revision:0,location:0,focus:null,mistakes:0,closed:false,remember:false,
+    bag:new Set(),solved:new Set(),visited:new Set([0]),laid:new Set(),examined:new Map(),nudges:new Map()};
+}
+
+const requireMove=(ok,message='Nothing moves.')=>{if(!ok)throw new UserError(message,409);};
+const item=(s,id)=>s.world.items.find(a=>a.id===id);
+const station=(s,id)=>s.world.puzzles.find(p=>p.id===id);
+const face=(s,id)=>s.display.listing.get(id);
+const mounted=(s,p)=>p.need.every(k=>s.laid.has(k));
+const attached=(s,p)=>p.need.filter(k=>s.laid.has(k));
+const profile=(s,p)=>s.display.cuts[s.world.puzzles.indexOf(p)];
+const unclaimed=(s,p)=>p.gives.filter(k=>!s.bag.has(k));
+const goal=s=>s.world.puzzles[s.world.goal];
+const bearings=['North','East','South','West'];
+
+function roomRange(s){
+  const rooms=s.world.rooms,open=new Set([0]);
+  for(const id of open)for(const j of rooms[id].doors)if(!rooms[j].gate||s.bag.has(rooms[j].gate))open.add(j);
+  return open;
+}
+function brief(s){
+  const {venue:v,object,story,intro}=s.world.setting;
+  if(s.world.config.v==='2')return intro;
+  if(story==='loan')return 'The '+object+' is due back with its lender. The name on the loan card is missing.';
+  if(story==='keepsake')return 'Years ago, the staff hid the '+object+' at '+v.name+'. Today is the day to bring it back.';
+  if(story==='replica')return 'The '+object+' on display is a copy. Where is the original?';
+  return 'The '+object+' was delivered today. Nobody has seen it since.';
+}
+// No internal names such as "Crank pin" or "Key description" in the bag.
+// Physical documents can be read only after they have been picked up.
+const labels={
+  socket:'Brass fitting',alignment:'Brass tab',before:'Workshop slip',between:'Folded diagram',index:'Index leaf',
+  manual:'Illustrated card',entryMark:'Packing slip',crosswalk:'Carbon slip',caseMark:'Field note',
+  loanTrace:'Rota slip',swap:'Signed chit',conceal:'Pencil note',nozzle:'Copper end',codedLabel:'Paper band',
+  firstKey:'Pressed key',claim:'Signed sheet',footsteps:'Memo',destination:'Receipt',maker:'Ink sketch'
+};
+function portable(s,x){
+  const name=x.type==='pass'?'Staff pass':labels[x.facts[0]?.t]||x.label;
+  return {id:face(s,x.id).id,name,skin:x.type==='pass'?'pass':x.facts[0]?.t==='socket'?'gear':'paper'};
+}
+function openPaper(s,x){
+  const packet=portable(s,x);
+  if(x.type==='pass')return {...packet,text:'Staff entrance · '+s.world.setting.venue.name};
+  return {...packet,cut:s.display.cuts[x.to],facts:x.facts};
+}
+function record(s,p){
+  const e=s.world.history.events[s.world.puzzles.indexOf(p)];
+  return {time:e.summary.time,place:e.at,author:e.actor,quote:e.summary.quote,paper:e.sheet||e.record,
+    ...(e.wear?{wear:e.wear,ink:e.ink}:{}),...(e.summary.exhibit?{exhibit:e.summary.exhibit}:{})};
+}
+function assembly(s,p){
+  return {...p.board,facts:[...p.local,...p.need.flatMap(k=>item(s,k).facts)]};
+}
+function surface(s,p){
+  // Exclude captions, instructions, walkthroughs and undecided samples.
+  const {kind,title,prompt,options,...work}=assembly(s,p);
+  const masks=s.examined.get(p.id)||[];
+  work.options=options.map((o,i)=>{
+    if(work.mode==='rake')return {label:o.label,cuts:o.cuts.map((x,j)=>masks[i]&(1<<j)?x:null)};
+    if(['dust','hollow'].includes(work.mode)&&!masks[i])return {label:o.label};
+    return o;
+  });
+  return work;
+}
+function spot(s,id){
+  const {id:alias,name,skin}=face(s,id);
+  return {id:alias,name,skin};
+}
+function closeup(s){
+  const id=s.focus,p=station(s,id),x=item(s,id);
+  const shell=spot(s,id);
+  if(x)return {...shell,detail:'The flap lifts easily.',inside:[portable(s,x)]};
+  if(!p)return {...shell,detail:face(s,id).detail};
+  if(s.solved.has(id))return {...shell,leaf:true,inside:unclaimed(s,p).map(k=>portable(s,item(s,k))),
+    ...(p===goal(s)?{sealed:true}:{})};
+  if(mounted(s,p))return {...shell,board:surface(s,p)};
+  return {...shell,detail:face(s,id).detail,cut:profile(s,p),
+    ...(!attached(s,p).length?{}:{papers:attached(s,p).map(k=>openPaper(s,item(s,k)))})};
+}
+
+function ending(s){
+  const w=s.world,h=w.history,spec=w.setting;
+  if(w.config.v==='1')return h.ending;
+  const solution=goal(s),chosen=solution.expected.map(i=>solution.board.options[i]?.label);
+  const e=h.events.at(-1),a=h.events[0],people=chosen.join(' and ');
+  const findings={
+    credit:people+' paid for the '+spec.venue.piece+'. The subscription receipts agree on both names.',
+    circuit:'The electrician marks '+people+' for replacement. The other lamps pass the bench test.',
+    chain:chosen[0]+' signed first. The pressed sheets put that signature at the very bottom.',
+    relief:chosen[0]+' was at the display when the last shift ended.'
+  };
+  return {headline:spec.title,explanation:findings[spec.story]||
+      a.actor+' set the '+spec.object+' aside because of '+spec.incident.cause+'. '+
+      spec.courier+' carried it to '+e.at+', where '+e.actor+' filed it under the commission.',
+    returnText:spec.returnText};
+}
+export function view(s){
+  const {world:w,location}=s,v=w.setting.venue,here=w.rooms[location];
+  const game={config:w.config,revision:s.revision,remember:s.remember,location,
+    case:{title:w.setting.title,date:w.setting.date,venue:v.name,site:v.id,place:v.locale,
+      family:venueById.get(v.id).family,intro:brief(s)},
+    rooms:w.rooms.map(({id,name,x,y,z=0,doors})=>({id,name,x,y,z,doors})),look:here.look,detail:here.detail,
+    spots:s.display.surfaces[location].filter(k=>!s.bag.has(k)).map(id=>spot(s,id)),
+    inventory:[...s.bag].filter(k=>!s.laid.has(k)).map(k=>portable(s,item(s,k)))};
+  if(s.closed)game.ending=ending(s);else if(s.focus)game.focus=closeup(s);
+  return game;
+}
+
+function nextReachable(s){
+  const open=roomRange(s);
+  const here=s.world.rooms.filter(a=>open.has(a.id)).sort((a,b)=>(b.id===s.location)-(a.id===s.location));
+  if(s.solved.has(goal(s).id))return goal(s);
+  for(const room of here)for(const id of s.display.surfaces[room.id]){
+    const p=station(s,id),x=item(s,id);
+    if(x&&!s.bag.has(id))return x;
+    if(!p)continue;
+    if(s.solved.has(id)?unclaimed(s,p).length:p.need.every(k=>s.bag.has(k)))return p;
+  }
+  throw new Error('No available action');
+}
+const nudge={
+  keys:'Look closely at the shapes, including which way they face.',
+  objects:'There is more to the surface than its first appearance.',
+  paper:'Look at the paper itself before reading what is on it.',
+  maps:'Check the viewpoint of each item on the table.',
+  order:'Look for a part that can only meet one other part.',
+  logic:'Keep the ideas you can rule out separate from the ones that are still possible.',
+  words:'Is there anything on the paper that changes how you read it?',
+  numbers:'What exactly is included in each figure?'
+};
+function answerText(p){
+  const {selection,options}=p.board;
+  if(selection==='turns'){
+    return p.expected.map((v,i)=>{
+      const o=options[i],sides=[bearings[v],bearings[(v+(o.straight?2:1))%4]];
+      return o.label+' · '+sides.join(' to ');
+    }).join('. ')+'.';
+  }
+  return p.expected.map(x=>options[x].label).join(selection==='set'?' + ':' → ')+'.';
+}
+function clue(s,input){
+  const {step,confirm}=input;
+  requireMove([1,2,3].includes(step)&& (step!==3||confirm===true),'Choose a hint level.');
+  const focus=station(s,s.focus);
+  const target=focus&&!s.solved.has(focus.id)?focus:nextReachable(s);
+  const onTable=focus===target&&!s.solved.has(focus.id);
+  const key=(onTable?'desk':'room')+target.id+(onTable?attached(s,focus).length:'');
+  const previous=s.nudges.get(key)||0;
+  requireMove(step<=previous+1,'Start with the first hint.');
+  let lines;
+  if(onTable&&mounted(s,focus)){
+    const {kind,mode}=focus.board;
+    lines=[{sorter:'The side pocket is more important than it looks.',rake:'Try changing the direction of the light.',
+      fold:'Where is the thickness of the paper greatest?',circuit:'Consider what each test actually rules out.',
+      relief:'The staff are moving. The post stays put.',sweep:'Corners can be more restrictive than they look.',
+      table:'One scrap has an extra detail.',chain:'Which side of the paper was marked?'}[mode]||nudge[kind],
+      focus.hints[1],answerText(focus)];
+  }else if(onTable){
+    const awaiting=focus.need.map(k=>item(s,k)).filter(x=>!s.laid.has(x.id));
+    const present=awaiting.find(x=>s.bag.has(x.id));
+    const next=present||nextReachable(s);
+    lines=['Look at the torn edge under the clip.',
+      present?'The edge continues onto a piece in your bag. Compare the outlines.':
+        'Spend a little time in '+s.world.rooms[next.room].name+'.',
+      present?'Open the '+portable(s,present).name+' in your bag and lay it here.':
+        'Examine the '+face(s,next.id).name+' in '+s.world.rooms[next.room].name+'.'];
+  }else{
+    const room=s.world.rooms[target.room].name;
+    lines=[s.solved.has(target.id)?'Look again inside something you have already opened.':
+      'Try opening one ordinary object and staying with it for a moment.',
+      'Spend a moment in '+room+'.',
+      'Examine the '+face(s,target.id).name+' in '+room+'.'];
+  }
+  s.nudges.set(key,Math.max(previous,step));
+  return {type:'hint',step,text:lines[step-1]};
+}
+function attempt(s,p,choice){
+  const {selection,options,count,mode}=p.board;
+  const trail=selection==='trail',turns=selection==='turns';
+  if(!Array.isArray(choice)||!choice.length||choice.length>(trail?48:options.length)||
+    (count!==null&&count!==choice.length)||(!turns&&!trail&&new Set(choice).size!==choice.length)||
+    choice.some((i,j)=>!Number.isInteger(i)||i<0||i>=(turns?(options[j].straight?2:4):options.length)))
+    throw new UserError('That arrangement is incomplete.');
+  const a=selection==='set'?[...choice].sort((x,y)=>x-y):choice;
+  if(['dust','hollow','rake'].includes(mode)){
+    const marks=s.examined.get(p.id)||[];
+    requireMove(a.every(i=>marks[i]));
+  }
+  const ok=trail?isTrail(assembly(s,p),a):a.length===p.expected.length&&a.every((x,i)=>x===p.expected[i]);
+  if(!ok){s.mistakes++;return {type:'retry'};}
+  s.solved.add(p.id);
+  return {type:'opened'};
+}
+function sample(s,p,input){
+  const {index,side}=input,{mode,options}=p.board;
+  requireMove(['dust','hollow','rake'].includes(mode)&&Number.isInteger(index)&&(!!options[index]||(index===-1&&mode==='rake')));
+  requireMove(mode!=='rake'||(Number.isInteger(side)&&side>=0&&side<4));
+  const samples=s.examined.get(p.id)||options.map(()=>0);
+  if(index===-1)samples.forEach((_,i)=>{samples[i]|=1<<side;});
+  else samples[index]|=1<<(mode==='rake'?side:0);
+  s.examined.set(p.id,samples);
+}
+export function play(s,input){
+  if(!input||typeof input!=='object'||Array.isArray(input))throw new UserError('Use a case action.');
+  const {cmd,revision,id}=input;
+  if(cmd==='resume')return {event:{type:'resume'},game:view(s)};
+  requireMove(revision===s.revision,'This case has changed. Reopen it to continue.');
+  requireMove(!s.closed,'This case has been closed.');
+  let event={type:cmd};
+  const key=s.display.internal.get(id),p=station(s,s.focus),x=item(s,key);
+  switch(cmd){
+    case 'go':
+      requireMove(Number.isInteger(id)&&roomRange(s).has(id),'The door stays shut.');
+      s.location=id;s.visited.add(id);s.focus=null;break;
+    case 'inspect':
+      requireMove(s.display.surfaces[s.location].includes(key)&&!s.bag.has(key));
+      s.focus=key;break;
+    case 'back':s.focus=null;break;
+    case 'read':
+      requireMove(x&&s.bag.has(key));
+      event.paper=openPaper(s,x);break;
+    case 'take':
+      requireMove(x&&!s.bag.has(key)&&
+        (x.from===null?key===s.focus:p&&s.solved.has(p.id)&&p.gives.includes(key)));
+      s.bag.add(key);
+      if(key===s.focus)s.focus=null;
+      break;
+    case 'place':
+      requireMove(s.focus&&x&&s.bag.has(key)&&!s.laid.has(key));
+      if(p&&!s.solved.has(p.id)&&p.need.includes(key)){
+        s.laid.add(key);event.type='fit';
+      }else event.type='apart';
+      break;
+    case 'journal':
+      event.leaves=[...s.solved].map(k=>record(s,station(s,k)));break;
+    case 'recover':
+      requireMove(p&&p===goal(s)&&s.solved.size===s.world.puzzles.length);
+      s.closed=true;s.focus=null;break;
+    case 'hint':event=clue(s,input);break;
+    case 'sample':
+    case 'try':
+      requireMove(p&&p.id===key&&!s.solved.has(key)&&mounted(s,p));
+      if(cmd==='try')event=attempt(s,p,input.choice);
+      else sample(s,p,input);
+      break;
+    default:throw new UserError('Unknown case action.');
+  }
+  s.revision++;
+  return {event,game:view(s)};
+}
