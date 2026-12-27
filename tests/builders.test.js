@@ -45,3 +45,6 @@ trial(metalwork);
 
 import {paperMap} from '../engine/second/paper-map.js';
 trial(paperMap);
+
+import {motion} from '../engine/second/motion.js';
+trial(motion);

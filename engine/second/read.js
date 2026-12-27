@@ -78,6 +78,18 @@ export function isTrail(b,answer){
     }
     return same(row,photograph(b.facts));
   }
+  if(b.mode==='sorter'){
+    const queue=single(b.facts,'chute').queue.slice(),out=[],side=[];
+    for(const i of answer){
+      switch(b.options[i].op){
+        case 'through':if(!queue.length)return false;out.push(queue.shift());break;
+        case 'pop':if(!side.length)return false;out.push(side.pop());break;
+        case 'push':if(!queue.length||side.length>=b.capacity)return false;side.push(queue.shift());break;
+        default:return false;
+      }
+    }
+    return !queue.length&&!side.length&&same(out,single(b.facts,'loads').sent);
+  }
   return false;
 }
 export function readMore(b){
@@ -161,6 +173,59 @@ export function readMore(b){
         }
         return cur.label===finish&&(!last||last===bearings[direction]);
       }));
+    }
+    case 'braid':{
+      const start=fact('warp').threads,end=fact('weft').threads;
+      function apply(path){
+        const threads=start.slice();
+        for(const i of path){
+          const {slot:a,peg}=o[i];
+          if(threads[a]!==peg&&threads[a+1]!==peg)return null;
+          const next=threads.splice(a,2);
+          threads.splice(a,0,next[1],next[0]);
+        }
+        return threads;
+      }
+      return sequences(n,n,(i,path)=>!!apply([...path,i]),path=>same(apply(path),end));
+    }
+    case 'sorter':{
+      // A breadth-first search, discarding only prefixes which already sent
+      // a wrong letter. Minimise arm movements independently of the maker.
+      const target=fact('loads').sent,q=[{input:fact('chute').queue,pocket:[],count:0,path:[]}],out=[];
+      requireThat(target.length<=6&&o.length===3);
+      for(const state of q){
+        if(out.length===2||state.path.length>out[0]?.length)break;
+        if(state.count===target.length){out.push(state.path);continue;}
+        for(const [i,x] of o.entries()){
+          const input=state.input.slice(),pocket=state.pocket.slice();
+          let j=state.count;
+          if(x.op==='push'){
+            if(!input.length||pocket.length===b.capacity)continue;
+            pocket.unshift(input.shift());
+          }else if((x.op==='through'?input:pocket).shift()!==target[j++])continue;
+          q.push({input,pocket,count:j,path:[...state.path,i]});
+          requireThat(q.length<5000);
+        }
+      }
+      return out;
+    }
+    case 'ribbon':{
+      const {cloth}=fact('cloth'),{start,bottom,turns}=fact('stitch');
+      const rows=bottom?[...cloth].reverse():cloth;
+      const decoded=rows.map((row,i)=>{
+        const move=turns.slice(0,i).reduce((s,x)=>s+x,start);
+        return row[(move+row.length*3)%row.length];
+      }).join('');
+      return one(x=>x.label===decoded);
+    }
+    case 'typecase':{
+      const {across,down,letters}=fact('sorts'),{symbols,back,mirror}=fact('ornaments');
+      const line=symbols.map(pair=>{
+        const a=across.findIndex(x=>pair.includes(x)),d=down.findIndex(x=>pair.includes(x));
+        requireThat(a>=0&&d>=0);
+        return letters[d*across.length+(mirror?across.length-1-a:a)];
+      });
+      return one(o=>o.label===(back?[...line].reverse():line).join(''));
     }
     default:throw new Error('Unknown puzzle mode');
   }
