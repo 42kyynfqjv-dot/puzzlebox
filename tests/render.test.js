@@ -1,81 +1,98 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generate} from '../engine/generate.js';
-import {begin,view,play} from '../engine/play.js';
+import {begin,view,play} from '../engine/quiet.js';
 import {KINDS,LEVELS} from '../engine/settings.js';
-import {nextAction} from './player.js';
+import {venues} from '../engine/second/catalog.js';
+import {replay} from './explorer.js';
 import {kinds,cover} from '../public/ui.js';
 import {scene} from '../public/room.js';
-import {desk,finale,journal,bag,found,inspectItem} from '../public/desk.js';
+import {desk,finale,journal,bag,read,examine,rooms} from '../public/desk.js';
 import {choose,fresh,puzzle} from '../public/props.js';
 
-function inspect(html,mode) {
-  assert(!/NaN|undefined|\[object Object\]|href="javascript:|data-(answer|secret|expected|solution)/.test(html),mode+' rendering');
+const unsafe=/NaN|undefined|\[object Object\]|href="javascript:|data-(answer|secret|expected|solution)/;
+const arrows=/look around ·|ready to solve|needs evidence|follow the labels|missing items|items are still missing|already found|where to look|try the next|go to the|next step|you need to|your objective|move only what|choose in order|check your progress|crank pin/i;
+function inspect(html,what,early=false) {
+  const test=unsafe.exec(html)||early&&arrows.exec(html);
+  if(test)assert.fail(what+' / '+test[0]);
 }
-test('every venue and furniture combination draws a finite scene with five distinct, labelled targets',()=>{
-  for(const type of ['hotel','theatre','rail','garden','press','port']) for(const look of ['reception','glass','stores','study','workshop','hearth']) {
-    const spots=['keys','maps','paper','logic','order'].map((kind,i)=>({
-      id:'p'+i,kind,name:'Test '+kind,type:i===1?'pickup':'puzzle',ready:i===2,done:i===3
-    }));
-    const html=scene({look,case:{scene:type},location:1,spots});
-    inspect(html,look);
-    assert.equal((html.match(/data-do="spot"/g)||[]).length,5);
-    assert.equal((html.match(/aria-label="Test/g)||[]).length,5);
+test('six non-overlapping touch targets per room, no arrows, badges or activity markers',()=>{
+  for(const venue of venues)for(const look of ['reception','glass','stores','study','workshop','hearth']){
+    const spots=['case','paper','rail','book','bell','gear'].map((skin,slot)=>({id:'x'+slot,skin,slot,name:'Test '+skin}));
+    const html=scene({look,case:{site:venue.id,family:venue.family},location:1,spots});
+    inspect(html,look,true);
+    assert.equal((html.match(/data-do="inspect"/g)||[]).length,6);
+    assert.equal((html.match(/aria-label="Test/g)||[]).length,6);
+    assert.doesNotMatch(html,/title=|locked|ready|pulse|class="hot \w/);
     const coords=Array.from(html.matchAll(/left:([\d.]+)%;top:([\d.]+)%/g)).map(m=>[+m[1],+m[2]]);
-    assert.equal(coords.length,5);
-    for(const [i,[x,y]] of coords.entries()) {
+    assert.equal(coords.length,6);
+    for(const [i,[x,y]] of coords.entries()){
       assert(x>8&&x<92&&y>12&&y<88);
-      for(const [a,b] of coords.slice(i+1)) {
-        // Reference the usable scene width on the smallest tested phone.
-        assert(Math.abs(x-a)*2.94>=50||Math.abs(y-b)*1.50>=44,look+' has overlapping hit areas');
+      for(const [a,b] of coords.slice(i+1)){
+        assert(Math.abs(x-a)>=17||Math.abs(y-b)*1.5>=44,look+' has overlapping 320px targets');
       }
     }
   }
 });
-test('the client can render and operate every puzzle mode and ending using public views only',()=>{
+
+test('fresh generation is empty, with optional location and code',()=>{
   assert.deepEqual(Object.keys(kinds),Object.keys(KINDS));
-  assert(!/name="kinds" checked/.test(cover(null,null)));
-  const modes=new Set(),places=new Set(),narratives=new Set();
-  for(let seed=0;seed<144;seed++) {
-    const w=generate({seed:'VISUAL-'+seed,level:LEVELS[seed%3],length:'long',
-      kinds:seed<120?[Object.keys(KINDS)[seed%8]]:Object.keys(KINDS)});
+  const sheet=cover(null,null);
+  assert.equal((sheet.match(/name="kinds"/g)||[]).length,8);
+  assert.doesNotMatch(sheet,/name="kinds"[^>]*checked/);
+  assert.match(sheet,/name="seed"[^>]*value=""/);
+  assert.match(sheet,/name="venue" value=""/);
+  assert.match(sheet,/class="generate" disabled/);
+});
+
+test('use all rendered controls and cards on public views from both editions',()=>{
+  const modes=new Set(),places=new Set(),stories=new Set(),levels=new Set();
+  for(let i=0;i<300;i++){
+    const w=generate({seed:'VISUAL-'+i,v:i%4===0?'1':'2',level:LEVELS[Math.floor(i/9)%3],length:'long',
+      kinds:i%9<8?[Object.keys(KINDS)[i%9]]:Object.keys(KINDS),...(i%4?{venue:venues[Math.floor(i*3/4)%100].id}:{})});
     const state=begin(w);
-    narratives.add(w.setting.story);places.add(w.setting.venue.id);
-    for(let turn=0;turn<60&&!state.closed;turn++) {
-      const g=JSON.parse(JSON.stringify(view(state)));
-      if(!turn) inspect(desk(g),'desk');
-      const action=nextAction(g);
-      if(action.cmd==='try') {
-        const spot=g.spots.find(q=>q.id===action.id);
-        const b=spot.board,local=fresh(b);
-        modes.add(b.mode);
+    stories.add(w.config.v+'/'+w.setting.story);places.add(w.setting.venue.id);
+    let g=view(state);
+    inspect(desk(g),'room',true);
+    inspect(rooms(g),'map',true);
+    inspect(journal([]),'notes',true);
+    const result=replay(g,action=>{
+      if(action.cmd==='try'){
+        const spot=g.focus,b=spot.board,local=fresh(b);
+        modes.add(b.mode);levels.add(b.mode+'/'+w.config.level);
         const first=puzzle(g,spot,local);
         inspect(first,b.mode);
         assert.equal((first.match(/data-do="pick"/g)||[]).length,b.options.length);
-        if(b.mode==='dust') b.options.forEach((_,i)=>choose(b,local,i));
-        if(b.mode==='tubes') {
-          for(const [index,angle] of action.choice.entries()) {
-            for(let j=0;j<4&&local.choice[index]!==angle;j++) choose(b,local,index);
+        assert.doesNotMatch(first,/class="question"|class="hints"|From your journal|Choose in order|Look around/);
+        if(b.mode==='tubes'){
+          for(const [index,angle] of action.choice.entries()){
+            for(let j=0;j<4&&local.choice[index]!==angle;j++)choose(b,local,index);
           }
-        } else for(const i of action.choice) choose(b,local,i);
-        assert.deepEqual(local.choice,action.choice);
-        local.describe=true;
-        local.openNotes=true;
-        const ready=puzzle(g,spot,local);
-        inspect(ready,b.mode);
-        assert(!/data-do="submit" disabled/.test(ready));
+        }else for(const key of action.choice)choose(b,local,key);
+        assert.deepEqual(local.choice,action.choice,b.mode);
+        local.describe=true;local.openNotes=true;
+        const final=puzzle(g,spot,local);
+        inspect(final,b.mode);
+        assert(!/data-do="submit" disabled/.test(final),b.mode);
         action.choice=local.choice;
       }
-      const {event,game}=play(state,{...action,revision:g.revision});
-      if(event.type==='found') inspect(found(game,event),'discovery');
-      if(event.type==='retry') assert.fail('UI chose the wrong option');
-    }
-    const game=view(state);
-    assert(game.ending);
-    for(const it of game.inventory) inspect(inspectItem(game,it),'bag '+it.name);
-    inspect(finale(game),'end');inspect(journal(game),'journal');inspect(bag(game),'bag');
+      const reply=play(state,action);
+      g=JSON.parse(JSON.stringify(reply.game));
+      if(g.focus&&!g.focus.board)inspect(examine(g),'surface',true);
+      if(reply.event.type==='read')inspect(read(reply.event.paper,g),'find');
+      if(reply.event.type==='retry')assert.fail('Client chose the wrong option');
+      if(reply.event.type==='opened'){
+        const log=play(state,{cmd:'journal',revision:g.revision});
+        inspect(journal(log.event.leaves),'journal');
+        g=reply.game=log.game;
+      }
+      return reply;
+    });
+    assert(result.game.ending);
+    inspect(finale(g),'ending');inspect(bag(g),'bag',true);
   }
-  assert.equal(modes.size,36);
-  assert.equal(places.size,6);
-  assert.equal(narratives.size,4);
+  assert.equal(modes.size,55);
+  assert.equal(places.size,100);
+  assert.equal(stories.size,12);
+  assert(levels.size>135);
 });

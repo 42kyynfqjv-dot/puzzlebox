@@ -45,10 +45,15 @@ function portable(s,x){
   const name=x.type==='pass'?'Staff pass':labels[x.facts[0]?.t]||x.label;
   return {id:face(s,x.id).id,name,skin:x.type==='pass'?'pass':x.facts[0]?.t==='socket'?'gear':'paper'};
 }
+// The diagrams name the physical ends, never an instruction to find a pin.
+function exposed(q){
+  if(q.t!=='socket')return q;
+  return {...q,name:q.start?'Drive end':'Lift end'};
+}
 function openPaper(s,x){
   const packet=portable(s,x);
   if(x.type==='pass')return {...packet,text:'Staff entrance · '+s.world.setting.venue.name};
-  return {...packet,cut:s.display.cuts[x.to],facts:x.facts};
+  return {...packet,cut:s.display.cuts[x.to],facts:x.facts.map(exposed)};
 }
 function record(s,p){
   const e=s.world.history.events[s.world.puzzles.indexOf(p)];
@@ -56,7 +61,7 @@ function record(s,p){
     ...(e.wear?{wear:e.wear,ink:e.ink}:{}),...(e.summary.exhibit?{exhibit:e.summary.exhibit}:{})};
 }
 function assembly(s,p){
-  return {...p.board,facts:[...p.local,...p.need.flatMap(k=>item(s,k).facts)]};
+  return {...p.board,facts:[...p.local,...p.need.flatMap(k=>item(s,k).facts)].map(exposed)};
 }
 function surface(s,p){
   // Exclude captions, instructions, walkthroughs and undecided samples.

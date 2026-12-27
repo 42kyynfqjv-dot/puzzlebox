@@ -124,8 +124,9 @@ function routeError(error){
 async function guard(task){
   if(busy)return;
   busy=true;
+  main.setAttribute('aria-busy','true');
   try{await task();}catch(e){routeError(e);}
-  finally{busy=false;}
+  finally{busy=false;main.removeAttribute('aria-busy');}
 }
 async function action(cmd,b){
   if(controller)return controller.act(cmd,b);

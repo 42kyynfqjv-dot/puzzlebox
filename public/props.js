@@ -228,7 +228,7 @@ export function puzzle(game,spot,state) {
   const ready=b.mode==='dust'?choice.length===2:b.mode==='rake'?choice.length&&b.options[choice[0]].cuts.some(Boolean):
     b.selection==='set'||trail?choice.length>0:choice.length===b.count;
   const options=boardOptions(b,state);
-  const visuals=(facts+options).includes('shape-description');
+  const visuals=b.mode==='rake'||(facts+options).includes('shape-description');
   const describe=visuals?btn('describe',icon('eye',16)+(state.describe?' Hide details':' Text details'),'link desc-toggle',
     `aria-pressed="${state.describe}"`):'';
   const tools=`<div class="work-top">${describe}
@@ -277,7 +277,7 @@ export function choose(b,state,i) {
   }
   if(choice.includes(i))choice.splice(choice.indexOf(i),1);
   else if(b.selection==='one')state.choice=[i];
-  else if(b.mode==='dust'&&choice.length===2)state.feedback='There is only room for a pair.';
+  else if(b.mode==='dust'&&choice.length===2)state.feedback='There is room for two bookends.';
   else if(b.selection==='set'||choice.length<b.count)choice.push(i);
   else state.feedback='All the slots are full.';
 }

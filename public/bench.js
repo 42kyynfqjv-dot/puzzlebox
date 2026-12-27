@@ -225,7 +225,7 @@ function pane(b,o,s){
     case 'rake':{
       const side=s.side??o.cuts.findIndex(Boolean);
       return `<span class="plaquette" style="--light:${Math.max(0,side)*90}deg"><strong>${esc(o.label)}</strong>
-        ${list(o.cuts,(name,j)=>name?`<span class="reflection r${j} ${j===side?'bright':''}"><span class="visually-hidden">${dirs[j]}</span>${mark(name,false)}</span>`:'')}</span>`;
+        ${list(o.cuts,(name,j)=>name?`<span class="reflection r${j} ${j===side?'bright':''}"><span class="visually-hidden">${dirs[j]}</span>${mark(name,false)}</span>`:'')}</span>${o.cuts.some(Boolean)?materials(o.cuts.map((name,i)=>name?dirs[i]+' · '+name:'').filter(Boolean).join(', ')):''}`;
     }
     case 'panorama':return horizon(pieces(b).find(x=>x.label===o.label))+`<b>${esc(o.label)}</b>`;
     case 'postage':return `<span class="stamp">${icon('star',15)}${esc(o.label)}</span>`;
