@@ -14,3 +14,6 @@ exercise('logic',logic,readLogic);
 import {maps} from '../engine/third/maps.js';
 import {readMaps} from '../engine/third/read-maps.js';
 exercise('maps',maps,readMaps);
+import {order} from '../engine/third/order.js';
+import {readOrder} from '../engine/third/read-order.js';
+exercise('order',order,readOrder);

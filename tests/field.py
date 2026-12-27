@@ -288,4 +288,64 @@ def read_field(b):
             from itertools import accumulate
             def stroll(row):return accumulate([dict(N=-w,E=1,W=-1,S=w)[t] for t in row['steps']],initial=row['start'])
             return by_cell(unique({i for i,j in zip(stroll(a),stroll(z)) if i==j}))
+    if mode=='pulleys':
+        tree={r['to']:(r['from'],r['joint']=='belt') for r in a['belts']}
+        def rotation(label):
+            if label==z['driver']:return z['shaft']
+            parent,straight=tree[label]
+            return rotation(parent)==straight
+        return [i for i in index if rotation(labels[i])]
+    if mode=='barrel':
+        drum={p['peg']:p['label'] for p in a['rolls']}
+        sweep=[(z['zero']+i*z['step'])%b['w'] for i in range(b['w'])]
+        return names([drum[i] for i in sweep if i in drum])
+    if mode=='hoppers':
+        position=[0,0]
+        side=None
+        seq=[]
+        for t in z['tape']:
+            if t in ('left','right'):side=int(t=='right')
+            if t=='swap':side=1-side
+            row=[a['a'][::-1],a['b'][::-1]]
+            seq.append(row[side][position[side]])
+            position[side]+=1
+        return names(seq)
+    if mode=='rails':
+        rack=a['slot'] if z['start']=='west' else a['slot'][::-1]
+        result=[]
+        while rack:
+            name,*rack=rack
+            result.append(name)
+            if (name in a['bent'])^z['spring']:rack.reverse()
+        return names(result)
+    if mode=='paddles':
+        def sequence(remaining,state):
+            if not remaining:
+                if state==z['finish']:yield []
+                return
+            for bar in remaining:
+                if not all(p is None or p==q for p,q in zip(bar['gates'],state)):continue
+                after=[p^q for p,q in zip(bar['flips'],state)]
+                for order in sequence([x for x in remaining if x!=bar],after):yield [bar['name']]+order
+        return names(unique(sequence(a['levers'],z['home'])))
+    if mode=='grilles':
+        ready=[[p['label'] for p in a['rack'] if all(k is None or k==j for k,j in zip(q,p['slots']))] for q in z['runs']]
+        return names(unique(order for order in product(*ready) if set(order)==set(labels)))
+    if mode=='carousel':
+        ring=a['ring'][:]
+        at=a['start']
+        seq=[]
+        for row in z['grips']:
+            at=(at+row['shift']*row['step'])%len(ring)
+            seq.append(ring.pop(at))
+        return names(seq)
+    if mode=='interchange':
+        def rearrange(seq,swaps):
+            seq=seq[:]
+            for i,j in swaps:seq[i],seq[j]=seq[j],seq[i]
+            return seq
+        k=z['commands'].index(None)
+        x=rearrange(a['first'],z['commands'][:k])
+        y=rearrange(a['result'],z['commands'][k+1:][::-1])
+        return pick(lambda s:set(s['pair'])=={i for i in range(len(x)) if x[i]!=y[i]})
     raise ValueError(mode)
