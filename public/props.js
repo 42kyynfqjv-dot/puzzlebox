@@ -1,6 +1,8 @@
 import {basePlate,postcardOption,postcard,tubeBoard,clockFace,floorTabs,letterWheel,keyRoute} from './workshop.js';
 import {icon} from './art.js';
-import {btn,esc,cap,frame,kinds,plural} from './ui.js';
+import {btn,esc,cap,frame} from './ui.js';
+import {piece,machinery,canMove} from './bench.js';
+import {legend} from './legends.js';
 const series=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const words=xs=>xs.map(esc).join(' or ');
 const alternatives=xs=>xs.map(esc).join(' and ');
@@ -43,10 +45,10 @@ function prettyFact(q,state,b) {
   switch(q.t) {
     case 'firstKey':return item('On your key ring',icon('key',20)+' <b>'+esc(q.key)+'</b>');
     case 'spares':return item('Spare-key register',q.rows.map(x=>`<div class="manual"><b>${esc(x.label)} drawer</b> ${x.key?esc(x.key)+' key':'Record'}</div>`).join(''));
-    case 'maker':return row('Match the <b>'+esc(q.field)+'</b>.','attr');
+    case 'maker':return row('<b>'+cap(esc(q.field))+'</b> · alike','attr');
     case 'quarters':return '';
     case 'visits':return item(q.arrival?'Arrivals':'Departures',q.rows.map(r=>`<div class="manual"><b>${esc(r.person)}</b><span>${esc(r.mark)}</span></div>`).join(''));
-    case 'footsteps':return item('Route in order',`<div class="directions">${q.route.map(i=>'<span>'+glyphs[i]+' '+dirs[i]+'</span>').join('')}</div>`);
+    case 'footsteps':return item('Doorway log',`<div class="directions">${q.route.map(i=>'<span>'+glyphs[i]+' '+dirs[i]+'</span>').join('')}</div>`);
     case 'destination':return item('Finished in','<b>'+esc(q.room)+'</b>');
     case 'nozzle':return item(q.start?'Sender':'Receiver','<b>'+q.tile+' · '+dirs[q.side]+'</b>','attr');
     case 'jobDuration':return item('Copying log',q.work+' minutes of work'+(q.rest?', plus a '+q.rest+' minute break.':'. No breaks.'));
@@ -89,7 +91,7 @@ function prettyFact(q,state,b) {
     case 'linkage':return q.links.map(x=>row(`<b>${esc(x.label)}</b> moves ${alternatives(x.moves)}.`)).join('');
     case 'socket':return item(q.name,`<b class="socket">${joint(q.shape,q.start)} ${cap(q.shape)}</b>`,'attr');
     case 'index':return item('Stock index',`<div class="index">${q.rows.map(row=>`<div>${row.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`).join('')}</div>`);
-    case 'reading':return item('Reading rule','Take the initial of the '+(q.index?'second':'first')+' word on each line. Read '+(q.reverse?'from bottom to top.':'from top to bottom.'));
+    case 'reading':return item('Clerk’s notation','Initials · '+(q.index?'second':'first')+' column · '+(q.reverse?'↑ bottom up':'↓ top down'));
     case 'codebook':return item('Phrase book',q.rows.map(x=>`<div class="manual">${esc(x.phrase)} <b>${esc(x.label)}</b></div>`).join(''));
     case 'wire':return item('Wire · '+(q.reverse?'last sent first':'first sent first'),`<span class="telegram">${q.message.map(esc).join(' / ')}</span>`);
     case 'stencil':case 'type':return '';
@@ -99,7 +101,7 @@ function prettyFact(q,state,b) {
     case 'contents':return item('Contents',q.units+' samples · '+q.each+' g each','attr');
     case 'gross':return item('Loaded cart',`<b>${q.load} kg</b>`,'attr');
     case 'cart':return item('Empty cart',`<b>${q.tare} kg</b>`,'attr');
-    default:return '';
+    default:return piece(q,b);
   }
 }
 function joint(shape,pin=false) {
@@ -131,7 +133,7 @@ function optionsBody(b,o,i,state) {
   const label=`<b>${esc(o.label)}</b>`;
   switch(b.mode) {
     case 'cupboard':return '<span class="knob"></span>'+label+'<small>'+icon('lock',14)+' '+esc(o.lock)+'</small>';
-    case 'dust':return basePlate(o,state.tapped.has(i));
+    case 'dust':return basePlate(o,!!o.details);
     case 'postcard':return postcardOption(b,o.label);
     case 'clockwork':return clockFace(o.label)+label;
     case 'certify':return label+Object.entries(o.details).map(([k,v])=>'<small>'+cap(esc(k))+' · '+cap(esc(v))+'</small>').join('');
@@ -142,7 +144,7 @@ function optionsBody(b,o,i,state) {
       return b.mode==='tear'?torn(slip.top,slip.bottom,slip.text,slip.label):`<span class="carbon-line">${label}<span>${esc(slip.text)}</span></span>`;
     }
     case 'patch':return torn(o.top,o.bottom,o.text,o.label);
-    case 'hollow':return `<span class="knob"></span>${label}${state.tapped.has(i)?`<small>${cap(o.sound)} tap · ${o.edge} edge<br>Hinge ${o.hinge} · Grain ${o.grain}</small>`:'<small>Tap to inspect</small>'}`;
+    case 'hollow':return `<span class="knob"></span>${label}${o.sound?`<small>${cap(o.sound)} tap · ${o.edge} edge<br>Hinge ${o.hinge} · Grain ${o.grain}</small>`:'<small>Wood panel</small>'}`;
     case 'relay':return `<span class="part">${joint(o.input)}${label}${joint(o.output,true)}</span><small>${cap(o.input)} → ${cap(o.output)}</small>`;
     case 'latches':return `<span class="lever"></span>${label}`;
     case 'weigh':case 'freight':return `${label}<strong>${o.weight} ${b.mode==='weigh'?'g':'kg'}</strong>`;
@@ -200,78 +202,85 @@ function arrangement(b,state) {
     </div>`;
 }
 export function fresh(b) {
-  return {dial:0,choice:b?.selection==='turns'?b.options.map(o=>o.angle):[],notes:{},trail:[],tapped:new Set(),rotation:0,feedback:'',openNotes:false,covered:false,flipped:false};
+  return {dial:0,choice:b?.selection==='turns'?b.options.map(o=>o.angle):[],notes:{},trail:[],tapped:new Set(),
+    rotation:0,feedback:'',openNotes:false,covered:false,flipped:false,describe:false};
+}
+function boardOptions(b,state){
+  const {choice}=state;
+  if(b.mode==='tubes')return tubeBoard(b,choice);
+  if(b.mode==='porter')return floorTabs(b,state);
+  if(['missing','trail','sight'].includes(b.mode))return mapGrid(b,state);
+  return machinery(b,state)||`<div class="options">${b.options.map((o,i)=>{
+    const slot=choice.indexOf(i),on=slot!==-1;
+    const rank=on&&b.selection==='series'?`<span class="rank">${slot+1}</span>`:'';
+    return btn('pick',optionsBody(b,o,i,state)+rank,'opt '+(on?'on':''),`data-index="${i}" aria-pressed="${on}"`);
+  }).join('')}</div>`;
 }
 export function puzzle(game,spot,state) {
-  const b=spot.board, {choice}=state,seriesOn=b.selection==='series';
-  const showDesc=['imprint','ring','tear','patch','postcard'].includes(b.mode);
-  const via=spot.used.map(id=>game.inventory.find(x=>x.id===id));
-  const itemNames=via.length===2&&via[0].name===via[1].name?
-    'Two finds · '+esc(via[0].name):via.map(x=>esc(x.name)).join(' + ');
-  const verdict=b.facts.every(q=>q.time&&q.place);
-  const printed=verdict?[...b.facts].sort((a,b)=>a.time.localeCompare(b.time)).map(q=>exhibitCard(q)).join(''):
+  const b=spot.board,{choice}=state,seriesOn=b.selection==='series',trail=b.selection==='trail';
+  const separate=b.facts.every(q=>q.time&&q.place);
+  const printed=separate?[...b.facts].sort((a,b)=>a.time.localeCompare(b.time)).map(q=>exhibitCard(q)).join(''):
     b.mode==='wheel'?letterWheel(b,state.dial):b.mode==='stencil'?stencil(b,state):b.facts.map(q=>prettyFact(q,state,b)).join('');
-  const hints=spot.hints;
-  const hintBody=hints.length?`<div class="hints" aria-live="polite">${hints.map((h,i)=>`<p><b>Hint ${i+1}</b> ${esc(h)}</p>`).join('')}</div>`:'';
-  const hook=b.mode==='alibi'?'<div class="visits"><b>Earlier</b> '+b.signals.map(x=>x===b.target?'<strong>'+esc(x)+'</strong>':esc(x)).join(' → ')+' <b>Later</b></div>':b.hooks?`<div class="hook-row">${b.hooks.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
-  const factView=`<div class="evidence">
-    <div class="eyebrow">${verdict?icon('book',15)+' From your journal':via.length?icon('bag',15)+' '+itemNames:'Found here'} <span>${b.stamp}</span></div>
-    ${hook}<div class="facts">${printed}</div>
+  const hook=b.mode==='alibi'?'<div class="visits"><b>Earlier</b> '+b.signals.map(esc).join(' → ')+' <b>Later</b></div>':
+    b.hooks?`<div class="hook-row">${b.hooks.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
+  const facts=`<div class="evidence">${legend(b)}${hook}<div class="facts">${printed}</div>
     ${['roster','dispute','hooks'].includes(b.mode)?scratchpad(b,state):''}</div>`;
-  const ready=b.mode==='dust'?choice.length===2:b.selection==='set'?choice.length>0:choice.length===b.count;
-  const instruction=b.mode==='tubes'?'Turn the pipes':b.mode==='dust'?'Clean and select two':seriesOn?'Choose in order':b.mode==='trail'?'Trace your route':b.selection==='set'?'Select a group':'Choose one';
-  const choices=b.mode==='tubes'?tubeBoard(b,choice):b.mode==='porter'?floorTabs(b,state):b.kind==='maps'?mapGrid(b,state):`<div class="options">${b.options.map((o,i)=>{
-      const slot=choice.indexOf(i),on=slot!==-1;
-      const rank=on&&seriesOn?`<span class="rank">${slot+1}</span>`:'';
-      return btn('pick',optionsBody(b,o,i,state)+rank,'opt '+(on?'on':''),`data-index="${i}" aria-pressed="${on}"`);
-    }).join('')}</div>`;
-  const work=`<div class="work"><div class="work-top"><span class="eyebrow">${instruction}</span>
-    ${choice.length?btn('reset',icon('undo',15)+' Reset','link'):''}</div>
-    ${b.mode==='postcard'?postcard(b,choice):seriesOn?arrangement(b,state):''}
+  const ready=b.mode==='dust'?choice.length===2:b.mode==='rake'?choice.length&&b.options[choice[0]].cuts.some(Boolean):
+    b.selection==='set'||trail?choice.length>0:choice.length===b.count;
+  const options=boardOptions(b,state);
+  const visuals=(facts+options).includes('shape-description');
+  const describe=visuals?btn('describe',icon('eye',16)+(state.describe?' Hide details':' Text details'),'link desc-toggle',
+    `aria-pressed="${state.describe}"`):'';
+  const tools=`<div class="work-top">${describe}
+    <span>${(trail||b.mode==='sweep'||b.mode==='trail')?btn('undo',icon('undo',15)+' Undo','link',choice.length?'':'disabled'):''}
+    ${b.selection!=='one'||b.mode==='trail'?btn('reset',icon('restart',15)+' Reset','link'):''}</span></div>`;
+  const input=b.mode==='postcard'?postcard(b,choice):
+    seriesOn&&!['panorama','sweep','braid'].includes(b.mode)?arrangement(b,state):'';
+  const work=`<div class="work">${tools}${input}
     ${b.mode==='cupboard'?keyRoute(b,choice):''}
-    ${b.mode==='latches'?lockView(b,state):''}
-    ${choices}
-    ${seriesOn&&b.mode!=='ring'?'<p class="muted tiny">Tap again to remove a piece from the order.</p>':''}</div>`;
-  const feedback=state.feedback?`<div class="retry" role="alert">${state.feedback}</div>`:'';
-  const status=b.selection==='turns'?'':seriesOn?`<span class="readout">${choice.length} / ${b.count}</span>`:choice.length?`<span class="readout">${choice.map(i=>esc(b.options[i].label)).join(' · ')}</span>`:'';
-  const contents=`<div class="puzzle prop-${b.mode} ${state.describe?'describe':''}">
-    <p class="question">${esc(b.prompt)}</p>
-    ${showDesc?btn('describe',icon('eye',16)+(state.describe?' Hide shape descriptions':' Describe shapes'),'link desc-toggle'):''}
-    ${hintBody}
-    <div class="tabletop ${printed?'':'solo'}">${factView}${work}</div>
-    <div class="attempt">${feedback}<div class="apply">${btn('hint',icon('bulb',18)+' Hint '+hints.length+'/3','outline',hints.length===3?'disabled':'')}
-    ${status}${btn('submit',esc(b.action)+' '+icon('arrow',18),'primary',ready?'':'disabled')}</div></div>
-    </div>`;
-  return frame(esc(spot.name),contents,{tag:kinds[b.kind][0]+' · '+esc(game.rooms[game.location].name),style:'puzzle-wrap'});
+    ${b.mode==='latches'?lockView(b,state):''}${options}</div>`;
+  const feedback=state.feedback?`<div class="retry" role="alert">${esc(state.feedback)}</div>`:'';
+  const status=b.selection==='turns'?'':seriesOn?`${choice.length} / ${b.count}`:trail?choice.length+' moves':
+    choice.map(i=>esc(b.options[i].label)).join(' · ');
+  const body=`<div class="puzzle prop-${b.mode} ${state.describe?'describe':''}">
+    <div class="tabletop ${printed?'':'solo'}">${facts}${work}</div>
+    <div class="attempt">${feedback}<div class="apply">
+      ${btn('hint',icon('bulb',17)+' Hint','outline')}<span class="readout" aria-live="polite">${status}</span>
+      ${btn('submit',esc(b.action)+' '+icon('arrow',17),'primary',ready?'':'disabled')}</div></div>
+  </div>`;
+  return frame(esc(spot.name),body,{style:'puzzle-wrap',right:btn('bag',icon('bag',18),'square','aria-label="Bag"')});
 }
 export function choose(b,state,i) {
   const {choice}=state;
   state.feedback='';
-  if(b.mode==='hollow') state.tapped.add(i);
-  if(b.selection==='turns') {
+  if(b.selection==='turns'){
     state.choice[i]=(choice[i]+1)%(b.options[i].straight?2:4);
     return;
   }
-  if(b.mode==='dust') {
-    if(!state.tapped.has(i)) {state.tapped.add(i);return;}
-    if(choice.length>=2&&!choice.includes(i)) {
-      state.feedback='Tap one of your chosen bookends to put it back.';
-      return;
-    }
-  }
-  if(b.mode==='trail') {
-    if(state.trail.at(-1)===i) state.trail.pop();
-    else state.trail.push(i);
-    if(state.trail.length>32) state.trail.shift();
-    state.choice=state.trail.length?[state.trail.at(-1)]:[];
+  if(b.selection==='trail'){
+    if(canMove(b,choice,i))choice.push(i);
+    else state.feedback=choice.length>=48?'End of the roll. Reset or undo some moves.':'It sticks.';
     return;
   }
-  if(choice.includes(i)) choice.splice(choice.indexOf(i),1);
-  else if(b.selection==='one') state.choice=[i];
-  else if(b.selection==='set'||choice.length<b.count) choice.push(i);
-  else state.feedback='Remove a piece before adding another.';
+  if(b.mode==='trail'){
+    if(state.trail.at(-1)===i)state.trail.pop();
+    else state.trail.push(i);
+    if(state.trail.length>32)state.trail.shift();
+    state.choice=state.trail.slice(-1);return;
+  }
+  if(b.mode==='sweep'){
+    if(choice.at(-1)===i)choice.pop();
+    else if(choice.includes(i))state.feedback='That board is wet.';
+    else if(!canMove(b,choice,i))state.feedback='That board is out of reach.';
+    else choice.push(i);
+    return;
+  }
+  if(choice.includes(i))choice.splice(choice.indexOf(i),1);
+  else if(b.selection==='one')state.choice=[i];
+  else if(b.mode==='dust'&&choice.length===2)state.feedback='There is only room for a pair.';
+  else if(b.selection==='set'||choice.length<b.count)choice.push(i);
+  else state.feedback='All the slots are full.';
 }
-
 
 // The same physical exhibit appears in the journal, in the discovery envelope
 // and on the last worktable. Only records the player has found reach this view.
@@ -300,7 +309,7 @@ export function evidence(itemData) {
     if(q.t==='quarters') return row(q.tiles.map(tile=>postcardOption({facts:[q]},tile.label)).join(''),'fragment-list');
     if(q.t==='scraps') return q.slips.map(s=>Object.hasOwn(s,'top')?row(torn(s.top,s.bottom,s.text,s.label)):
       row(`<span class="carbon-line"><b>${s.label}</b> ${esc(s.text)}</span>`)).join('');
-    if(q.t==='landmarks') return item('Landmarks',q.spots.map(x=>`<div class="manual"><b>${esc(x.name)}</b> ${esc(x.label)}</div>`).join(''));
+    if(q.t==='landmarks') return item('Landmarks',q.spots.map(x=>`<div class="manual"><b>${esc(x.name)}</b> ${'ABCDE'[x.x]}${x.y+1}</div>`).join(''));
     if(q.t==='alignment') return item('Letter match','Outer '+q.outside+' → inner '+q.inside);
     if(q.t==='codedLabel') return item('Coded label',q.text+' · '+(q.reverse?'Right to left':'Left to right'));
     if(q.t==='type'||q.t==='stencil') {

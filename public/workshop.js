@@ -95,7 +95,7 @@ export function letterWheel(board,offset) {
       ${btn('crank',icon('back',18),'outline square','aria-label="Turn inner ring left" data-index="1"')}
       <span aria-live="polite">${outside} to ${ring[lettering.indexOf(outside)]}</span>
       ${btn('crank',icon('arrow',18),'outline square','aria-label="Turn inner ring right" data-index="-1"')}
-    </div>${readout}<small>Read the lower line ${code.reverse?'right to left':'left to right'}.</small>
+    </div>${readout}
   </div>`;
 }
 
@@ -147,8 +147,7 @@ export function tubeBoard(b,choice) {
     return btn('pick',svg(100,graphic)+tag,'pipe'+(lit?' pressurised':''),
       `data-index="${i}" aria-label="${o.label}. ${joins}. ${tip} ${lit?'Connected to sender. ':''}Turn clockwise."`);
   }).join('');
-  return `<div class="tube-bed"><div class="tubes" style="--cols:${w};--rows:${h}">${tiles}</div></div>
-    <p class="muted tiny">The green section is connected to the sender. Tap a tile again to keep turning.</p>`;
+  return `<div class="tube-bed"><div class="tubes" style="--cols:${w};--rows:${h}">${tiles}</div></div>`;
 }
 
 export function keyRoute(board,choice) {
@@ -158,7 +157,7 @@ export function keyRoute(board,choice) {
   for(const i of choice) {
     const drawer=board.options[i];
     if(!hand.has(drawer.lock)) {
-      warning='The '+drawer.label+' drawer needs the '+drawer.lock+' key.';
+      warning='The cylinder catches.';
       break;
     }
     const key=spares.find(x=>x.label===drawer.label).key;

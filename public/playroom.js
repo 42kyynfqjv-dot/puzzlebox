@@ -138,10 +138,10 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
     switch(cmd){
       case 'submit':{
         const result=await send('try',{id:key,choice:state.choice});
-        if(result.type==='retry'){state.feedback='No movement. You can change the arrangement.';break;}
+        if(result.type==='retry'){state.feedback='That didn’t work. Nothing has been lost.';break;}
         drafts.delete(key);return object();
       }
-      case 'sample':await send('sample',{id:key,index:-1,side:i});break;
+      case 'sample':await send('sample',{id:key,index:-1,side:i});state.side=i;break;
       case 'pick':{
         const q=b.options[i];
         if((b.mode==='dust'&&!q.details)||(b.mode==='hollow'&&!q.sound)){

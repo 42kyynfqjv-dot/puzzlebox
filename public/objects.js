@@ -104,6 +104,9 @@ const stamp=r(22,58,76,15,wood)+p('M42 57H78L66 48V33Q86 10 60 9Q34 10 54 33V48Z
 const acorn=p('M36 50Q36 20 60 20Q85 20 85 50V71H36Z',red)+r(24,60,72,13,gold,6)+c(60,17,8,paper)+
   n(4,i=>l(`M${44+10*i} 32v26`,paper));
 const byName={
+  'Brass housing':r(12,24,96,47,jade,6)+r(10,66,100,10,wood)+cog(38,37,1.12,gold)+cog(76,36,.97,metal)+
+    r(78,55,20,4,gold)+c(76,36,9,glint)+c(76,36,6,dark)+l('M74 36h4',gold,1.7),
+  'Shutters':r(11,12,98,64,wood)+two(()=>r(15,16,43,55,dark)+n(6,i=>r(18,19+8*i,37,7,jade,1,1)))+r(44,46,32,7,gold)+c(59,49,3,ink),
   'Brass fitting':cog(60,44,1.8,gold),'Brass tab':cog(60,44,1.5,gold),'Copper end':tube,
   'Glaze tile':slab,'Chess clock':clock,'Service bell':bell,'Enamel cup':cup('#86b3c5'),
   'Windsock':l('M24 79V8',dark,4)+p('M24 10L96 35L90 52L24 40Z','#de7438')+l('M40 16v26M61 25v20M80 31v17',paper,7),
