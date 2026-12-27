@@ -1,3 +1,4 @@
+import {curios} from './curios.js';
 // Illustrations share a 120 by 88 coordinate system. They are used both
 // in the room and on the felt work surface. No state or purpose badges.
 const ink='#1d302e',dark='#472b20',gold='#ebac4f',glint='#ffe5a2',red='#aa452f',paper='#f9e4b6',
@@ -103,6 +104,12 @@ const stamp=r(22,58,76,15,wood)+p('M42 57H78L66 48V33Q86 10 60 9Q34 10 54 33V48Z
   l('M50 20Q54 14 60 14',glint,2);
 const acorn=p('M36 50Q36 20 60 20Q85 20 85 50V71H36Z',red)+r(24,60,72,13,gold,6)+c(60,17,8,paper)+
   n(4,i=>l(`M${44+10*i} 32v26`,paper));
+const exhibits=curios({ink,dark,gold,glint,red,paper,wood,metal,jade,sky,cream,navy,
+    p,l,c,e,r,g,n,two,cog,bell,spool,cup,tray,jar,basket,
+    ball,pillow,disc,cloth,fan,mallet,ring,shade,pitcher,strap,tongs,cylinder,
+    slab,float,deskPad});
+const hat=p('M26 56L32 29Q60 19 82 32L91 54Q63 64 26 56Z','#4b4b49')+
+  l('M31 47Q60 54 86 47',dark,6)+e(57,60,46,7,'#48483f')+l('M30 57Q65 62 89 55',metal,2);
 const byName={
   'Brass housing':r(12,24,96,47,jade,6)+r(10,66,100,10,wood)+cog(38,37,1.12,gold)+cog(76,36,.97,metal)+
     r(78,55,20,4,gold)+c(76,36,9,glint)+c(76,36,6,dark)+l('M74 36h4',gold,1.7),
@@ -116,10 +123,11 @@ const byName={
   'Escapement':cog(50,45,1.7,gold)+cog(87,30,.78,metal),
   'Printed pass':tools.pass,'Slim wallet':book(wood),'Carbon slip':fold,'Teacup':cup(),
   'Postal scale':scale,'Staff pass':tools.pass,'Blotting pad':deskPad,'Time clock':clock,
-  'Wooden duck':p('M12 46L51 44Q47 18 62 15Q87 6 88 32L107 38L84 43Q88 73 49 73Q19 70 12 46Z',gold)+c(72,24,3,ink)+p('M28 47Q69 40 62 59Q35 67 28 47Z',wood),
+  'Wooden duck':c(34,70,11,red)+c(70,72,9,red)+p('M12 46L51 44Q47 18 62 15Q87 6 88 32L107 38L84 43Q88 73 49 73Q19 70 12 46Z',gold)+c(72,24,3,ink)+p('M28 47Q69 40 62 59Q35 67 28 47Z',wood),
   'Brass dial':ring(),'Copper tubes':tube,'Staff entrance':tools.pass,'Pass':tools.pass,
   'Lamp fittings':lamp,'Light fittings':lamp,'Letter press':stamp,'Lined box':box,
-  'Hook rail':rack,'Coat pegs':rack,'Hat stand':rack,'Waxed packet':sheet,
+  'Hook rail':r(9,8,102,69,wood)+n(4,i=>g(`translate(${22+i*24} 35)`,l('M-7 6a7 7 0 1 1 9 7v23h-4V24h-5v-4h5v-7Q-7 11-7 6',paper,2)))+
+    g('translate(0 -4) scale(1 .75)',rack),'Coat pegs':rack,'Hat stand':rack+g('translate(40 20) scale(.64)',hat),'Waxed packet':sheet,
   'Wool cap':acorn,'Clockwork':clock,'Shallow tray':typeCase,'Place settings':disc(jade),
   'Potted fern':plant,'Letter rack':tray()+g('translate(30 2) scale(.56)',sheet),
   'Type drawer':typeCase,'Stamp box':typeCase,'Loose register':fold,'Sugar jar':jar(paper),
@@ -140,6 +148,7 @@ const forms=[
   [/index|journal|statement|book|letter|ledger/i,book(red)],[/chest|drawer|shutters|cabinet|doors/i,cabinet]
 ];
 function drawing({name,skin}){
+  if(Object.hasOwn(exhibits,name))return exhibits[name];
   if(Object.hasOwn(byName,name))return byName[name];
   return forms.find(([match])=>match.test(name))?.[1]||tools[skin]||sheet;
 }

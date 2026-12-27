@@ -7,6 +7,7 @@ import {venues} from '../engine/second/catalog.js';
 import {replay} from './explorer.js';
 import {kinds,cover} from '../public/ui.js';
 import {scene} from '../public/room.js';
+import {surfaceArt} from '../public/objects.js';
 import {desk,finale,journal,bag,read,examine,rooms} from '../public/desk.js';
 import {choose,fresh,puzzle} from '../public/props.js';
 
@@ -33,6 +34,21 @@ test('six non-overlapping touch targets per room, no arrows, badges or activity 
       }
     }
   }
+});
+
+test('each site has a distinct illustrated exhibit with valid local SVG',()=>{
+  const illustrations=venues.map(v=>surfaceArt({name:v.exhibit,skin:'curio'}));
+  for(const [i,svg] of illustrations.entries()){
+    inspect(svg,venues[i].id,true);
+    assert.doesNotMatch(svg,/data-do|href=|<script|<text|style=|Infinity/);
+    assert(svg.length>150);
+  }
+  const seen=new Map();
+  for(const [i,svg] of illustrations.entries()){
+    assert(!seen.has(svg),'repeated illustration '+seen.get(svg)+' '+venues[i].id);
+    seen.set(svg,venues[i].id);
+  }
+  assert.equal(seen.size,100);
 });
 
 test('fresh generation is empty, with optional location and code',()=>{
