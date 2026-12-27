@@ -224,4 +224,68 @@ def read_field(b):
         route={x['from']:x['next'] for x in z['forwards']}
         while stamp in route:stamp=route.pop(stamp)
         return names([unique(x['name'] for x in a['labels'] if x['mark']==stamp)])
+    if mode in ('skyline','mirrors','compassrose','alley','drains','awning','banquette','crossing'):
+        w=b['w']
+        def by_cell(c):return pick(lambda x:x['cell']==c)
+        def point(c):return c%w,c//w
+        def many(points):return [i for i in index if point(options[i]['cell']) in points]
+        if mode=='skyline':
+            def silhouette(x):
+                mat=[x['heights'][i:i+w] for i in range(0,w*w,w)]
+                return list(map(max,mat))==z['side'] and list(map(max,zip(*mat)))==a['front']
+            return pick(silhouette)
+        if mode=='mirrors':
+            mirrors={point(m['cell']):m['slope'] for m in a['diagram']}
+            x,y,dx,dy=0,z['entry'],1,0
+            for _ in range(w*w*4):
+                if (x,y) in mirrors:
+                    slope=mirrors[x,y]
+                    dx,dy=slope*dy,slope*dx
+                x+=dx
+                y+=dy
+                if x not in range(w):return names([('W' if x<0 else 'E')+str(y+1)])
+                if y not in range(w):return names([('N' if y<0 else 'S')+str(x+1)])
+            raise ValueError('No way out')
+        if mode=='compassrose':
+            s=z['size']
+            def possible():
+                for x,y in product(range(w-s+1),repeat=2):
+                    loc=[[x+u+w*(y+v) for u in range(s)] for v in range(s)]
+                    for _ in range(z['angle']):loc=list(zip(*loc[::-1]))
+                    mat=[j for row in loc for j in row]
+                    if all(v is None or v==a['field'][j] for j,v in zip(mat,z['part'])):
+                        yield mat[z['part'].index(None)]
+            return by_cell(unique(possible()))
+        if mode=='alley':
+            coords={point(x['cell']):i for i,x in enumerate(options)}
+            dest=point(z['exit'])
+            def routes(seq):
+                x,y=seq[-1]
+                if (x,y)==dest:
+                    yield seq
+                    return
+                for p in [(x-1,y),(x,y-1),(x+1,y),(x,y+1)]:
+                    if p in coords and p not in seq:yield from routes(seq+[p])
+            ways=sorted(routes([point(a['entrance'])]),key=len)
+            assert len(ways)==1 or len(ways[0])<len(ways[1])
+            return [coords[p] for p in ways[0]]
+        if mode=='drains':
+            clusters=[{cell} for cell in range(w*w)]
+            for i,j in a['feeds']:
+                joined=clusters[i]|clusters[j]
+                for k in joined:clusters[k]=joined
+            return many(set(map(point,clusters[z['first']])))
+        if mode=='awning':
+            return many({(x+n*z['dx'],y+n*z['dy']) for x,y in map(point,a['posts']) for n in range(1,z['reach']+1)})
+        if mode=='banquette':
+            floor=set(map(point,set(range(w*w))-set(a['walls'])))
+            def landings():
+                for x,y in floor:
+                    cells={(x+u,y+v) for u,v in map(point,z['units'])}
+                    if cells<=floor:yield x+y*w+z['anchor']
+            return by_cell(unique(landings()))
+        if mode=='crossing':
+            from itertools import accumulate
+            def stroll(row):return accumulate([dict(N=-w,E=1,W=-1,S=w)[t] for t in row['steps']],initial=row['start'])
+            return by_cell(unique({i for i,j in zip(stroll(a),stroll(z)) if i==j}))
     raise ValueError(mode)

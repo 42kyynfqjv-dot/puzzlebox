@@ -11,3 +11,6 @@ exercise('paper',paper,readPaper);
 import {logic} from '../engine/third/logic.js';
 import {readLogic} from '../engine/third/read-logic.js';
 exercise('logic',logic,readLogic);
+import {maps} from '../engine/third/maps.js';
+import {readMaps} from '../engine/third/read-maps.js';
+exercise('maps',maps,readMaps);
