@@ -23,14 +23,14 @@ export function nextAction(game,preferLast=false) {
 }
 
 const families={
-  keys:'register ring imprint cupboard ward split',
-  objects:'dust toolkit hollow slide rake slider',
-  paper:'postcard tear carbon patch fold panorama',
-  logic:'manifest cabinets donor certify dispute hooks alibi roster table credit circuit chain relief',
-  maps:'trail sight missing sweep docket porter',
-  order:'latches relay tubes braid sorter procedure',
-  words:'acrostic wheel stencil telegram ribbon typecase',
-  numbers:'freight weigh ledger clockwork scale postage'
+  keys:'register ring imprint cupboard ward split pins aperture floret ringline boltbank keytrail keywheel',
+  objects:'dust toolkit hollow slide rake slider lookingglass lining powder lantern compass threadpath shifted',
+  paper:'postcard tear carbon patch fold panorama folios overprint cyanotype binding insets flipbook washes',
+  logic:'manifest cabinets donor certify dispute hooks alibi roster table credit circuit chain relief photoqueue badges shifts crews routing counterfoils testimony parcels',
+  maps:'trail sight missing sweep docket porter skyline mirrors compassrose alley drains awning banquette crossing',
+  order:'latches relay tubes braid sorter procedure pulleys barrel hoppers rails paddles grilles carousel interchange',
+  words:'acrostic wheel stencil telegram ribbon typecase proof cancellation flags weave carriage compounds punchcard',
+  numbers:'freight weigh ledger clockwork scale postage cordial connections gearing tesserae till ribboncut reminders'
 };
 export async function playOverHTTP(url,config,preferLast=false) {
   let calls=0,bytes=0,found=0,moves=0,leaves;

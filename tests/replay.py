@@ -1,4 +1,4 @@
-"""Play both editions over HTTP from public evidence, without solution data.
+"""Play all editions over HTTP from public evidence, without solution data.
 
 The same player is used in the real-browser suite. Its only sources are what
 the server lets a visitor see. Python uses no third party modules for HTTP.
@@ -28,8 +28,9 @@ HIDDEN = set(('answer expected solutions solution secret gives need history rost
 def cases(edition, quick):
     # The CSV is a list of settings. Do not use its measurements as evidence.
     seen = set()
-    path = 'fingerprints' + ('' if edition == '1' else '-v2')
-    with (DATA/(path+'.csv')).open(newline='') as f:
+    path = 'fingerprints' + ('' if edition == '1' else '-v'+edition)
+    for source in sorted(DATA.glob(path+'-*.csv')) if edition!='1' else [DATA/(path+'.csv')]:
+      with source.open(newline='') as f:
         for row in csv.DictReader(f):
             label = row['level'], row['length'], row['categories']
             if quick and (row['cohort'] != 'strata' or label in seen):
@@ -83,7 +84,7 @@ class Explorer:
             assert all(not any(o['cuts']) for o in board['options'])
             for side in range(4):
                 self.act('sample', id=ident, index=-1, side=side)
-        if mode in ('dust', 'hollow'):
+        if mode in ('dust', 'hollow', 'powder', 'lining'):
             assert all(set(o)=={'label'} for o in board['options'])
             for i in range(len(board['options'])):
                 self.act('sample', id=ident, index=i)
@@ -226,7 +227,7 @@ def run(args,edition,port):
         if len(seeds)%500==0:
             print(f'Edition {edition}, {len(seeds)} journeys in {time.monotonic()-t0:.1f}s',flush=True)
     player.http.close()
-    suffix='' if edition=='1' else '-v2'
+    suffix='' if edition=='1' else '-v'+edition
     if not args.quick:
         report=json.loads((DATA/('audit'+suffix+'.json')).read_text())
         assert len(settings)==255*9
@@ -234,7 +235,7 @@ def run(args,edition,port):
         assert report['modes']==player.modes
         assert report['venues']==player.visits
         assert report['puzzles']==player.calls['try']
-        assert len(player.modes)==(36 if edition=='1' else 49)
+        assert len(player.modes)=={'1':36,'2':49,'3':108}[edition]
     assert player.calls['start']==player.calls['recover']==len(seeds)
     data=dict(python=platform.python_version(),edition=edition,completed=len(seeds),
               category_sets=len({k[0] for k in settings}),settings_combinations=len(settings),
@@ -252,7 +253,7 @@ def main():
     if not __debug__:
         sys.exit('These checks need Python without -O.')
     parser=argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--edition',choices=['1','2','both'],default='both')
+    parser.add_argument('--edition',choices=['1','2','3','both','all'],default='3')
     flags=parser.add_mutually_exclusive_group()
     flags.add_argument('--quick',action='store_true')
     flags.add_argument('--save',action='store_true')
@@ -260,7 +261,7 @@ def main():
     host=subprocess.Popen(['node','tests/replay-host.js'],cwd=ROOT,stdin=subprocess.PIPE,stdout=subprocess.PIPE)
     try:
         port=int(host.stdout.readline().strip())
-        for edition in ('12' if args.edition=='both' else args.edition):
+        for edition in {'all':'123','both':'12'}.get(args.edition,args.edition):
             run(args,edition,port)
     finally:
         host.stdin.close()

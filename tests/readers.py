@@ -4,18 +4,19 @@ This is a test player, independent of the JavaScript generator, validator and
 grader. Each reader returns one move, without hints, guesses or retries. Use
 only built-in Python types so no dependency install is needed.
 """
+from field import read_field
 from itertools import combinations, permutations
 from string import ascii_uppercase
 
 CATEGORIES = {
-    "keys": "imprint register ring cupboard ward split",
-    "objects": "hollow toolkit slide dust rake slider",
-    "paper": "tear carbon patch postcard panorama fold",
-    "logic": "roster dispute hooks alibi manifest cabinets certify donor table credit circuit chain relief",
-    "maps": "missing trail sight porter sweep docket",
-    "order": "procedure latches relay tubes braid sorter",
-    "words": "acrostic telegram stencil wheel ribbon typecase",
-    "numbers": "ledger weigh freight clockwork scale postage",
+    "keys": "imprint register ring cupboard ward split pins aperture floret ringline boltbank keytrail keywheel",
+    "objects": "hollow toolkit slide dust rake slider lookingglass lining powder lantern compass threadpath shifted",
+    "paper": "tear carbon patch postcard panorama fold folios overprint cyanotype binding insets flipbook washes",
+    "logic": "roster dispute hooks alibi manifest cabinets certify donor table credit circuit chain relief photoqueue badges shifts crews routing counterfoils testimony parcels",
+    "maps": "missing trail sight porter sweep docket skyline mirrors compassrose alley drains awning banquette crossing",
+    "order": "procedure latches relay tubes braid sorter pulleys barrel hoppers rails paddles grilles carousel interchange",
+    "words": "acrostic telegram stencil wheel ribbon typecase proof cancellation flags weave carriage compounds punchcard",
+    "numbers": "ledger weigh freight clockwork scale postage cordial connections gearing tesserae till ribboncut reminders",
 }
 TYPES = {mode: kind for kind, modes in CATEGORIES.items() for mode in modes.split()}
 COMPASS = [-1j, 1, 1j, -1]
@@ -98,6 +99,9 @@ def location(b, facts):
 def solve(b, journal):
     mode, options, facts = b['mode'], b['options'], b['facts']
     assert mode in TYPES and 'kind' not in b
+    if facts and facts[0]['t']=='field':
+        assert all(q['art']==mode for q in facts)
+        return read_field(b)
     if mode in EXTENDED:
         return extended(b)
     labels = [x['label'] for x in options]
