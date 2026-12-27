@@ -48,3 +48,6 @@ trial(paperMap);
 
 import {motion} from '../engine/second/motion.js';
 trial(motion);
+
+import {reasoning} from '../engine/second/accounts.js';
+trial(reasoning);

@@ -227,6 +227,40 @@ export function readMore(b){
       });
       return one(o=>o.label===(back?[...line].reverse():line).join(''));
     }
+    case 'scale':{
+      const readings=all('balance'),names=[...new Set(readings.flatMap(x=>x.pan))];
+      requireThat(names.length<=3&&readings.every(x=>x.grams>0&&x.grams<=36));
+      const possible=new Set(),weights=[];
+      function fit(i){
+        for(const row of readings){
+          const parts=row.pan.map(y=>weights[names.indexOf(y)]);
+          const total=parts.reduce((s,x)=>s+(x||0),0);
+          if(total>row.grams||(!parts.includes(undefined)&&total!==row.grams))return;
+        }
+        if(i===names.length){
+          possible.add(b.ask.reduce((s,y)=>s+weights[names.indexOf(y)],0));return;
+        }
+        const bound=Math.min(...readings.filter(x=>x.pan.includes(names[i])).map(x=>x.grams));
+        for(let v=1;v<=bound;v++){weights[i]=v;fit(i+1);}
+        weights.pop();
+      }
+      fit(0);
+      return possible.size===1?one(x=>possible.has(x.mass)):[];
+    }
+    case 'postage':{
+      const {band,prepaid,fee}=fact('envelope');
+      const bill=fact('charges').charges.filter(x=>x.place===band);
+      requireThat(bill.length===1);
+      return subsets(n).filter(a=>a.reduce((v,i)=>v+o[i].value,prepaid)===bill[0].rate+fee).slice(0,2);
+    }
+    case 'table':{
+      const circles=sequences(n,n,(i,path)=>path.length||labels[i]===b.from,
+        path=>all('adjacent').every(({a,b,clockwise})=>{
+          const gap=(path.indexOf(labels.indexOf(b))-path.indexOf(labels.indexOf(a))+n)%n;
+          return gap===1||!clockwise&&gap===n-1;
+        }));
+      return circles.map(path=>[path[(b.offset+n)%n]]);
+    }
     default:throw new Error('Unknown puzzle mode');
   }
 }
