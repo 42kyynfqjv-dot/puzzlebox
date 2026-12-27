@@ -29,6 +29,7 @@ test('v2 checks actual provenance, geometry, identity, reachability and evidence
     w=>w.history.filing.pop(),
     w=>w.history.trips[0].arrival=w.history.events[0].minute,
     w=>w.history.trips[0].path.push(1000),
+    w=>w.history.trips[0].collect.push(1000),
     w=>w.history.events[1].actor='Someone else',
     w=>w.history.events[0].copies+=2,
     w=>w.history.events[2].at='unbuilt office',

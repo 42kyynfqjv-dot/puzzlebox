@@ -1,0 +1,69 @@
+import {time} from '../history.js';
+
+// This path is reached only after the player has recovered the whole file.
+// Write the ending from the independent record of what actually happened.
+// Internal options, indices and the hidden dependency graph never go out.
+const join=xs=>xs.length<2?xs[0]:xs.slice(0,-1).join(', ')+' and '+xs.at(-1);
+const release={
+  credit:'Sign the dedication',relief:'Return the badge',chain:'Untie the ribbon',circuit:'Light the display',
+  voucher:'Collect the order',loan:'Return the receipt',proof:'Send to print',invitation:'Open the doors'
+};
+export const closeLabel=s=>release[s.story];
+
+function receipt(s,h){
+  const {piece,occasion}=s.venue,cast=s.people;
+  const last=h.events.at(-1),first=h.events[0];
+  const signed=name=>cast.find(x=>x.name===name);
+  const title=s.object,form={title,occasion,piece,issued:last.summary.time};
+  if(s.story==='loan'&&s.intro.startsWith('The display stand'))form.piece='display stand for the '+piece;
+  switch(s.story){
+    case 'credit':{
+      const names=h.truth.supporters.map(job=>cast.find(x=>x.job===job));
+      return {...form,seal:'With thanks',people:names,
+        explanation:join(names.map(x=>x.name))+' funded the display. Their names go side by side on the card.'};
+    }
+    case 'relief':{
+      const keeper=signed(h.truth.staff[h.truth.desks.indexOf('Display')]);
+      return {...form,seal:'Signed off',people:[keeper],
+        explanation:keeper.name+', the '+keeper.job+', was watching over the '+piece+' when the last shift ended.'};
+    }
+    case 'chain':{
+      const first=signed(h.truth.pile[0]);
+      return {...form,seal:'First signer',people:[first],
+        explanation:first.name+' signed first. The pressed sheets put that signature at the very bottom.'};
+    }
+    case 'circuit':{
+      const list=h.truth.faults;
+      return {...form,seal:'Tested',marks:[...list],
+        explanation:'The electrician replaces the '+join(list)+(list.length===1?' lamp.':' lamps.')+' The others pass the test.'};
+    }
+    case 'invitation':return {...form,seal:'Front row',people:cast,
+      explanation:'The names were all there. '+last.actor+' had filed the guest list in the '+last.at+'.'};
+    case 'voucher':return {...form,seal:'Collected',people:[signed(first.actor)],
+      explanation:first.actor===last.actor?
+        'The voucher is still in '+last.actor+'’s file in the '+last.at+'. The '+piece+' is ready for collection.':
+        last.actor+' returns the voucher to '+first.actor+'. The '+piece+' is ready for collection.'};
+    case 'proof':return {...form,seal:'Approved',people:[signed(last.actor)],
+      explanation:'The proof in the '+last.at+' bears '+last.actor+'’s signature. The printer can set the entry for the '+piece+' now.'};
+    case 'loan':return {...form,seal:'Received',people:[signed(last.actor)],
+      explanation:last.actor+' finds the signed agreement in the '+last.at+'. '+s.courier+' takes a receipt back to the lender.'};
+    default:throw Error('No event to close');
+  }
+}
+
+export function completedFile(w){
+  const {setting:s,history:h}=w;
+  const {explanation,...paper}=receipt(s,h);
+  const timeline=h.events.map(e=>({
+    time:e.summary.time,place:e.at,who:e.actor,job:s.people.find(p=>p.name===e.actor).job,
+    document:e.record,ink:e.ink,quote:e.summary.quote,original:e.master,
+    receipts:e.incoming.map(t=>{
+      const leg=h.trips[t];
+      return {author:h.events[leg.from].actor,carried:leg.runner,original:leg.kind==='original',
+        left:time(leg.departure),arrived:time(leg.arrival),route:leg.path.map(room=>w.rooms[room].name)};
+    })
+  }));
+  return {headline:s.title,explanation,returnText:s.returnText,archive:{
+    paper,exhibit:s.venue.exhibit,timeline,stamp:time(h.closed),clerk:s.courier
+  }};
+}

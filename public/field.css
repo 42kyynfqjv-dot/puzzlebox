@@ -126,3 +126,31 @@
  .settings legend{font-size:15px}.settings .segment span{font-size:12px;min-height:42px;padding:3px 0}
  #how-many{display:none}
 }
+
+/* A loose counterfoil sits over the envelope, with the staff record below. */
+.keepsake{margin:4px 3px 16px;padding:5px;background:#ffefc8;border:1px solid #c3975b;box-shadow:0 2px 1px #b88d51,0 7px 12px #42290f18;transform:rotate(-.65deg)}
+.keepsake section{border:3px double #a77538;padding:12px 8px 8px;color:#243f40;background:repeating-linear-gradient(35deg,#9e815419 0 1px,transparent 1px 6px)}
+.dossier-name{font:750 11px/1.2 var(--body);text-transform:uppercase;letter-spacing:.14em;color:#77421c;margin-bottom:6px}
+.keepsake section>p{font:620 20px/1.16 var(--serif)}
+.keepsake section>p:first-letter,.keepsake section>small:first-letter,.archive li>small:first-letter{text-transform:uppercase}
+.keepsake small{color:#45554d;font-weight:550}
+.signatories{display:flex;gap:6px 15px;margin:12px 0 7px;align-items:center;flex-wrap:wrap;justify-content:space-evenly}
+.signatories b{font:650 28px/1 var(--pen);color:#104846}
+.tested{display:flex;align-items:center;gap:4px;font-weight:650}
+.tested svg{width:30px}
+.keepsake footer{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px;padding:8px 4px 0;border-top:1.5px dashed #907351;font:700 14px var(--body)}
+.keepsake footer strong{border:2px solid #a04628;border-radius:5px;color:#93391d;font:800 12px/1.15 var(--body);padding:5px 10px;letter-spacing:.09em;text-transform:uppercase;transform:rotate(-3deg)}
+.archive{margin:12px 0 16px;text-align:left}
+.archive summary{display:flex;align-items:center;justify-content:space-between;font:600 18px/1.2 var(--serif);min-height:48px;border-block:1px solid var(--line)}
+.archive summary::after{content:'+';font:400 24px var(--body);color:#754e1d}
+.archive[open] summary::after{content:'−'}
+.archive ol{list-style:none;padding:0 0 0 20px;margin:22px 0 10px 7px;border-left:2px solid #ca9b56}
+.archive li{position:relative;margin-top:20px}
+.archive li:before{position:absolute;top:1px;left:-27px;width:10px;height:10px;background:#fff2c7;border:2px solid #945c26;border-radius:50%;content:''}
+.archive li>b{display:inline-block;margin-top:4px}
+.archive li>b+small{display:inline-block}
+.archive li p{margin:6px 0;font:600 22px/1.15 var(--pen)}
+.courier{margin:6px 0 0;background:#efe1bd;border-left:3px solid #a47733;padding:8px 10px;font-size:13px}
+.courier b,.courier small{display:block;color:#38483d}
+.filed{display:block;color:var(--muted);margin:18px 0 22px;font-size:14px}
+@media(min-width:660px){.keepsake section{padding:15px 20px}.ending{padding-top:130px}}

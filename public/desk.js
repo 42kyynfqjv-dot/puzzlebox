@@ -158,7 +158,7 @@ export function examine(game){
     ${a.detail?`<p class="observation">${esc(a.detail)}</p>`:''}
     ${under}<div class="stack">${items}</div>
     ${a.leaf?btn('journal',icon('book',18)+' Journal','link wide'):''}
-    ${a.sealed?btn('recover','Open the file '+icon('arrow',18),'primary wide gap'):''}
+    ${a.sealed?btn('recover',esc(a.release||'Open the file')+' '+icon('arrow',18),'primary wide gap'):''}
     <div class="inline-actions">${btn('bag',icon('bag',18)+' Bag','outline')}${btn('hint',icon('bulb',18)+' Hint','outline')}</div>`);
 }
 export function journal(leaves){
@@ -196,13 +196,41 @@ export function forget(){
   return frame('Forget this case?',`<p>This clears the bookmark and deletes its saved progress.</p>
     <div class="inline-actions">${btn('close','Keep playing','primary')}${btn('forget','Forget it','outline')}</div>`);
 }
+function ledger(archive){
+  const {paper:p,timeline,stamp,clerk}=archive;
+  const detail=p.people?p.people.map(person=>`<div><b>${esc(person.name)}</b><small>${esc(person.job)}</small></div>`).join(''):
+    p.marks.map(label=>`<div class="tested"><svg viewBox="0 0 40 40" aria-hidden="true">
+      <circle cx="20" cy="15" r="13" fill="#fcd573"/><circle cx="20" cy="15" r="9" fill="#fff8b3" stroke="#975a28"/>
+      <path d="M17 23l-1 -8h8l-1 8M15 26h10m-10 3h10m-8 3h6" stroke="#5b3828" stroke-width="2" fill="none"/>
+    </svg>${esc(label)}</div>`).join('');
+  return `<div class="keepsake"><section>
+      <div class="dossier-name">${esc(p.title)}</div>
+      <p>${esc(p.piece)}</p><small>${esc(p.occasion)}</small>
+      <div class="signatories">${detail}</div>
+      <footer><time>${esc(p.issued)}</time><strong>${esc(p.seal)}</strong></footer>
+    </section></div>
+    <details class="archive"><summary>Inside the file</summary>
+      <ol>${timeline.map(note=>`<li>
+        <span class="eyebrow"><time>${esc(note.time)}</time> · ${esc(note.place)}</span>
+        <b>${esc(note.who)}</b> <small>${esc(note.job)}</small>
+        <p>${esc(note.quote)}</p>
+        <small>${esc(note.document)} · ${esc(note.ink)} ink</small>
+        ${note.receipts.map(leg=>`<div class="courier">
+          <b>${leg.original?'Original':'Copy'} from ${esc(leg.author)}</b>
+          <small>${esc(leg.carried)} · ${esc(leg.left)}–${esc(leg.arrived)}</small>
+          <span>${leg.route.map(esc).join(' → ')}</span></div>`).join('')}
+      </li>`).join('')}</ol>
+      <p class="filed">${esc(stamp)} · ${esc(clerk)} finished returning the filing slips.</p>
+    </details>`;
+}
 export function finale(game){
   const {ending:e,case:v}=game;
   return `<div class="ending"><div class="end-sky">${plate(v.family,'sunset',v.site)}</div>
-    <section class="ending-file paper"><div class="centerpiece">${miniature({name:'Letter',skin:'paper'})}</div>
+    <section class="ending-file paper"><div class="centerpiece">${miniature(e.archive?{name:e.archive.exhibit,skin:'curio'}:{name:'Letter',skin:'paper'})}</div>
     <div class="eyebrow">${esc(v.venue)} · ${esc(v.date)}</div>
     <h1 tabindex="-1">${esc(e.headline)}</h1>${ornament}
     <p class="gap">${esc(e.explanation)}</p><blockquote>${esc(e.returnText)}</blockquote>
+    ${e.archive?ledger(e.archive):''}
     <div class="ending-controls">${btn('share',icon('share',17)+' Share','outline')}${btn('again','New case '+icon('arrow',18),'primary')}</div>
     <div class="ending-controls">${btn('music',icon('music',18)+' Music','link')}${btn('home','Back to cover','link')}
     ${game.remember?btn('remove-save','Forget','link'):''}</div></section></div>`;

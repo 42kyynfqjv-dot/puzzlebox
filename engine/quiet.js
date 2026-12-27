@@ -1,6 +1,7 @@
 import {UserError} from './settings.js';
 import {exhibits} from './surfaces.js';
 import {venueById} from './second/catalog.js';
+import {closeLabel,completedFile} from './second/archive.js';
 import {isTrail} from './second/read.js';
 
 export function begin(world){
@@ -108,27 +109,14 @@ function closeup(s){
   if(x)return {...shell,detail:'The flap lifts easily.',inside:[portable(s,x)]};
   if(!p)return {...shell,detail:face(s,id).detail};
   if(s.solved.has(id))return {...shell,leaf:true,inside:unclaimed(s,p).map(k=>portable(s,item(s,k))),
-    ...(p===goal(s)?{sealed:true}:{})};
+    ...(p===goal(s)?{sealed:true,...(s.world.config.v==='2'?{release:closeLabel(s.world.setting)}:{})}:{})};
   if(mounted(s,p))return {...shell,board:surface(s,p)};
   return {...shell,detail:face(s,id).detail,cut:profile(s,p),
     ...(!attached(s,p).length?{}:{papers:attached(s,p).map(k=>openPaper(s,item(s,k)))})};
 }
 
 function ending(s){
-  const w=s.world,h=w.history,spec=w.setting;
-  if(w.config.v==='1')return h.ending;
-  const solution=goal(s),chosen=solution.expected.map(i=>solution.board.options[i]?.label);
-  const e=h.events.at(-1),a=h.events[0],people=chosen.join(' and ');
-  const findings={
-    credit:people+' paid for the '+spec.venue.piece+' display. Their names go side by side on the card.',
-    circuit:'The electrician marks '+people+' for replacement. The other lamps pass the bench test.',
-    chain:chosen[0]+' signed first. The pressed sheets put that signature at the very bottom.',
-    relief:chosen[0]+' was at the display when the last shift ended.'
-  };
-  return {headline:spec.title,explanation:findings[spec.story]||
-      a.actor+' set the '+spec.object+' aside because of '+spec.incident.cause+'. '+
-      spec.courier+' brought it to '+e.at+'. '+e.actor+' filed it there. '+spec.incident.end,
-    returnText:spec.returnText};
+  return s.world.config.v==='1'?s.world.history.ending:completedFile(s.world);
 }
 export function view(s){
   const {world:w,location}=s,v=w.setting.venue,here=w.rooms[location];

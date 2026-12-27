@@ -29,8 +29,13 @@ function discard(id){
     try{sessionStorage.removeItem(sessionKey);}catch{}
   }
 }
-function announce(text){
+function clearNotice(){
   clearTimeout(timer);
+  toast.classList.remove('show');
+  toast.textContent='';
+}
+function announce(text){
+  clearNotice();
   const slot=sheet.open?sheet.querySelector('.notice'):toast;
   if(!slot)return;
   slot.textContent=text;
@@ -38,6 +43,7 @@ function announce(text){
   timer=setTimeout(()=>{slot.classList.remove('show');slot.textContent='';},3400);
 }
 function show(html,large=false,preserve=false){
+  clearNotice();
   const y=sheet.querySelector('.sheet-body')?.scrollTop||0;
   const prior=document.activeElement?.dataset;
   if(!sheet.open)returnTo=document.activeElement;
@@ -51,6 +57,7 @@ function show(html,large=false,preserve=false){
   (target||sheet.querySelector('h2'))?.focus({preventScroll:true});
 }
 function hide(){
+  clearNotice();
   if(sheet.open)sheet.close();
   sheet.innerHTML='';
   if(returnTo?.isConnected)returnTo.focus({preventScroll:true});

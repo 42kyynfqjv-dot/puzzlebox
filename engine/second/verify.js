@@ -53,7 +53,7 @@ function inspectHistory(w){
   check(h.events.length===n&&h.master[0]===0&&h.master.at(-1)===n-1&&unique(h.master),'master document');
   const valid=(path,start,end)=>path[0]===start&&path.at(-1)===end&&unique(path)&&
     path.every((u,i)=>rooms[u]&&(!i||rooms[u].doors.includes(path[i-1])));
-  let minute=0,master=0;
+  let minute=0,master=0,runnerAt=0,available=0;
   const records=new Set();
   for(const [i,e] of h.events.entries()){
     const p=puzzles[i],arrivals=h.trips.filter(t=>t.to===i);
@@ -69,6 +69,10 @@ function inspectHistory(w){
     for(const trip of arrivals){
       const x=parents.find(a=>a.id===trip.packet);
       check(trip.from===x.from&&trip.from<i&&trip.runner===s.courier&&valid(trip.path,x.room,e.room),'document route');
+      check(valid(trip.collect,runnerAt,x.room),'false collection walk');
+      // Ten seconds between adjacent rooms and ten seconds to collect.
+      check(trip.departure*60>=available+10*trip.collect.length,'courier double booked');
+      available=trip.arrival*60;runnerAt=e.room;
       check(trip.departure>minute&&trip.arrival>=trip.departure+trip.path.length&&trip.arrival<e.minute,'courier timeline');
       minute=trip.arrival;
       if(trip.kind==='original'){

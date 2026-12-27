@@ -285,7 +285,17 @@ class Player(Explorer):
         if cmd=='recover':
             value=self.exchange('dialog [data-do=recover]',cmd)
             expect(p.locator('.ending')).to_be_visible()
+            expect(p.locator('#toast')).to_have_text('')
             self.check('ending',spoiler=False)
+            if value['game']['config']['v']=='2':
+                book=value['game']['ending']['archive']
+                assert len(book['timeline'])==self.count
+                assert not p.locator('.archive[open]').count()
+                self.press('.archive summary')
+                expect(p.locator('.archive[open] li')).to_have_count(self.count)
+                self.check('archive',spoiler=False)
+                self.press('.archive summary')
+                assert not p.locator('.archive[open]').count()
             return value
         raise ValueError(cmd)
 

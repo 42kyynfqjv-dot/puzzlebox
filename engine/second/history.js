@@ -145,6 +145,7 @@ export function simulate(r,s,plan,parents){
   const sheets=r.shuffle(records),colours=r.shuffle(inks),stock=r.shuffle(stationery);
   const voices=Object.fromEntries(Object.entries(variants).map(([kind,lines])=>[kind,r.shuffle(lines)]));
   const events=[],trips=[];
+  let runnerAt=0;
   let minute=r.int(8,11)*60+r.int(0,7)*5;
   for(const [i,room] of positions.entries()){
     const at=rooms[room].name,inputs=parents[i],next=parents.filter(row=>row.includes(i)).length;
@@ -157,7 +158,11 @@ export function simulate(r,s,plan,parents){
       const kind=master.includes(i)&&master.indexOf(j)===master.indexOf(i)-1?'original':'copy';
       const departure=Math.max(minute,src.minute)+1,arrival=departure+path.length;
       incoming.push(trips.length);
-      trips.push({from:j,to:i,departure,arrival,path,kind,runner:s.courier});
+      // Even the walk to fetch a second packet at a merge has to fit.
+      // Collection walks are short. Loaded trips include a signed receipt.
+      const collect=walk(rooms,runnerAt,src.room);
+      trips.push({from:j,to:i,departure,arrival,collect,path,kind,runner:s.courier});
+      runnerAt=room;
       minute=arrival;
     }
     minute+=r.int(6,15);
