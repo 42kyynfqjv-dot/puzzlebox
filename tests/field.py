@@ -112,4 +112,71 @@ def read_field(b):
         tray=z['tray'][::-1] if b['mirror'] else z['tray']
         same={i for i,j in zip(a['tray'],tray) if i==j}
         return [i for i,v in enumerate(labels) if v not in same]
+    if mode=='folios':
+        legend=a['guide']+z['guide']
+        def legal(stack):
+            roll=[]
+            for i in stack[::-1]:
+                p=options[i]
+                roll=[p['outer'][1],p['inner'][0]]+roll+[p['inner'][1],p['outer'][0]]
+            return all(x==y or y is None for x,y in zip(roll,legend))
+        return list(unique(stack for stack in permutations(index) if legal(stack)))
+    if mode=='overprint':
+        layers=a['photos']+z['photos']
+        left=set(labels)
+        order=[]
+        while left:
+            top={q[q['whole']] for q in layers if {q['v'],q['h']}<=left}
+            first=unique(left-top)
+            order.append(first)
+            left.remove(first)
+        return names(order)
+    if mode=='cyanotype':
+        w=b['w']
+        image=merge()
+        mat=[image[i:i+w] for i in range(0,len(image),w)]
+        for _ in range(b['angle']):mat=list(zip(*mat))[::-1]
+        film=[1-x for row in mat for x in row]
+        return pick(lambda k:k['film']==film)
+    if mode=='binding':
+        seam={}
+        for face,row in enumerate([a,z]):
+            for x,y in row['seams']:
+                ends=a['pins'][::-1] if face else a['pins']
+                k,l=ends[x],ends[y]
+                seam[face,k]=l
+                seam[face,l]=k
+        path=[a['start']]
+        while len(path)<len(index):
+            path.append(seam[(len(path)-1)%2,path[-1]])
+        return names(path)
+    if mode=='insets':
+        w=b['w']
+        bed={divmod(i,w) for i,x in enumerate(merge()) if x}
+        def fits(k):
+            tile=[divmod(i,w) for i in options[k]['cut']]
+            for dy,dx in product(range(b['h']),range(w)):
+                patch=frozenset((a+dy,b+dx) for a,b in tile)
+                if patch<=bed: yield patch
+        spots=[set(fits(k)) for k in index]
+        return list(unique((i,j) for i,j in groups(index,2) if any(frozenset(bed-t) in spots[j] for t in spots[i])))
+    if mode=='flipbook':
+        w,h=b['w'],b['h']
+        frames=a['frames']+[None]+z['frames']
+        results=set()
+        for dx,dy in product([1,-1],repeat=2):
+            y,x=divmod(frames[0],w)
+            seq=[frames[0]]
+            for frame in frames[1:]:
+                if x+dx not in range(w):dx=-dx
+                if y+dy not in range(h):dy=-dy
+                x+=dx
+                y+=dy
+                seq.append(y*w+x)
+                if frame not in (seq[-1],None,-1):break
+            else:results.add(seq[frames.index(None)])
+        return pick(lambda x:x['cell']==unique(results))
+    if mode=='washes':
+        colors=merge()
+        return sorted(unique(i for i,x in enumerate(options) if x['dye']==d and x['paper']==[int(bool(n&d)) for n in colors]) for d in b['dyes'])
     raise ValueError(mode)

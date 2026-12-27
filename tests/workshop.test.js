@@ -5,3 +5,6 @@ exercise('keys',keyshop,readKeys);
 import {objects} from '../engine/third/objects.js';
 import {readObjects} from '../engine/third/read-objects.js';
 exercise('objects',objects,readObjects);
+import {paper} from '../engine/third/paper.js';
+import {readPaper} from '../engine/third/read-paper.js';
+exercise('paper',paper,readPaper);
