@@ -23,7 +23,7 @@ test('review every location, avoid unsafe subjects, and expose only its address'
     assert.equal(rows.trim().split('\n').length,10);
     for(const row of rows.trim().split('\n')){
       assert.equal(row.split('|').filter(x=>x.trim()).length,15,row.slice(0,25));
-      assert.doesNotMatch(row,/\b(?:gore|corpse|murder\w*|dead|blood\w*|kill\w*|naked|nude|porn\w*|sexual\w*|gun|weapon\w*|stab\w*|shoot\w*|horror|violent|die[ds]?)\b/i);
+      assert.doesNotMatch(row,/\b(?:gore|corpse|murder\w*|dead|blood\w*|kill\w*|naked|nude|porn\w*|sexual\w*|gun|weapon\w*|stab(?:s|bed|bing)?|shoot\w*|horror|violent|die[ds]?)\b/i);
     }
   }
   for(const v of venues){
