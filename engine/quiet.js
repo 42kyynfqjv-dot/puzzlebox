@@ -91,14 +91,14 @@ function ending(s){
   const solution=goal(s),chosen=solution.expected.map(i=>solution.board.options[i]?.label);
   const e=h.events.at(-1),a=h.events[0],people=chosen.join(' and ');
   const findings={
-    credit:people+' paid for the '+spec.venue.piece+'. The subscription receipts agree on both names.',
+    credit:people+' paid for the '+spec.venue.piece+' display. Their names go side by side on the card.',
     circuit:'The electrician marks '+people+' for replacement. The other lamps pass the bench test.',
     chain:chosen[0]+' signed first. The pressed sheets put that signature at the very bottom.',
     relief:chosen[0]+' was at the display when the last shift ended.'
   };
   return {headline:spec.title,explanation:findings[spec.story]||
       a.actor+' set the '+spec.object+' aside because of '+spec.incident.cause+'. '+
-      spec.courier+' carried it to '+e.at+', where '+e.actor+' filed it under the commission.',
+      spec.courier+' brought it to '+e.at+'. '+e.actor+' filed it there. '+spec.incident.end,
     returnText:spec.returnText};
 }
 export function view(s){

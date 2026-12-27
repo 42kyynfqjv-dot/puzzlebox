@@ -3,6 +3,7 @@ import {time} from '../history.js';
 import {random,range,upper} from '../random.js';
 import {venueById,venues} from './catalog.js';
 import {walk} from './building.js';
+import {incidents} from './incidents.js';
 
 // Stories are about a commission already on site. Only the paperwork travels.
 // A case can run with any one family, including just observation or just maths.
@@ -17,10 +18,10 @@ const scripts={
     ['The @ is here on loan for %. Its signed agreement hasn’t turned up.','The lender wants a receipt before %. The loan papers for the @ have vanished.'],
     'With the lender’s copy safely returned, the loan can go ahead.'],
   invitation:['One More Place','guest list',
-    ['The makers of the @ were promised seats at %. The guest list has gone missing.','There’s a place of honour at % for everyone who worked on the @. Find the missing names.'],
-    'Every maker has a chair in the front row.'],
+    ['The team behind the @ display were promised seats at %. The guest list is missing.','The guest list for % is missing. Without it, we can’t seat the team behind the @.'],
+    'Every guest has a chair in the front row.'],
   credit:['With Thanks','subscription ledger',
-    ['Two members of staff quietly paid for the @. Who should be thanked at %?','A card for % has two blank spaces. Who among the staff helped pay for the @?'],
+    ['Two members of staff quietly funded the @ display. Who should be thanked at %?','A card for % has two blank spaces. Who among the staff paid for the @ display?'],
     'Both supporters agree to take a small bow.'],
   circuit:['After the Test','lighting inspection',
     ['Part of the lighting for % has failed. The electrician needs to know which lamps to replace.','The @ is ready for %. Some of the display lights aren’t working. Which lamps have failed?'],
@@ -49,14 +50,25 @@ export function siteFor({seed,venue}){
 }
 export function commission(r,v,d,logic){
   const story=r.pick(Object.keys(scripts).slice(logic?4:0,logic?8:4));
-  const [title,object,lines,finish]=scripts[story];
+  const [baseTitle,object,lines,finish]=scripts[story];
   const [id,cause,wrap,start,end]=r.pick(accidents);
   const group=r.sample(names,4+d),courier=group.pop();
   const jobs=r.shuffle(v.staff);
   const people=group.map((name,i)=>({name,job:jobs[i]}));
-  const date=r.pick(days)+' '+r.int(1933,1957);
-  return {venue:structuredClone(v),story,title,object,people,courier,date,intro:fill(r.pick(lines),v),
-    returnText:finish+' '+v.coda,incident:{id,cause,wrap,start,end}};
+  const dates=/winter/.test(v.occasion)?['18 December','11 January','7 February']:
+    /spring/.test(v.occasion)?['21 March','11 April','2 May']:
+    /summer|midsummer/.test(v.occasion)?['14 July','22 June','23 August']:days;
+  const date=r.pick(dates)+' '+r.int(1933,1957);
+  const text=r.pick(lines);
+  const voice=random('mishap/'+v.id+'/'+date+'/'+group.join('/')+'/'+id);
+  const local=voice.chance(.46);
+  const incident=local?{...incidents.get(v.id)}:{id,cause,wrap,start,end};
+  const title=local?incident.title:baseTitle;
+  const perishable=['bread','dairy','cocoa','orchard','roses','tea'].includes(v.id);
+  const intro=story==='loan'&&perishable?
+    'The display stand for the '+v.piece+' is on loan for '+v.occasion+'. Its signed agreement is missing.':fill(text,v);
+  return {venue:structuredClone(v),story,title,object,people,courier,date,intro,
+    returnText:finish+' '+v.coda,incident};
 }
 
 // When the carbon trail forks, one descendant keeps the master. Trace the
@@ -86,7 +98,7 @@ const stationery=[
 
 const variants={
   start:[
-    x=>x.trouble+' I secured the '+x.file+' with '+x.wrap+'.',
+    x=>x.trouble+' I put '+x.wrap+' around the '+x.file+'.',
     x=>x.trouble+' Kept the '+x.file+' together with '+x.wrap+' for now.',
     x=>'The '+x.file+' is safe. '+x.trouble+' Borrowed '+x.wrap+' from the counter.'
   ],
@@ -101,7 +113,7 @@ const variants={
     x=>'I made a second impression before going back to '+x.job+'.',
     x=>'Extra copies in '+x.ink+' ink. '+x.runner+' waited while they dried.',
     x=>'I folded one copy into the other for '+x.runner+' to carry.',
-    x=>'The original entry is in '+x.ink+'. I kept a duplicate for our books.'
+    x=>'My entry is in '+x.ink+'. I kept a duplicate for our books.'
   ],
   merge:[
     x=>'Two different sheets, both dated '+x.date+'.',
@@ -110,7 +122,7 @@ const variants={
     x=>'I took a minute away from '+x.job+' to put both records in one cover.'
   ],
   move:[
-    x=>'The '+x.prev+' arrived during '+x.job+'. It still bears the old fold.',
+    x=>'I was '+x.job+' when the '+x.prev+' arrived. It still bears the old fold.',
     x=>x.runner+' brought the '+x.prev+' in person and stayed for a cup of tea.',
     x=>'I signed for the '+x.prev+' from '+x.source+'. A bead of wax is stuck to my thumb.',
     x=>'The paper slipped between the pages of my book. I marked the spot in '+x.ink+'.',
@@ -123,7 +135,7 @@ const variants={
   end:[
     x=>'I signed for the '+x.file+' and filed it under “'+upper(x.piece)+'”. '+x.done,
     x=>'The '+x.file+' is all here. '+x.done+' I put it away after '+x.job+'.',
-    x=>'In the last delivery, the '+x.file+' at last. '+x.done
+    x=>'The last delivery included the '+x.file+'. '+x.done
   ]
 };
 
@@ -149,7 +161,7 @@ export function simulate(r,s,plan,parents){
       minute=arrival;
     }
     minute+=r.int(6,15);
-    const record=sheets[i],ink=colours[i];
+    const record=i===0?v.stock:sheets[i],ink=colours[i];
     const role=!i?'start':i===n-1?'end':!inputs.length?'branch':inputs.length>1?'merge':next>1?'fork':'move';
     const [prev,other]=inputs.map(k=>events[k]);
     const style=voices[role].pop()||r.pick(variants[role]);
@@ -157,7 +169,7 @@ export function simulate(r,s,plan,parents){
       stock:v.stock,job:v.job,piece:v.piece,occasion:v.occasion,runner:s.courier,date:s.date,
       ink,prev:prev?.record,other:other?.record,source:prev?.at});
     const [paper,wear]=stock[i];
-    const sheet=i===0?v.stock:record;
+    const sheet=record;
     const summary={time:time(minute),place:at,quote,text:actor+' · '+at+' · '+sheet};
     events.push({i,room,at,record,ink,sheet,paper,wear,role,actor,roster,minute,summary,incoming,
       master:master.includes(i),copies:next-(master.includes(i)&&i<n-1?1:0)});

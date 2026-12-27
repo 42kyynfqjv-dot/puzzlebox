@@ -1,5 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {incidents} from '../engine/second/incidents.js';
 import {places} from '../engine/second/places.js';
 import {plans,venues,venueById,atlas} from '../engine/second/catalog.js';
 
@@ -20,6 +21,8 @@ test('review every location, avoid unsafe subjects, and expose only its address'
   for(const t of ['name','piece','occasion','coda','detail','job','sense']){
     assert.equal(new Set(venues.map(v=>v[t])).size,venues.length,t);
   }
+  assert.equal(incidents.size,venues.length);
+  for(const field of ['title','start','end','cause'])assert.equal(new Set([...incidents.values()].map(q=>q[field])).size,venues.length);
   for(const rows of Object.values(places)){
     assert.equal(rows.trim().split('\n').length,10);
     for(const row of rows.trim().split('\n')){
@@ -28,6 +31,10 @@ test('review every location, avoid unsafe subjects, and expose only its address'
     }
   }
   for(const v of venues){
+    const local=incidents.get(v.id);
+    assert.equal(local.id,'local-'+v.id);
+    assert(local.title&&local.cause&&local.wrap&&local.start.endsWith('.')&&local.end.endsWith('.'));
+    assert.doesNotMatch(Object.values(local).join(' '),/\b(?:gore|corpse|murder\w*|dead|blood\w*|kill\w*|naked|nude|porn\w*|sexual\w*|gun|weapon\w*|stab\w*|shoot\w*|horror|violent|die[ds]?)\b/i);
     assert.match(v.id,/^[a-z]{2,12}$/);
     assert(plans[v.plan]);
     assert.equal(new Set(v.staff).size,5);

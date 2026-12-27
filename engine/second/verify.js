@@ -1,6 +1,7 @@
 import {count,normalize} from '../settings.js';
 import {solve} from '../solve.js';
 import {isTrail} from './read.js';
+import {incidents} from './incidents.js';
 import {venueById,plans} from './catalog.js';
 
 // Kept independent of the mechanism registry. A misplaced category can pass
@@ -47,6 +48,7 @@ const clock=t=>[Math.floor(t/60),t%60].map(x=>('0'+x).slice(-2)).join(':');
 function inspectHistory(w){
   const {rooms,items,puzzles,history:h,setting:s}=w,n=puzzles.length;
   const people=s.people.map(x=>x.name);
+  if(s.incident.id.startsWith('local-'))check(eq(s.incident,incidents.get(s.venue.id))&&s.title===s.incident.title,'foreign incident');
   check(unique([...people,s.courier])&&unique(s.people.map(x=>x.job))&&s.people.every(x=>s.venue.staff.includes(x.job)),'staff');
   check(h.events.length===n&&h.master[0]===0&&h.master.at(-1)===n-1&&unique(h.master),'master document');
   const valid=(path,start,end)=>path[0]===start&&path.at(-1)===end&&unique(path)&&
@@ -57,6 +59,7 @@ function inspectHistory(w){
     const p=puzzles[i],arrivals=h.trips.filter(t=>t.to===i);
     const parents=items.filter(x=>x.type==='evidence'&&x.to===i&&x.from!==null);
     check(e.i===i&&e.room===p.room&&e.at===rooms[e.room].name&&e.summary.place===e.at,'archive room');
+    check(e.sheet===e.record&&(i>0||e.record===s.venue.stock)&&e.summary.text.endsWith(' · '+e.sheet),'inconsistent stationery');
     check(e.summary.time===clock(e.minute)&&e.summary.time===p.board.stamp&&e.summary.text.includes(e.actor)&&
       e.summary.quote.length>16&&!/undefined|@|%/.test(e.summary.quote),'record');
     check(e.roster.some(x=>x.person===e.actor&&x.post===e.at)&&matching(people,e.roster.map(x=>x.person))&&

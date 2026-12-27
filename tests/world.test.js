@@ -32,6 +32,9 @@ test('v2 checks actual provenance, geometry, identity, reachability and evidence
     w=>w.history.events[1].actor='Someone else',
     w=>w.history.events[0].copies+=2,
     w=>w.history.events[2].at='unbuilt office',
+    w=>w.history.events[0].sheet='counterfeit',
+    w=>w.history.events[0].record='counterfeit',
+    w=>w.setting.incident.id='local-wrong',
     w=>w.history.events.at(-1).summary.quote='This page has been substituted.',
     w=>w.puzzles[0].expected=[99],
     w=>w.puzzles.at(-1).need=[],
@@ -79,4 +82,14 @@ test('all 255 mixes, contiguous coverage and independent replay',()=>{
     assert(world.trials<=32*world.puzzles.length);
   }
   assert.equal(modes.size,49);
+});
+
+test('a bird hide sighting card keeps the same identity at every desk',()=>{
+  const w=generate({v:'2',seed:'DOLPHIN',length:'short',level:'classic',kinds:['objects','logic','maps']});
+  assert.equal(w.setting.venue.id,'birds');
+  const [first,next]=w.history.events;
+  assert.equal(first.sheet,'sighting card');
+  assert.equal(first.record,first.sheet);
+  assert.match(next.summary.quote,/sighting card/);
+  assert.doesNotMatch(next.summary.quote,/during cleaning|counterfoil/);
 });
