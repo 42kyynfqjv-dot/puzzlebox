@@ -1,5 +1,5 @@
 /*
- * Exact canonical form of a directed, edge-coloured graph of <= 15 vertices.
+ * Exact canonical form of a directed, edge-coloured graph of <= 16 vertices.
  * Equitable refinement narrows the search. Individualise all remaining ties,
  * skipping only vertices exchangeable by a literal transposition. The least
  * encoding among leaves is invariant to input numbering. Names are not colours.
@@ -7,7 +7,7 @@
 import {createHash} from 'node:crypto';
 export function canonical(colors,edges) {
   const n=colors.length;
-  if(n>15||n<1) throw new Error('Graph outside audit bounds');
+  if(n>16||n<1) throw new Error('Graph outside audit bounds');
   const ids=colors.map((_,i)=>i);
   const matrix=ids.map(()=>Array(n).fill(''));
   for(const [a,b,type='d'] of edges) matrix[a][b]+=type;
@@ -66,7 +66,10 @@ export function fingerprints(w) {
     if(item.type==='pass') detailed.push([item.from,n+item.to,'p']);
     else if(item.from===null) detailed.push([n+item.room,item.to,'l']);
   }
-  for(const room of rooms) for(const dest of room.doors) detailed.push([room.id+n,dest+n,'w']);
+  for(const room of rooms) for(const dest of room.doors){
+    const z=(rooms[dest].z??0)-(room.z??0);
+    detailed.push([room.id+n,dest+n,z===0?'w':z===1?'u':'d']);
+  }
   const locations=rooms.map((_,i)=>i?'room':'entry');
   return {
     history:chronology(w),evidence:digest(canonical(bare,deps)),mechanics:digest(canonical(typed,deps)),
@@ -84,7 +87,19 @@ export function chronology(w) {
     if(!names.has(i)) names.set(i,names.size);
     return names.get(i);
   }
-  return digest(JSON.stringify(w.history.events.map(e=>[
+  if(w.config.v==='2'){
+    // No venue, handwriting, names, incidental details or times. References
+    // to earlier entries retain causal order. Canonicalise rooms by visit.
+    return digest(JSON.stringify([
+      w.history.events.map(e=>[
+        e.role,room(e.room),e.master,e.incoming.map(j=>{
+          const t=w.history.trips[j];
+          return [t.from,t.kind,t.path.map(room)];
+        })]),
+      w.history.filing.map(t=>[t.collect.map(room),t.path.map(room)])
+    ]));
+  }
+  return digest(JSON.stringify(w.history.events.map(e=>[ 
     e.type,room(e.room),e.path.map(room),e.after.status
   ])));
 }

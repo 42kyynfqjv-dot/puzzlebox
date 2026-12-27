@@ -4,16 +4,26 @@ from csv import DictReader
 from pathlib import Path
 import json
 import sys
+import os
 
-root = Path(__file__).resolve().parent.parent / 'reports'
-rows = list(DictReader((root / 'fingerprints.csv').read_text().splitlines()))
-audit = json.loads((root / 'audit.json').read_text())
+root = Path(os.getenv('REPORT_DIR',Path(__file__).resolve().parent.parent/'reports'))
+suffix = '' if '--legacy' in sys.argv else '-v2'
+rows = list(DictReader((root / ('fingerprints'+suffix+'.csv')).read_text().splitlines()))
+audit = json.loads((root / ('audit'+suffix+'.json')).read_text())
 n = len(rows)
 assert n == len({r['seed'] for r in rows}) == audit['jobs']
 assert sum(int(r['states']) for r in rows) == audit['groups']['all']['states']
 assert sum(int(r['solve_orders']) for r in rows) == audit['groups']['all']['totalOrders']
 assert all((int(r['branch_states']) > 0) == (int(r['solve_orders']) > 1) for r in rows)
-assert Counter(r['cohort'] for r in rows) == {'strata':2880, 'power':2295, 'fixed':1000}
+counts={'strata':2880, 'power':2295, 'fixed':1000}
+if suffix:
+    counts.update({'venue':7200,'venue-mix':900})
+    singles=Counter((r['venue'],r['categories'],r['level'],r['length']) for r in rows if r['cohort']=='venue')
+    assert len(singles)==7200 and set(singles.values())=={1}
+    assert len({x[0] for x in singles})==100
+    blends=Counter((r['venue'],r['level'],r['length']) for r in rows if r['cohort']=='venue-mix')
+    assert len(blends)==900 and set(blends.values())=={1}
+assert Counter(r['cohort'] for r in rows)==counts
 
 def measure(group):
     count = len(group)
@@ -52,4 +62,4 @@ for label,q in out.items():
           f"{q['combined']:11}{q['branching']:10}{q['same_evidence_pair_percent']:12.3f}")
 
 if '--save' in sys.argv:
-    (root / 'groups.json').write_text(json.dumps(out,indent=2) + '\n')
+    (root / ('groups'+suffix+'.json')).write_text(json.dumps(out,indent=2) + '\n')

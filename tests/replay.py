@@ -6,6 +6,7 @@ the server lets a visitor see. Python uses no third party modules for HTTP.
 import argparse
 import csv
 import json
+import os
 import platform
 import subprocess
 import sys
@@ -17,6 +18,7 @@ from pathlib import Path
 from readers import TYPES, solve
 
 ROOT = Path(__file__).resolve().parents[1]
+DATA = Path(os.getenv('REPORT_DIR',ROOT/'reports'))
 LENGTHS = {'short': 3, 'regular': 6, 'long': 10}
 HIDDEN = set(('answer expected solutions solution secret gives need history roster correct '
               'remaining ready passAt available missing targetRoom source hints prompt truth '
@@ -27,7 +29,7 @@ def cases(edition, quick):
     # The CSV is a list of settings. Do not use its measurements as evidence.
     seen = set()
     path = 'fingerprints' + ('' if edition == '1' else '-v2')
-    with (ROOT/'reports'/(path+'.csv')).open(newline='') as f:
+    with (DATA/(path+'.csv')).open(newline='') as f:
         for row in csv.DictReader(f):
             label = row['level'], row['length'], row['categories']
             if quick and (row['cohort'] != 'strata' or label in seen):
@@ -226,7 +228,7 @@ def run(args,edition,port):
     player.http.close()
     suffix='' if edition=='1' else '-v2'
     if not args.quick:
-        report=json.loads((ROOT/'reports'/('audit'+suffix+'.json')).read_text())
+        report=json.loads((DATA/('audit'+suffix+'.json')).read_text())
         assert len(settings)==255*9
         assert len(seeds)==report['jobs']
         assert report['modes']==player.modes
@@ -243,7 +245,7 @@ def run(args,edition,port):
     raw=json.dumps(data,indent=2)
     print(raw)
     if args.save:
-        (ROOT / 'reports'/('independent'+suffix+'.json')).write_text(raw+'\n')
+        (DATA/('independent'+suffix+'.json')).write_text(raw+'\n')
 
 
 def main():
