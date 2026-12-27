@@ -1,6 +1,7 @@
 // An illustrated stage built from repeatable woodwork, windows and movable props.
 import {surfaceArt} from './objects.js';
 import {btn,esc} from './ui.js';
+import {house} from './interiors.js';
 const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 const g=(x,y,s,body)=>`<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
 const rect=(x,y,w,h,c,rx=0)=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="${c}"/>`;
@@ -45,14 +46,40 @@ function plant(x,y,s) {
   return g(x,y,s,many(10,i=>`<g transform="rotate(${i*17-77} 0 -6)">${line('M0 0Q-3 -42 2 -63','#647345',1.7)}${path(`M0 -26Q-18 -42 2 -${52+(i*17)%43}Q18 -45 0 -26`,['#3c6e4c','#537a47','#254e41','#809053'][i%4])}${line('M0 -26L1 -62','#1a4638')}</g>`)+
     path('M-22 -5H22L15 30H-15Z','#9d4d2f')+path('M6 -5H22L15 30H3Z','#603321')+rect(-25,-8,50,9,'#d18140',2)+line('M-18 7L-9 15 -1 7 9 15 19 7','#f0b266',2));
 }
-function skyline(x,y,type,k,sun=true) {
+function skyline(x,y,type,k,sun=true,site='') {
   let ext=rect(0,0,232,237,'url(#evening)')+(sun?circle(k%2?62:170,68,32,'#ffe2a2'):'')+
     path('M0 125L36 95 60 110 98 77 128 102 156 95 179 105 216 81 232 86V193H0Z','#67878a')+
     path('M0 159L41 121 61 130 81 111 132 115 182 131 204 124 232 109V191H0Z','#37636a');
-  if(type==='port'||type==='hotel') ext+=rect(0,153,232,80,'#438084')+
+  if(['ice','lodge','stars','dish','weather','survey'].includes(site)){
+    const night=site==='stars'||site==='dish';
+    if(night)ext=rect(0,0,232,235,'#254559')+many(37,i=>circle((i*61+k)%230,(i*17)%120,1+i%3,'#ffdfa6'))+
+      (sun?path('M91 8A36 36 0 1 0 112 69A36 36 0 0 1 91 8',cream):'');
+    ext+=path('M0 135L75 61L164 152L232 74V237H0Z',night?'#427484':'#719198')+
+      path('M44 91L75 61L115 102L85 88L74 99L66 85ZM190 122L232 74V122L218 107L201 126Z','#ffebc4')+
+      path('M0 130L36 152L71 145L155 171L232 125V231H0Z',night?'#183945':'#2d5860')+
+      many(11,i=>g(4+i*22,207-(i*37)%21,.9-i%4*.1,path('M-27 6L-10 -28H-20L-8 -57H-15L0 -86L14 -57H8L19 -28H10L24 6Z',ink)))+
+      path('M0 184Q75 151 145 180L232 168V236H0Z',night?'#39626a':'#c6d7c7');
+  }
+  else if(['rail','tram','depot','viaduct','airmail','airfield'].includes(site)){
+    const aircraft=['airmail','airfield'].includes(site);
+    ext+=rect(0,148,232,78,'#3d6063')+rect(0,187,232,5,'#e6ad67')+many(5,i=>rect(14+i*46,204,29,4,ink));
+    if(aircraft&&!sun)ext+=path('M5 121L111 73L228 128V178H5Z','#35626b')+rect(34,121,165,58,ink)+
+      many(5,i=>rect(39+31*i,121,22,12,gold))+line('M4 119L111 73L228 126',cream,5);
+    else if(!aircraft&&!sun)ext+=many(2,i=>g(117*i,0,1,rect(1,112,106,59,'#8c382a',3)+
+      rect(0,102,110,14,ink,3)+many(4,j=>rect(9+24*j,118,17,21,cream,2))+
+      line('M6 147H104',gold,4)+many(2,j=>circle(25+j*53,173,13,ink)+circle(25+j*53,173,5,gold))));
+    else if(aircraft)ext+=path('M27 103L21 77H29L44 99L88 93L58 66L72 63L119 88L165 83Q197 82 204 93L119 108L84 145H65L92 111L28 115L11 110Z',ink)+
+      line('M49 105L153 92',gold,3);
+    else ext+=rect(4,111,107,69,'#833326',4)+rect(1,104,114,11,ink,4)+
+      many(4,i=>rect(11+i*25,119,17,22,gold,2))+rect(122,107,46,67,ink)+rect(137,115,19,21,cream)+
+      rect(159,134,62,39,ink,6)+rect(184,105,15,32,ink)+rect(179,102,26,9,ink,2)+
+      many(5,i=>circle(28+i*43,174,14,ink)+circle(28+i*43,174,7,'#be8045'))+
+      many(5,i=>circle(187-i*23,90-9*i,11+3*i,'#ffe5bc78'));
+  }
+  else if(type==='port'||type==='hotel'||['whales','birds','lido','fish'].includes(site)) ext+=rect(0,153,232,80,'#438084')+
     many(16,i=>line(`M${(i*67)%222} ${156+(i*13)%56}h${(i*32)%38+5}`,'#9db29b',2))+
     (sun?path('M111 168L159 166L148 177H120Z M134 106V168H136V106Z',ink)+path('M132 112L111 161L132 160Z M138 124V160H154Z','#ffd99a'):'');
-  else if(type==='garden') ext+=many(9,i=>circle(i*29,192-i*13%23,31+i*11%24,['#3b704e','#648553','#325241'][i%3]))+
+  else if(type==='garden'||['orchard','wings','pony','cricket','fair','picnic','dairy','inn'].includes(site)) ext+=many(9,i=>circle(i*29,192-i*13%23,31+i*11%24,['#3b704e','#648553','#325241'][i%3]))+
     many(19,i=>circle(i*13,139+i*17%40,4+i%4,i%2?'#f5b579':'#c85642'));
   else ext+=many(9,i=>g(i*29,130+(i*37)%26,1,
     rect(0,0,31,88,'#23444c')+path('M-4 0L15 -26 34 0Z M19 -27H23V-3H19Z','#1d3840')+
@@ -99,32 +126,6 @@ function floor(sky,wall,accent) {
     many(19,i=>line(`M${i*50} 346L${i*85-305} 460`,'#321f1b',2))+many(5,i=>rect(0,347+i*i*6,900,1,'#2e211b'))+
     path('M247 370H692L850 454H57Z',accent)+line('M263 375H685L811 445H101Z','#a57643',3);
 }
-function reception(type,k,accent,wood) {
-  const offset=0;
-  let art=skyline(282+offset,39,type,k)+
-    many(2,i=>g(i?537+offset:260+offset,23,1,path('M-22 0H23Q26 94 5 146L19 257H-20Z',accent)+
-      line('M-12 2Q2 98 -6 148L-10 257M6 4Q12 90 -1 141L7 254',wood,3)+rect(-21,145,35,11,gold)))+
-    shelf(60,52,k)+clock(697,89,47)+
-    rect(586,165,224,10,'#462b21')+rect(583,163,230,5,wood)+
-    plant(792,143,.72)+
-    cupboard(613,302,227,100)+plant(866,341,1.34)+
-    cupboard(78,264,153,110)+
-    path('M263 300L301 264H544L598 300Z','#b77a4c')+
-    path('M280 292L308 268H533L572 292Z','#4b6251')+
-    rect(274,301,309,28,'url(#walnut)')+cupboard(272,325,90,94)+cupboard(497,325,90,94)+
-    rect(260,299,340,12,'#452a1d',3)+rect(260,299,340,4,'#d7954b')+
-    rect(364,321,131,29,'url(#walnut)',3)+rect(412,325,37,12,'#c58342',3)+circle(431,330,4,dark)+
-    lamp(535,284,.95)+plant(311,248,.64)+
-    cupboard(45,407,218,91,1)+plant(23,355,1.6);
-  if(type==='garden') art+=plant(596,276,1.12)+plant(798,262,1.18)+plant(36,164,.77);
-  if(type==='theatre') art+=path('M0 0H900Q795 89 676 12Q530 93 417 15Q297 83 201 14Q82 89 0 11Z','#6e2124')+
-    line('M0 13Q82 93 201 18Q297 87 417 19Q530 97 676 16Q795 93 900 4',gold,3);
-  if(type==='rail')art+=rect(266,21,277,40,ink,7)+line('M286 41h90M436 41h88',gold,2)+
-    many(3,i=>line(`M${381+13*i} 41l10 -10 10 10 -10 10Z`,cream,1.5));
-  if(type==='port') art+=circle(851,95,34,cream)+circle(851,95,24,accent)+circle(851,95,17,palette[type][0])+
-    line('M818 95h10M874 95h10M851 62v10M851 118v10','#bc4625',12);
-  return art;
-}
 function pendant(x,y,r) {
   return g(x,y,r,rect(-3,-200,6,200,dark)+rect(-9,-20,18,24,brown,3)+
     circle(0,20,175,'url(#light)')+circle(0,12,20,'#fff3ae')+
@@ -146,8 +147,10 @@ function trunk(x,y,w,h) {
       many(4,j=>circle(7,9+(h-18)*j/3,2,cream))))+
     rect(w/2-16,11,32,28,gold,4)+circle(w/2,22,4,dark)+path(`M${w/2} 22l-4 10h8Z`,dark));
 }
-function glass(type,k) {
-  return many(3,i=>g(i*301-6,-9,1.1,skyline(23,21,type,i+k,i===1)))+
+function glass(type,k,accent,wood,site) {
+  const seen=gallery(type,k,accent,wood,site);
+  if(seen)return seen;
+  return many(3,i=>g(i*301-6,-9,1.1,skyline(23,21,type,i+k,i===1,site)))+
     many(4,i=>g(i*300,0,1,rect(-15,0,30,349,ink)+rect(-7,0,9,346,'#85512c')+
       path('M-128 0H128V8Q26 8 11 90H-11Q-26 8 -128 8Z','#184743')+
       line('M-115 13Q-33 13 0 94Q33 13 115 13','#b79a61',3)))+
@@ -183,8 +186,8 @@ function stores(type,k,accent,wood) {
       many(4,j=>`<g transform="rotate(${j*45})">${rect(-2,-21,4,42,gold)}</g>`)+circle(0,0,8,dark)))+
     plant(19,381,1.29);
 }
-function hearth(type,k,accent,wood) {
-  return skyline(43,46,type,k)+skyline(625,46,type,k+1,false)+
+function hearth(type,k,accent,wood,site) {
+  return skyline(43,46,type,k,true,site)+skyline(625,46,type,k+1,false,site)+
     rect(294,0,313,360,brown)+rect(307,0,287,354,'url(#walnut)')+rect(316,25,269,204,dark)+
     rect(323,32,255,186,'#4e5442')+rect(323,32,255,186,'url(#wallprint)')+
     clock(451,100,52)+
@@ -202,8 +205,8 @@ function hearth(type,k,accent,wood) {
     cupboard(61,294,176,82)+cupboard(658,294,176,82)+lamp(260,286,1.15)+lamp(636,285,1.1)+
     table(445,378,1.05)+trunk(595,420,226,86)+plant(57,372,1.54)+plant(871,360,1.28);
 }
-function workshop(type,k,accent,wood) {
-  return skyline(44,36,type,k)+rect(308,58,307,179,dark,5)+rect(314,64,295,167,'#285252',3)+
+function workshop(type,k,accent,wood,site) {
+  return skyline(44,36,type,k,true,site)+rect(308,58,307,179,dark,5)+rect(314,64,295,167,'#285252',3)+
     many(17,i=>line(`M${322+i*17} 64v167`,'#376264'))+
     many(10,i=>line(`M314 ${69+i*17}h295`,'#376264'))+
     many(3,i=>g(459+i*43,140+i*9,1,
@@ -219,8 +222,8 @@ function workshop(type,k,accent,wood) {
     rect(369,265,32,21,ink,3)+many(3,i=>line(`M${374+i*7} 265l${i*9-6} -47`,i%2?cream:gold,4))+
     lamp(41,279,.86)+trunk(172,413,229,72)+trunk(692,393,198,73)+plant(860,321,1.35);
 }
-function study(type,k,accent,wood) {
-  return shelf(22,47,k)+shelf(214,47,k+1)+shelf(405,47,k+2)+skyline(634,44,type,k)+
+function study(type,k,accent,wood,site) {
+  return shelf(22,47,k)+shelf(214,47,k+1)+shelf(405,47,k+2)+skyline(634,44,type,k,true,site)+
     rect(241,187,196,14,brown)+rect(241,185,196,4,wood)+rect(637,233,225,15,brown)+
     rect(637,232,225,4,gold)+
     path('M217 323L272 274H683L762 323Z','#ae7144')+path('M324 313L349 280H614L659 313Z','#294b41')+
@@ -232,6 +235,8 @@ function study(type,k,accent,wood) {
       rect(-40+i*3,0,74,10,i%2?'#69432b':'#384639')+rect(-34+i*3,2,62,6,'#be9767')))+
     table(148,378,.97)+trunk(634,405,189,80)+plant(871,365,1.71)+plant(32,354,1.38);
 }
+const {entrance:reception,gallery}=house({many,g,rect,path,line,circle,ellipse,
+  ink,cream,gold,dark,brown,plant,skyline,clock,pendant,cupboard,table,shelf,lamp});
 const backdrops={reception,hearth,study,workshop,stores,glass};
 const colours={crossing:'rail',stage:'theatre',gardens:'garden',waterfront:'port',hospitality:'lodge',
   making:'press',civic:'club',collections:'collection',science:'lab',market:'shop'};
@@ -241,7 +246,7 @@ export function scene(game) {
   const tint=[...game.case.site].reduce((sum,k)=>sum+k.charCodeAt(0),0);
   const points=locations[look];
   const [sky,wall,accent,wood]=palette[type];
-  let art=floor(sky,wall,accent)+backdrops[look](type,location+tint,accent,wood)+
+  let art=floor(sky,wall,accent)+backdrops[look](type,location+tint,accent,wood,game.case.site)+
     rect(0,0,900,20,'#2c231b')+rect(0,18,900,10,'#755036')+rect(0,25,900,2,'#d7a65e')+rect(0,0,900,460,'url(#fall)');
   if(spots.some(s=>s.slot===5)){
     const [x,y]=points[5];

@@ -7,6 +7,7 @@ import {venues} from '../engine/second/catalog.js';
 import {replay} from './explorer.js';
 import {kinds,cover} from '../public/ui.js';
 import {scene} from '../public/room.js';
+import {fittingsFor} from '../public/interiors.js';
 import {surfaceArt} from '../public/objects.js';
 import {desk,finale,journal,bag,read,examine,rooms} from '../public/desk.js';
 import {choose,fresh,puzzle} from '../public/props.js';
@@ -34,6 +35,19 @@ test('six non-overlapping touch targets per room, no arrows, badges or activity 
       }
     }
   }
+});
+
+test('every public hall has fittings and the drawings vary in structure',()=>{
+  const groups=new Set(),silhouettes=new Set();
+  for(const v of venues){
+    const entry=fittingsFor(v.id);assert(entry,v.id);groups.add(entry);
+    const hall=scene({look:'reception',case:{site:v.id,family:v.family},location:0,spots:[]});
+    const tags=[...hall.matchAll(/<(path|rect|circle|ellipse)\b/g)].map(x=>x[1]).join(' ');
+    silhouettes.add(tags);
+    assert.doesNotMatch(hall,/href=|<script|<text|NaN|undefined|Infinity/);
+  }
+  assert(groups.size>=33);
+  assert(silhouettes.size>=30);
 });
 
 test('each site has a distinct illustrated exhibit with valid local SVG',()=>{
