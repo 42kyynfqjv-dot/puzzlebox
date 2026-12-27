@@ -1,5 +1,6 @@
+import {readMore} from './second/read.js';
 /*
- * Independent evidence reader. This module has no imports, random stream,
+ * Independent evidence reader. This module has no access to a random stream,
  * generator state, hints, expected answers, event trace or room metadata.
  * solve(board) is also used by the test-only black-box HTTP/browser players.
  * It returns at most two interpretations. Two is a proof of ambiguity.
@@ -382,7 +383,7 @@ export function solve(board) {
       const target=fact('gross').load-fact('cart').tare;
       subsets(arr=>arr.reduce((sum,i)=>sum+o[i].weight,0)===target);break;
     }
-    default: throw new Error('Unknown puzzle mode');
+    default: return readMore(board);
   }
   return solutions;
 }
