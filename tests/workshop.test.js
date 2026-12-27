@@ -8,3 +8,6 @@ exercise('objects',objects,readObjects);
 import {paper} from '../engine/third/paper.js';
 import {readPaper} from '../engine/third/read-paper.js';
 exercise('paper',paper,readPaper);
+import {logic} from '../engine/third/logic.js';
+import {readLogic} from '../engine/third/read-logic.js';
+exercise('logic',logic,readLogic);

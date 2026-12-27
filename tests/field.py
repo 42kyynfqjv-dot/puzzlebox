@@ -179,4 +179,49 @@ def read_field(b):
     if mode=='washes':
         colors=merge()
         return sorted(unique(i for i,x in enumerate(options) if x['dye']==d and x['paper']==[int(bool(n&d)) for n in colors]) for d in b['dyes'])
+    lines=a.get('lines',[])+z.get('lines',[])
+    if mode=='photoqueue':
+        def conforms(line):
+            for row in lines:
+                delta=line.index(row['a'])-line.index(row['b'])
+                if not {'beside':abs(delta)==1,'left of':delta<0,'right of':delta>0}[row['relation']]:return False
+            return True
+        return names([unique({p[b['chair']] for p in permutations(labels) if conforms(p)})])
+    if mode=='badges':
+        all_badges=set(b['badges'])
+        pos={line['name']:(all_badges-set(line['marks']) if line['no'] else set(line['marks'])) for line in lines}
+        return [unique({seq.index(b['emblem']) for seq in product(*(pos[s] for s in labels)) if set(seq)==all_badges})]
+    if mode=='shifts':
+        shift={p:set() for p in labels}
+        for row in a['slips']:
+            present=set(labels)-set(row['names']) if row['away'] else row['names']
+            for person in present:shift[person].add(row['day'])
+        return pick(lambda x:shift[x['label']]==set(z['dates']))
+    if mode=='crews':
+        colors={b['bench']:True}
+        for _ in index:
+            for row in lines:
+                x,y=row['a'],row['b']
+                if x in colors:colors[y]=colors[x]==row['together']
+                if y in colors:colors[x]=colors[y]==row['together']
+        return [i for i in index if colors[labels[i]]]
+    if mode=='routing':
+        for row in a['rules'][::-1]:
+            present=set(z['present'])
+            test=set(row['tests'])
+            if test<=present or row['clause']=='either' and test&present:return names([row['name']])
+        return names([a['desk']])
+    if mode=='counterfoils':
+        slips={frozenset(s['marks']):s['name'] for s in a['issued']}
+        for ticket in z['back']:del slips[frozenset(ticket)]
+        return names([unique(slips.values())])
+    if mode=='testimony':
+        pool=set(labels)
+        for row in lines:pool&=set(row['one'])^set(row['two'])
+        return names([unique(pool)])
+    if mode=='parcels':
+        stamp=a['entry']
+        route={x['from']:x['next'] for x in z['forwards']}
+        while stamp in route:stamp=route.pop(stamp)
+        return names([unique(x['name'] for x in a['labels'] if x['mark']==stamp)])
     raise ValueError(mode)
