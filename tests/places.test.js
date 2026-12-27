@@ -16,6 +16,7 @@ test('every abridged plan connects through walls or stairs',()=>{
 
 test('review every location, avoid unsafe subjects, and expose only its address',()=>{
   assert.equal(venueById.size,venues.length);
+  assert.equal(venues.length,100);
   for(const t of ['name','piece','occasion','coda','detail','job','sense']){
     assert.equal(new Set(venues.map(v=>v[t])).size,venues.length,t);
   }
