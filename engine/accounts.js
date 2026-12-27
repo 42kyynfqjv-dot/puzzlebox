@@ -49,7 +49,9 @@ function freight(c) {
     for(const a of [...sums]) sums.add(a+w);
   }
   const labels=r.sample(emblems,n),items=weights.map((weight,i)=>({label:labels[i],weight}));
-  const correct=r.sample(items,2+d), tare=r.int(1,5+d*4);
+  // A timber freight cart includes its chassis. Keep the original first
+  // edition's recorded readings and identical load choices in both editions.
+  const correct=r.sample(items,2+d), tare=r.int(1,5+d*4)+(c.edition===2?18:0);
   const load=correct.reduce((a,b)=>a+b.weight,tare);
   return createPuzzle(c,{
     title:'The dispatch cart',prompt:'Some crates came off the cart. Reconstruct the original load from the weighbridge slip and the empty cart plate. Include the cart itself. Order does not matter.',

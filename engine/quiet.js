@@ -42,7 +42,7 @@ const labels={
   firstKey:'Pressed key',claim:'Signed sheet',footsteps:'Memo',destination:'Receipt',maker:'Ink sketch'
 };
 function portable(s,x){
-  const name=x.type==='pass'?'Staff pass':labels[x.facts[0]?.t]||x.label;
+  const name=x.type==='pass'?'Staff pass':s.world.config.v==='2'?x.label:labels[x.facts[0]?.t]||x.label;
   return {id:face(s,x.id).id,name,skin:x.type==='pass'?'pass':x.facts[0]?.t==='socket'?'gear':'paper'};
 }
 // The diagrams name the physical ends, never an instruction to find a pin.

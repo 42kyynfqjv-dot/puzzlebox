@@ -1,4 +1,4 @@
-import {random,range,upper} from '../random.js';
+import {random,range} from '../random.js';
 import {count,LEVELS} from '../settings.js';
 import {categories,dependencies} from '../layout.js';
 import {solve} from '../solve.js';
@@ -72,8 +72,27 @@ const field={
   weft:'Tied fringe',chute:'Intake slip',loads:'Dispatch stub',cloth:'Woven label',stitch:'Thread loop',
   sorts:'Printer’s sheet',ornaments:'Border print',balance:'Scale ticket',charges:'Tariff',envelope:'Envelope',
   adjacent:'Place cards',subscription:'Receipt',testRig:'Circuit sketch',transfer:'Impressed paper',
-  firstShift:'Rota',reliefs:'Changes in pencil'
+  firstShift:'Rota',reliefs:'Changes in pencil',alignment:'Brass tab',codedLabel:'Paper band'
 };
+
+const packets={
+  'index reading':'Folded index card', 'warp weft':'Thread sampler',
+  'clockDrift jobDuration':'Clock card', 'firstKey spares':'Key in a sleeve',
+  'arrival walk':'Stamped diary', 'pleats punch':'Pierced leaflet',
+  'cart gross':'Weighbridge slip', 'changes opening':'Account sheet',
+  'charges envelope':'Stamped cover', 'firstShift reliefs':'Shift book',
+  'cloth stitch':'Double ribbon', 'chute loads':'Parcel labels',
+  'stencil type':'Proof and overlay', 'stepsIn stepsOut':'Contact prints',
+  'codebook wire':'Wire and circular', 'layers manual':'Folded cutaway',
+  'landmarks steps':'Field sketch', 'ornaments sorts':'Type sample',
+  'contents tare':'Packing list', 'alignment codedLabel':'Tag with brass tab'
+};
+function packaging(facts){
+  const tags=[...new Set(facts.map(q=>q.t))].sort();
+  const label=tags.length===1?field[tags[0]]:packets[tags.join(' ')];
+  if(!label)throw Error('Unidentified find '+tags.join(' '));
+  return label;
+}
 
 function furnishCase(r,s,h,plan,graph,kinds,assignments,d,key){
   const {rooms,positions,loose}=plan;
@@ -90,7 +109,7 @@ function furnishCase(r,s,h,plan,graph,kinds,assignments,d,key){
     let kit;
     for(let attempt=0;attempt<32;attempt++){
       trials++;
-      const draft=make({r:stream,d,kind,mode,index,variant,links,event,setting:s,history:h,rooms});
+      const draft=make({edition:2,r:stream,d,kind,mode,index,variant,links,event,setting:s,history:h,rooms});
       if(!draft)continue;
       const solutions=solve({...draft.board,facts:draft.pieces.flatMap(p=>p.facts)});
       if(solutions.length!==1||solutions[0].join()!==draft.expected.join())continue;
@@ -104,7 +123,7 @@ function furnishCase(r,s,h,plan,graph,kinds,assignments,d,key){
       const {via,facts}=part;
       if(via.type==='site'){p.local.push(...facts);continue;}
       const from=via.type==='reward'?via.index:null;
-      const label=facts.length>1&&facts.some(x=>x.t!==facts[0].t)?upper(s.venue.stock):field[facts[0].t]||upper(event.sheet);
+      const label=packaging(facts);
       const source=from===null?via.room:positions[from];
       const packet={id:itemIds.pop(),type:'evidence',label,kind,from,to:index,room:source,facts};
       if(from!==null){
