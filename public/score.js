@@ -13,6 +13,42 @@ const ensemble={
   market:['Awning','mix',[6,4,6],91,['wood','felt','harp','bass'],[0,1.5,3,4,5],[0,-1,-3,-2]],
   civic:['Green','major',[4,4,6],69,['reed','bell','wood','bow'],[0,1,2.5],[0,2,1,4]]
 };
+// The title belongs to the building. The collection below it is composed
+// from the replay code, even when the player pins a particular building.
+const sleeves={
+  rail:'The Blue Departure',tram:'Above the Roofs',viaduct:'Nine Spans',coach:'Wheels in Gravel',airfield:'Updraft',
+  depot:'Copper Fare',turnpike:'Along the Verge',cycle:'Freewheel',bus:'The Long Way Home',airmail:'Wind Post',
+  port:'Island Crossing',beacon:'The Second Flash',rowing:'On the Catch',canal:'Lock Water',baths:'Shells & Tiles',
+  dock:'Out of Water',salt:'The White Horizon',sail:'Wind in Canvas',tides:'Small Soundings',knots:'Running Bowlines',
+  theatre:'In the Wings',cinema:'At Twenty-Four',bandstand:'A Brass Reflection',puppet:'Strings & Sawdust',dance:'Linden Steps',
+  opera:'Saffron Velvet',radio:'Rooms on the Air',circus:'Painted Rings',recital:'The Music Stand',shadow:'Cut Paper',
+  garden:'Under the Orchid',apiary:'The Heather Map',orchard:'Fruit in the Grass',tea:'Beyond the Mist',roses:'Two Colours',
+  arboretum:'A Year in Rings',plots:'Watering Hour',lily:'Across the Pads',seed:'Brown Envelopes',blooms:'Florist’s Dawn',
+  press:'Proof in Ochre',pottery:'Blue from the Kiln',loom:'Across the Warp',glass:'A Little Sea Light',clock:'Minute Hands',
+  mill:'Against the Grain',violin:'A Curl of Maple',tin:'Wind the Spring',lace:'Threads of a River',stone:'Measuring Shadows',
+  hotel:'Winter Garden',spa:'The Chalk Spring',bread:'Before the Loaves',lodge:'The Fir Line',picnic:'Under the Willows',
+  cocoa:'In the Mould',cafe:'A Porcelain Bird',dairy:'The Clover Fields',inn:'Painted Apples',diner:'Chrome & Enamel',
+  library:'Under the Flyleaf',mineral:'Lilac Caverns',toys:'Small Wheels',photo:'The Silver Bath',gallery:'Areas of Colour',
+  records:'The Listening Desk',maps:'The Next Island',fashion:'In the Folds',fossil:'The Long Spiral',stamps:'Paper Borders',
+  stars:'A Returning Light',weather:'Cloud Ledger',birds:'Reeds at Dawn',ice:'A Winter Column',survey:'A Fixed Point',
+  prism:'Seven Windows',whales:'Beyond the Pier',dish:'An Arc of Sky',wings:'A Hand Lens',time:'Just Before Noon',
+  auction:'Going Twice',fish:'The First Landing',books:'In the Margin',spice:'The Cinnamon Wheel',hats:'Two Swallows',
+  umbrellas:'Sun Between Drops',music:'Bellows & Reeds',exchange:'A Line of Cups',indigo:'The Blue Length',pens:'A Fine Point',
+  hall:'Civic Green',chess:'In the Endgame',rink:'Blade Marks',cricket:'Along the Boundary',parcel:'Across the Counter',
+  carriage:'A Lamp at Dusk',lido:'Lane Ropes',lanterns:'Light on the Canal',pony:'Clover Tracks',fair:'The Last Rosette'
+};
+const bandTitles={
+  crossing:['A Flag at the Bend','Passing Signals','Return Fare','In the Distance'],
+  waterfront:['Foam Line','Over the Bar','Before the Gull','Under the Quay'],
+  stage:['Interval','Row of Lamps','A Quiet Entrance','Dress Circle'],
+  gardens:['Turning Leaves','A Thread of Sun','Along the Beds','Below the Branches'],
+  making:['A Working Hand','Wood and Iron','Offcuts','A Fine Thread'],
+  hospitality:['Places for Two','The Back Stair','Hot Water','Linen & Brass'],
+  collections:['Pencil Mark','The Third Shelf','A Trace of Dust','Catalogue'],
+  science:['Thin Air','On the Dial','After the Reading','The Long View'],
+  market:['In Small Change','The Old Scales','Rolled Cloth','On Credit'],
+  civic:['An Open Door','On the Green','Names in Ink','After the Meeting']
+};
 const scales={major:[0,2,4,5,7,9,11],dorian:[0,2,3,5,7,9,10],lydian:[0,2,4,6,7,9,11],
   mix:[0,2,4,5,7,9,10],minor:[0,2,3,5,7,8,10]};
 const range=n=>Array.from({length:n},(_,i)=>i);
@@ -35,10 +71,14 @@ export function albumFor(site,family,seed){
   const [title,mode,meters,pace,palette,pulse,shape]=ensemble[family]??ensemble.hospitality;
   const home=dice('room/'+site),tonic=46+home(10),siteMode=home(5),temperament=home(9)-4;
   const profile=shape.map((x,i)=>i?x+home(3)-1:0);
+  if(site==='pens')profile[3]=2; // A rising stroke for the stationery shop.
   const rand=dice(site+'/concert/'+seed),available=[...headings];
+  const local=bandTitles[family]||[];
+  const titleRoll=dice('sleeve/'+site+'/'+seed),pool=local.slice();
   const tracks=range(5+rand(6)).map((_,number)=>{
-    const name=available.splice(rand(available.length),1)[0];
-    const key=[site,seed,name,number].join('/');
+    const original=available.splice(rand(available.length),1)[0];
+    const key=[site,seed,original,number].join('/');
+    const name=pool.length&&number%3===0?pool.splice(titleRoll(pool.length),1)[0]:original;
     const meter=meters[(number+siteMode+rand(2))%meters.length];
     const tempo=pace+temperament+rand(13)-6;
     const voices=[...palette];
@@ -47,7 +87,7 @@ export function albumFor(site,family,seed){
     const form=(number+rand(forms.length))%forms.length;
     return {name,key,number,meter,tempo,mode,voices,form,tonic:tonic+[0,2,-2,5,-3][number%5],pulse,profile};
   });
-  return {site,title,tracks};
+  return {site,title:sleeves[site]||title,tracks};
 }
 
 export function score(track) {
