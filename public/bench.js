@@ -49,19 +49,34 @@ function pin(q,w){
         ${i===q.column?`<rect x="${i*11+2}" y="2" width="7" height="${q.depth*5}" fill="#63381c"/>`:''}`)}
       </svg>${materials('Position '+(q.column+1)+' from left, '+heights[q.depth])}</div>`;
 }
-function horizon(x){
-  const fold=(a,d)=>a?a.map((v,i)=>[d+(v-1.5)*5,(i+1)*20]):[[d,40]];
-  const left=fold(x.left,9),right=fold(x.right,75);
-  const d=`M9 0H75L${right.map(a=>a.join(' ')).join(' ')}L75 80H9L${left.reverse().map(a=>a.join(' ')).join(' ')}Z`;
-  const y=18+x.ridge*7;
-  const caption=a=>a?a.map(i=>['far left','left','right','far right'][i]).join(', '):'straight';
-  return `<svg aria-hidden="true" class="film" viewBox="0 0 84 80">
-    <path d="${d}" fill="#ead4a3" stroke="#734626" stroke-width="1.6"/>
-    <path d="M19 10H65V70H19Z" fill="#bcc6ae"/>
-    <path d="M19 43L38 ${y}L57 44L65 32V68H19Z" fill="#7e9990"/>
-    <path d="M19 54Q30 38 50 51L65 41V70H19Z" fill="#405b56"/>
-    <path d="M19 61H65V70H19Z" fill="#9db2a7"/><path d="M28 64H53M44 67H61" stroke="#fff1cc"/>
-    </svg>${materials('Left edge '+caption(x.left)+'. Right edge '+caption(x.right)+'.')}`;
+// The cut runs through three printed contours. All heights are taken from
+// the evidence, including repeated joins. The margin survives on the ends.
+function horizon(x,mounted=false){
+  const caption=a=>a?a.map(i=>['high','upper middle','lower middle','low'][i]).join(', '):'cream margin';
+  const x1=x.left?0:7,x2=x.right?80:73;
+  const start=x.left||[2,2,1],end=x.right||[1,0,2],motif=x.label.charCodeAt(0);
+  const a=22+start[0]*6,b=22+end[0]*6,c=51+start[1]*6,d=51+end[1]*6;
+  const e=79+start[2]*6,f=79+end[2]*6,peak=9+x.ridge*8;
+  const base=54+2*x.ridge;
+  const pine=(u,h)=>`<path d="M${u} ${base-h}l-6 ${h-7}h3l-5 10h16l-5-10h3Z" fill="#203e3b"/>`;
+  const subject=motif%3===0?
+    `<path d="M21 ${base+8}v-16h22v16m-15-16v-6h5v6" fill="#f0d4a4"/>
+    <path d="M17 ${base-8}l14-12 16 12Z" fill="#8a4429"/><path d="M30 ${base+5}v-10h5v10" fill="#422e27"/>${pine(51,22)}`:
+    motif%3===1?pine(27,13)+pine(39,24)+pine(50,16):
+    `<path d="M14 ${base-5}Q24 ${base-14} 34 ${base-5}Q48 ${base-15} 62 ${base-5}V65H14Z" fill="#2e5048"/>`;
+  const desc='Distant ridge, trees, water. Left: '+caption(x.left)+'. Right: '+caption(x.right)+'.';
+  return `<svg aria-hidden="true" class="film" viewBox="0 0 80 112">
+    <rect width="80" height="112" fill="#b9cfc6"/>
+    <path d="M17 13q5-2 8 2q2-4 7-4M45 9q3-1 6 2q2-3 6-4" fill="none" stroke="#40564e" stroke-width="1"/>
+    <path d="M0 ${a}H9L22 ${peak+9}l10 6L48 ${peak}L70 ${b}H80V100H0Z" fill="#617e83"/>
+    <path d="M38 ${peak+10}l10-10 11 10-11-5-4 5-1-4Z" fill="#f1e8ca"/>
+    <path d="M0 ${c}H10Q24 39 46 49L69 ${d}H80V112H0Z" fill="#3e6257"/>
+    ${subject}
+    <path d="M0 ${c}H10Q25 ${base} 44 ${base+2}T69 ${d}H80V112H0Z" fill="#24473f"/>
+    <path d="M0 ${e}H10Q21 71 36 78L68 ${f}H80V112H0Z" fill="#88ada7"/>
+    <path d="M11 99H37m-16-5h18m2 10h18" stroke="#fff3ce" fill="none" stroke-width="1.6"/>
+    <path d="M0 0H80V112H0ZM${x1} 5V107H${x2}V5Z" fill="#eedbad" fill-rule="evenodd"/>
+    </svg>${mounted?'':materials(desc)}`;
 }
 const pieces=b=>b.facts.flatMap(x=>x.pieces);
 function labels(xs){return xs.map(x=>mark(x)).join('');}
@@ -238,7 +253,7 @@ function pane(b,o,s){
 function mounted(b,choice){
   return `<div class="mounted">${rep(b.count,j=>{
     const label=b.options[choice[j]]?.label;
-    return label?btn('remove',horizon(pieces(b).find(x=>x.label===label)),'developed',idAttr(j)+' aria-label="Remove '+esc(label)+'"'):'<span></span>';
+    return label?btn('remove',horizon(pieces(b).find(x=>x.label===label),true),'developed',idAttr(j)+' aria-label="Remove '+esc(label)+'"'):'<span></span>';
   })}</div>`;
 }
 export function machinery(b,s){

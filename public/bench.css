@@ -40,15 +40,19 @@
 .move .device svg{width:35px;height:35px}
 .sliding>.move:not(:disabled):hover{background:#fff3c2}
 .sliding>.move:not(:disabled):active{box-shadow:inset 0 3px 5px #28191040}
-.film{width:auto;height:auto;max-width:99px;display:block;filter:drop-shadow(0 1px 1px #43281350)}
+.film{width:100%;height:auto;max-width:79px;display:block;filter:drop-shadow(0 1px 1px #43281350)}
 .prop-panorama .work .options{grid-template-columns:repeat(3,minmax(0,1fr))}
 .prop-panorama .opt{padding:5px;gap:0}
 .prop-panorama .opt.on{background:#e5ebd2}
-.photocopy{display:inline-grid;text-align:center;margin:2px}
+.photocopy{display:inline-grid;justify-items:center;max-width:92px;text-align:center;margin:2px}
 .mounted{display:flex;align-items:stretch;border:6px double #af7e48;background:#473322;min-height:70px;padding:7px 6px;margin:0 auto 14px}
 .mounted>*{flex:1;display:grid;min-width:0;align-items:center;justify-items:center}
 .mounted>span{border:1px dotted #e6d6a844}
-.developed .film{width:127%;max-width:none;overflow:visible}
+.developed{width:100%;padding:0;min-height:44px;grid-template-columns:minmax(0,1fr);border-radius:0}
+.developed .film{width:100%;max-width:none;filter:none}
+.mounted{max-width:396px}
+.prop-panorama .opt .shape-description{font-size:12px;overflow-wrap:anywhere}
+.prop-panorama .work .opt{padding-block:7px;gap:5px}
 .prop-rake .opt{padding:5px;background:#603822;border:1px solid #7b5238;border-radius:9px;color:#ffe7b7}
 .prop-rake .opt.on{box-shadow:0 0 0 3px #247656}
 .prop-rake .opt:hover{background:#5d361e}
