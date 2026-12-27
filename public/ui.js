@@ -75,7 +75,7 @@ export function places(venues,current){
 export function frame(title,body,{tag='',back='close',right='',style=''}={}) {
   return `<header class="sheet-head"><div>${tag?`<div class="eyebrow">${tag}</div>`:''}<h2 id="sheet-title" tabindex="-1">${title}</h2></div>
     <div class="sheet-tools">${right}${btn(back,icon('close'),'square','aria-label="Close"')}</div></header>
-    <div class="sheet-body ${style}">${body}</div>`;
+    <div class="sheet-body ${style}" tabindex="0">${body}</div>`;
 }
 
 export function help(){

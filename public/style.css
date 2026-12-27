@@ -192,7 +192,7 @@ blockquote{font:580 23px/1.18 var(--pen);color:#274f4c;margin-top:12px}
 }
 /* The worktable */
 .wide-sheet{width:min(900px,100% - 20px);max-height:94dvh}
-.sheet-body.puzzle-wrap{padding:0;scroll-padding-bottom:105px}
+.sheet-body.puzzle-wrap{padding:0;scroll-padding:12px}
 .puzzle{--pad:16px;--grain:#8a5d34;display:flex;flex-direction:column;padding:var(--pad) var(--pad) 0}
 .question{font-size:16px;font-weight:535;color:#1b3533}
 .desc-toggle{align-self:flex-start;font-size:13px;min-height:37px}
@@ -224,7 +224,7 @@ blockquote{font:580 23px/1.18 var(--pen);color:#274f4c;margin-top:12px}
 .slot .remove{font-size:13px;min-height:30px;gap:3px;overflow-wrap:anywhere;max-width:100%}
 .remove svg{flex:0 0 auto}
 .tiny{font-size:13px;margin:13px auto 4px}
-.attempt{position:sticky;bottom:0;z-index:2;margin:2px calc(-1 * var(--pad)) 0;padding:11px var(--pad) calc(14px + env(safe-area-inset-bottom));background:#fbf5e4f7;border-top:1px solid #dbcdad;box-shadow:0 -7px 19px #8764390e}
+.attempt{flex:none;padding:10px clamp(12px,3vw,24px) calc(11px + env(safe-area-inset-bottom));background:#fbf5e4f7;border-top:1px solid #dbcdad;box-shadow:0 -7px 19px #8764390e}
 .apply{display:flex;align-items:center;justify-content:space-between;gap:9px}
 .apply button{font-size:14px;gap:6px;padding:9px;min-height:46px;flex:none}
 .apply .outline:disabled{opacity:.7}
@@ -331,6 +331,7 @@ blockquote{font:580 23px/1.18 var(--pen);color:#274f4c;margin-top:12px}
  .apply .primary,.apply .outline{font-size:13px;padding-inline:9px}
  .apply .primary svg{display:none}
  .apply{gap:5px}.readout{font-size:11px}
+ .prop-missing .square-cell,.prop-sight .square-cell{min-height:44px}
  .location-line h1{font-size:24px}
  .map-room{font-size:13px}
  .game-name{font-size:17px}.game-name svg{display:none}

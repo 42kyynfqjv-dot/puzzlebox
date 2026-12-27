@@ -243,12 +243,11 @@ export function puzzle(game,spot,state) {
   const status=b.selection==='turns'?'':seriesOn?`${choice.length} / ${b.count}`:trail?choice.length+' moves':
     choice.map(i=>esc(b.options[i].label)).join(' · ');
   const body=`<div class="puzzle prop-${b.mode} ${state.describe?'describe':''}">
-    <div class="tabletop ${printed?'':'solo'}">${facts}${work}</div>
-    <div class="attempt">${feedback}<div class="apply">
+    <div class="tabletop ${printed?'':'solo'}">${facts}${work}</div></div>`;
+  const controls=`<div class="attempt">${feedback}<div class="apply">
       ${btn('hint',icon('bulb',17)+' Hint','outline')}<span class="readout" aria-live="polite">${status}</span>
-      ${btn('submit',esc(b.action)+' '+icon('arrow',17),'primary',ready?'':'disabled')}</div></div>
-  </div>`;
-  return frame(esc(spot.name),body,{style:'puzzle-wrap',right:btn('bag',icon('bag',18),'square','aria-label="Bag"')});
+      ${btn('submit',esc(b.action)+' '+icon('arrow',17),'primary',ready?'':'disabled')}</div></div>`;
+  return frame(esc(spot.name),body,{style:'puzzle-wrap',right:btn('journal',icon('book',18),'square','aria-label="Journal"')+btn('bag',icon('bag',18),'square','aria-label="Bag"')})+controls;
 }
 export function choose(b,state,i) {
   const {choice}=state;
@@ -289,7 +288,7 @@ export function exhibitCard(q,stamped=true) {
   let content='';
   const stamp=stamped?small(esc(q.time)+' · '+esc(q.place)):'';
   switch(q.t) {
-    case 'entryMark': content=`The special delivery arrived tied with a <b>${esc(q.value)}</b> ribbon.`;break;
+    case 'entryMark': content=`A delivery tied in <b>${esc(q.value)}</b> ribbon.`;break;
     case 'crosswalk':content=`<div class="manual"><b>${esc(q.left)}</b> → <b>${esc(q.right)}</b></div>${q.rows.map(x=>`<div class="manual"><span>${cap(x.from)}</span><span>${cap(x.to)}</span></div>`).join('')}`;break;
     case 'loanTrace':content=`The lender was ${q.negative?'<b>not</b> ':''}at ${words(q.places)}.<div class="index-rows">${q.rows.map(x=>`<div class="manual"><b>${esc(x.person)}</b><span>${esc(x.post)}</span></div>`).join('')}</div>`;break;
     case 'conceal':content=`The tin went into a drawer under the <b>${esc(q.label)}</b> mark.`;break;

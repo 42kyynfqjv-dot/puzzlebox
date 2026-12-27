@@ -7,7 +7,10 @@ import subprocess
 from collections import Counter
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
-from readers import solve
+from replay import Explorer
+from readers import TYPES as MODES
+from urllib.parse import urlencode
+from tempfile import TemporaryDirectory
 
 ROOT = Path(__file__).resolve().parents[1]
 SCREEN = os.getenv("CAPTURES")
@@ -37,12 +40,19 @@ def snap(page, title):
 def ensure_fits(page, label):
     overflow = page.evaluate("""() => {
       const area = document.querySelector('dialog[open] .sheet-body') || document.documentElement;
-      const nodes = [...document.querySelectorAll('dialog[open] button, dialog[open] .facts,dialog[open] .letter-grid')];
+      const nodes = [...document.querySelectorAll('dialog[open] button, dialog[open] .facts,dialog[open] .letter-grid, .game .spot-row, .pick>.face')];
       // The map's little doorways intentionally cross the room border.
       // Measure its text boxes separately so even a narrow label remains checked.
       const tooWide=nodes.filter(n=>{
         if(n.classList.contains('map-room')) {
           const r=n.getBoundingClientRect();
+          const direct=[...n.childNodes].filter(q=>q.nodeType===Node.TEXT_NODE && q.textContent.trim());
+          for (const q of direct) {
+            const range=document.createRange(); range.selectNodeContents(q);
+            for (const t of range.getClientRects()) {
+              if (t.left<r.left-1 || t.right>r.right+1) return true;
+            }
+          }
           return [...n.querySelectorAll('b,small')].some(q=>{
             const t=q.getBoundingClientRect();
             return t.left<r.left-1 || t.right>r.right+1 || q.scrollWidth>q.clientWidth+1;
@@ -66,354 +76,438 @@ def ensure_fits(page, label):
     stats["fit checks"] += 1
 
 
-class Player:
-    def __init__(self, browser, url, size, keyboard=False):
-        w,h=size
-        self.device = 'phone' if w<500 else 'desktop'
-        self.mouse = self.device == 'desktop'
-        self.keyboard = keyboard
-        self.browser = browser
-        self.url=url
-        self.game=None
-        self.events=[]
-        self.page = browser.new_page(viewport={'width':w,'height':h},
-             is_mobile=not self.mouse and ENGINE != 'firefox', has_touch=not self.mouse, reduced_motion='reduce')
-        self.page.on("pageerror",lambda e: errors.append(['exception',str(e)]))
-        self.page.on("console",lambda msg:errors.append(['console',msg.text]) if msg.type=='error' else None)
-        self.page.on("request",lambda req: requests.append(req.url) if not req.url.startswith(self.url) else None)
-        self.page.set_default_timeout(8500)
+
+QUICK = os.getenv("QUICK")=="1"
+MENU = os.getenv("MENU_ONLY")=="1"
+
+
+def checked_text(p):
+    bad=p.evaluate("""() => {
+       const parent=document.querySelector('dialog[open]')||document.querySelector('#app');
+       return [parent.innerText,...[...parent.querySelectorAll('*')].flatMap(n=>[n.getAttribute('aria-label'),n.title,n.getAttribute('alt')])].filter(Boolean).join(' ');
+    }""")
+    assert not re.search(r'look around ·|crank pin|follow the labels|needs evidence|where to look|items are still missing|go to the|ready to solve|remaining puzzles|\bundefined\b|\bNaN\b|\[object Object\]',bad,re.I), bad[:2200]
+    stats["text checks"]+=1
+
+
+class Player(Explorer):
+    def __init__(self,browser,url,size,keyboard=False):
+        super().__init__()
+        self.url,self.size,self.keyboard=url,size,keyboard
+        self.device = 'phone' if size[0]<600 else 'desktop'
+        self.mouse = self.device=='desktop'
+        self.page = browser.new_context(viewport={'width':size[0],'height':size[1]},
+             is_mobile=not self.mouse and ENGINE!='firefox',has_touch=not self.mouse,reduced_motion='reduce').new_page()
+        p=self.page
+        p.on("pageerror",lambda e:errors.append(['exception',str(e)]))
+        p.on("console",lambda msg:errors.append(['console',msg.text]) if msg.type=='error' and
+             not any(str(n) in msg.text for n in (404,409)) else None)
+        p.on("request",lambda req:requests.append(req.url) if not req.url.startswith(self.url+'/') else None)
+        p.set_default_timeout(5500)
         if AXE:
-            self.page.add_init_script(script=AXE)
-        self.page.goto(url)
-        self.page.evaluate("document.fonts.ready")
-        stats['contexts'] += 1
+            p.add_init_script(script=AXE)
+        p.goto(url)
+        p.wait_for_selector('.pick')
+        p.evaluate('document.fonts.ready')
+        self.keep_open=False
+        self.attempted=False
+        stats['contexts']+=1
 
     def press(self, selector):
-        target=self.page.locator(selector)
+        p=self.page
+        target=p.locator(selector)
+        target.evaluate("el=>el.scrollIntoView({block:'center',behavior:'instant'})")
         if self.keyboard:
             target.focus()
-            target.press('Enter')
+            target.press('Space' if target.evaluate('el=>el.tagName==="INPUT"') else 'Enter')
         elif self.mouse:
             target.click()
         else:
             target.tap()
+        self.idle()
         stats['controls']+=1
 
-    def command(self, selector, cmd):
-        with self.page.expect_response(lambda r:r.url==self.url+('/api/start' if cmd=='start' else '/api/play')) as info:
-            self.press(selector)
-        r=info.value
-        value=r.json()
-        assert r.ok, (cmd,r.status,value)
-        assert not re.search(r'"(expected|answer|secret|solution|correct|history|afterState)"\s*:',r.text())
-        self.game=value['game']
-        self.events.append(value.get('event'))
-        stats['server actions']+=1
-        return value.get('event',{}).get('type')
+    def idle(self):
+        self.page.locator('#app[aria-busy=true]').wait_for(state='detached')
 
-    def check(self, tag):
-        ensure_fits(self.page,(self.device,tag))
-        snap(self.page,self.device+'-'+tag)
-        if AXE and (self.device,tag) not in checked:
+    def exchange(self,selector,cmd):
+        p=self.page
+        endpoint='/api/'+(cmd if cmd in ('start','forget') else 'play')
+        with p.expect_response(lambda r:r.url==self.url+endpoint) as resp:
+            self.press(selector)
+        response=resp.value
+        value=response.json()
+        if cmd=='go' and response.status==409:
+            assert value=={'error':'The door stays shut.'}
+            self.close()
+            return value
+        assert response.ok,(cmd,response.status,value)
+        if cmd not in ('start','forget'):
+            assert response.request.post_data_json['cmd']==cmd
+        assert not re.search(r'"(expected|answer|secret|solution|correct|history|afterState|hints|nextRoom)"\s*:',response.text())
+        stats['server actions']+=1
+        self.idle()
+        return value
+
+    def check(self,tag,*,spoiler=True,access=True):
+        p=self.page
+        ensure_fits(p,(self.device,tag,self.size))
+        if tag not in ('item','taken','opened'):
+            snap(p,self.device+'-'+tag)
+        if spoiler:
+            checked_text(p)
+        if AXE and access and (self.device,tag) not in checked:
             checked.add((self.device,tag))
-            results=self.page.evaluate("""async () => {
+            results=p.evaluate("""async () => {
                 const run=await axe.run(document,{runOnly:{type:'tag',values:['wcag2a','wcag2aa','wcag21a','wcag21aa','wcag22aa']}});
                 return run.violations.map(v=>[v.id,v.nodes.slice(0,4).map(n=>[n.target,n.failureSummary])])
             }""")
             for finding in results:
                 print('accessibility',self.device,tag,finding,flush=True)
                 violations.append((self.device,tag,finding))
-
-    def select(self, seed, kinds, length='short', level='expert'):
+    
+    def select(self,config):
         p=self.page
-        expect(p.locator("input[name=kinds]:checked")).to_have_count(0)
-        expect(p.locator('#generate')).to_be_disabled()
-        self.check("home")
-        for k in kinds:
-            if self.keyboard:
-                p.locator(f"input[value='{k}']").press('Space')
+        expect(p.locator('[name=kinds]:checked')).to_have_count(0)
+        expect(p.locator('.generate')).to_be_disabled()
+        self.check('home')
+        if config['v']=='1':
+            q={**config,'kinds':'.'.join(config['kinds'])}
+            p.goto(self.url+'/?'+urlencode(q))
+            p.wait_for_selector('.pick')
+        else:
+            for k in config['kinds']:
+                self.press(f'input[value="{k}"]')
+            for value in (config['level'],config['length']):
+                self.press(f'input[value="{value}"]')
+            if config.get('venue'):
+                self.press('[data-do=locations]')
+                self.check('atlas')
+                self.press(f'[data-venue="{config["venue"]}"]')
+                expect(p.locator('[name=seed]')).to_have_value('')
+            if 'seed' in config:
+                self.press('[data-do=code]')
+                p.locator('[name=seed]').fill(config['seed'])
+        self.check('chosen')
+        self.game=self.exchange('.generate','start')['game']
+        assert set(self.game['config']['kinds'])==set(config['kinds'])
+        self.check('room')
+        assert not p.locator('dialog[open],.hot [title],.hot span,.progress-label').count()
+        assert not p.locator('.hot[title]').count()
+        stats['starts']+=1
+
+    def close(self):
+        self.page.keyboard.press('Escape')
+        self.idle()
+
+    def surface(self):
+        if self.game.get('focus'):
+            super().act('back')
+
+    def act(self,cmd,**d):
+        if cmd in ('inspect','go'):
+            self.surface()
+        if cmd=='place':
+            self.keep_open=True
+            super().act('read',id=d['id'])
+            self.keep_open=False
+        if cmd=='try' and not self.attempted:
+            board=self.game['focus']['board']
+            if board['selection']=='one' and board['mode'] not in ('rake','hollow','trail'):
+                wrong=[i for i in range(len(board['options'])) if i!=d['choice'][0]]
+                if wrong:
+                    assert super().act('try',id=d['id'],choice=wrong[:1])['type']=='retry'
+                    expect(self.page.locator('.retry')).to_be_visible()
+                    self.attempted=True
+                    stats['deliberate mistakes']+=1
+        return super().act(cmd,**d)
+
+    def perform(self,cmd,**d):
+        ident=f'[data-id="{d.get("id")}"]'
+        prefix='dialog ' if self.game.get('focus') else '.dock '
+        press=self.press
+        p=self.page
+        if cmd=='inspect':
+            src='.scene .hot' if self.calls['inspect']%2==0 else '.objects [data-do=inspect]'
+            value=self.exchange(src+ident,cmd)
+            self.check('object' if value['game']['focus'].get('cut') else 'item')
+            return value
+        if cmd=='go':
+            press('.dock [data-do=map]')
+            self.check('plan')
+            return self.exchange('dialog [data-do=go]'+ident,cmd)
+        if cmd=='back':
+            return self.exchange('dialog [data-do=close]',cmd)
+        if cmd=='read':
+            press(prefix+'[data-do=bag]')
+            self.check('bag')
+            value=self.exchange('dialog [data-do=read]'+ident,cmd)
+            self.check('paper')
+            if not self.keep_open:
+                self.close()
+            return value
+        if cmd=='journal':
+            value=self.exchange(prefix+'[data-do=journal]',cmd)
+            self.check('journal')
+            self.close()
+            return value
+        if cmd in ('take','place'):
+            value=self.exchange(f'dialog [data-do={cmd}]'+ident,cmd)
+            self.check('taken')
+            return value
+        if cmd=='sample':
+            action='sample' if 'side' in d else 'pick'
+            i=d.get('side',d['index'])
+            return self.exchange(f'dialog [data-do={action}][data-index="{i}"]',cmd)
+        if cmd=='try':
+            b=self.game['focus']['board']
+            mode=b['mode']
+            assert p.locator('.prop-'+mode).count()
+            self.check(mode)
+            if p.locator('dialog [data-do=describe]').count():
+                press('dialog [data-do=describe]')
+                self.check(mode+'-details',access=False)
+                press('dialog [data-do=describe]')
+            if b['selection']=='turns':
+                clicks=[]
+                for i,angle in enumerate(d['choice']):
+                    tile=b['options'][i]
+                    clicks+=[i]*((angle-tile['angle'])%(2 if tile['straight'] else 4))
             else:
-                self.press(f".pick:has([value='{k}'])")
-        for value in [length,level]:
-            if self.keyboard: p.locator(f"input[value='{value}']").press('Space')
-            else: self.press(f".segment:has([value='{value}'])")
-        if seed:
-            if not self.mouse: self.press('.seed-button')
-            p.locator('#seed').fill(seed)
-        self.check('mix')
-        self.command('#generate','start')
-        assert set(self.game['config']['kinds'])==set(kinds)
-        assert self.game['total']==max({'short':3,'regular':6,'long':10}[length],len(kinds))
-        self.check('intro')
-        self.press('.briefing button')
+                clicks=d['choice']
+            for i in clicks:
+                press(f'dialog [data-do=pick][data-index="{i}"]')
+            self.check(mode+'-played',access=False)
+            value=self.exchange('dialog [data-do=submit]',cmd)
+            if value['event']['type']=='opened':
+                self.check('opened')
+            return value
+        if cmd=='recover':
+            value=self.exchange('dialog [data-do=recover]',cmd)
+            expect(p.locator('.ending')).to_be_visible()
+            self.check('ending',spoiler=False)
+            return value
+        raise ValueError(cmd)
 
-    def go(self):
-        open_rooms=[r for r in self.game['rooms'] if r['available'] and r['playable']]
-        assert open_rooms,'No accessible lead'
-        target=open_rooms[0]['id']
-        self.press('.dock [data-do=rooms]')
-        self.check('floor')
-        self.command(f'.map-room[data-id="{target}"]','go')
-        assert self.game['location']==target
+    def finish(self,cfg):
+        self.select(cfg)
+        assert not self.page.evaluate("localStorage.getItem('puzzle:bookmark')")
+        self.visit(cfg)
+        observed.update(self.modes)
+        stats['finished']+=1
+        stats['keyboard finishes']+=int(self.keyboard)
+        stats[self.device+' finishes']+=1
+        self.press('.ending [data-do=share]')
+        share=self.page.locator('#share-url').input_value()
+        assert 'token' not in share and cfg['seed'] in share and 'v='+cfg['v'] in share
+        self.close()
+        again=self.exchange('[data-do=again]','start')['game']
+        assert again['config']['seed']!=cfg['seed'] and not again['inventory'] and again['revision']==0
+        assert again['config'].get('venue')==cfg.get('venue')
+        self.page.goto(share)
+        replay=self.exchange('.generate','start')['game']
+        assert replay['case']==self.game['case'] and replay['config']==self.game['config']
+        assert not replay['inventory'] and 'ending' not in replay and replay['revision']==0
+        stats['new cases and links']+=1
+        print('closed',cfg['seed'],self.device,self.size,self.order,flush=True)
+        self.page.context.close()
 
-    def try_wrong(self, b, correct):
-        n=len(b['options'])
-        different=(correct[0]+1)%n
-        if b['selection']=='turns':
-            miss=[] # The generator expressly excludes a solved starting layout.
-        elif b['mode']=='dust':
-            miss=[correct[0],next(i for i in range(n) if i not in correct)]
-        elif b['selection']=='series' and len(correct)>1:
-            miss=[correct[1],correct[0],*correct[2:]]
-        elif b['selection']=='set':
-            miss=[different] if correct!=[different] else [correct[0]]
-        else:
-            miss=[different]
-        for i in miss: self.press(f'[data-do=pick][data-index="{i}"]')
-        assert self.command('[data-do=submit]','try')=='retry'
-        expect(self.page.locator('.retry')).to_be_visible()
-        self.press('[data-do=reset]')
 
-    def solve_one(self,s,bad=False):
-        b=s['board']
-        correct=solve(b,self.game['journal'])
-        mode=b['mode']
-        observed[mode]+=1
-        self.check(mode)
-        if mode=='dust':
-            for i in range(len(b['options'])):
-                self.press(f'[data-do=pick][data-index="{i}"]')
-            expect(self.page.locator('.opt[aria-pressed=true]')).to_have_count(0)
-            self.check('clean-plates')
-        if bad:
-            self.try_wrong(b,correct)
-            for i in range(3):
-                self.command('[data-do=hint]','hint')
-                expect(self.page.locator('.hints p')).to_have_count(i+1)
-            expect(self.page.locator('[data-do=hint]')).to_be_disabled()
-            self.check('hints')
-        if mode in ('imprint','ring','tear','patch','postcard'):
-            self.press('[data-do=describe]')
-            expect(self.page.locator('.shape-description').first).to_be_visible()
-            ensure_fits(self.page,'shapes '+mode)
-            self.press('[data-do=describe]')
-        if mode=='missing':
-            for _ in range(4): self.press('[data-do=rotate]')
-        if mode=='stencil':
-            for _ in range(2): self.press('[data-do=flip]')
-            self.press('[data-do=overlay]')
-        if mode in ('roster','dispute','hooks'):
-            self.press('.pencil summary')
-            self.press('.memo[data-id="0-0"]')
-            self.check('notes')
-            self.press('.pencil summary')
-        if mode=='hollow':
-            for j in range(len(b['options'])):
-                if j!=correct[0]:self.press(f'[data-do=pick][data-index="{j}"]')
-        if mode=='wheel':
-            mark=next(q for q in b['facts'] if q['t']=='alignment')
-            clicks=(ord(mark['inside'])-ord(mark['outside']))%26
-            direction=1 if clicks<14 else -1
-            for _ in range(min(clicks,26-clicks)):
-                self.press(f'[data-do=crank][data-index="{direction}"]')
-            read=self.page.locator('.wheel-window div span').inner_text()
-            if next(q for q in b['facts'] if q['t']=='codedLabel')['reverse']:
-                read=read[::-1]
-            assert read==b['options'][correct[0]]['label']
-        if b['selection']=='turns':
-            for i,angle in enumerate(correct):
-                tile=b['options'][i]
-                for _ in range((angle-tile['angle'])%(2 if tile['straight'] else 4)):
-                    self.press(f'[data-do=pick][data-index="{i}"]')
-            expect(self.page.locator('.pressurised')).to_have_count(len(correct))
-        else:
-            for i in correct:
-                self.press(f'[data-do=pick][data-index="{i}"]')
-        self.check(mode+'-ready')
-        result=self.command('[data-do=submit]','try')
-        assert result=='found',(mode,result)
-        expect(self.page.locator('.entry')).to_be_visible()
-        self.check('discovery')
-        if self.game.get('recovery') is not None:
-            self.command('.sheet [data-do=recover]','recover')
-            expect(self.page.locator('.ending h1')).to_have_text('Case closed')
-            self.check('closed')
-            assert 'ending' in self.game
-        else:
-            self.press('.sheet .primary[data-do=close]')
-
-    def finish(self,deliberate=False):
-        played=[]
-        for i in range(55):
-            game=self.game
-            if game.get('ending'):break
-            self.check('room')
-            todo=[s for s in game['spots'] if not s['done'] and (s['type']=='pickup' or s['ready'])]
-            if not todo:
-                self.go()
-                continue
-            s=todo[0]
-            selector='.hot' if i%2==0 else '.spot-row'
-            self.press(selector+'[data-id="'+s['id']+'"]')
-            if s['type']=='pickup':
-                self.command('[data-do=take]','take')
-                self.press('.sheet .primary[data-do=close]')
-                continue
-            self.solve_one(s,bad=deliberate and not played)
-            played.append(s['kind'])
-        assert self.game.get('ending') and len(played)==self.game['total'],self.game
-        assert set(played)==set(self.game['config']['kinds'])
-        assert self.game['mistakes']==(1 if deliberate else 0)
-        stats["completed"]+=1
-        print(self.device, self.game['config']['seed'], 'solved',len(played),flush=True)
-
-    def links(self):
-        self.press('[data-do=share]')
-        link=self.page.locator('#case-link').input_value()
-        assert link.startswith(self.url+'/?v=') and 'token' not in link
-        self.press('.sheet [data-do=close]')
-        other=Player(self.browser,self.url,(390,844))
-        other.page.goto(link)
-        other.command('#generate','start')
-        assert other.game['config']==self.game['config']
-        assert other.game['case']==self.game['case']
-        assert other.game['revision']==0 and not other.game['journal'] and not other.game['inventory']
-        assert other.game['mistakes']==0 and other.game['hintCount']==0
-        other.page.close()
-
-def verify_entry(browser, url):
-    """Actual Tab order, shortcuts, reload/resume, expiry and shared-link input."""
-    player=Player(browser,url,(375,740))
+def verify_entry(browser,url):
+    player=Player(browser,url,SIZES[0])
     p=player.page
-    p.goto(url+'/?v=1&seed=%3Cbad%3E&length=short&level=classic&kinds=keys')
-    expect(p.locator("input[name=kinds]:checked")).to_have_count(0)
-    player.press('[data-do=all]')
-    expect(p.locator("input[name=kinds]:checked")).to_have_count(8)
-    player.press('[data-do=all]')
-    expect(p.locator('#generate')).to_be_disabled()
-    player.select('JUNE',TYPES[:6],length='regular',level='classic')
-    # These are actual shortcuts pressed from the normal room surface.
-    for shortcut,title in [('b','Your bag'),('j','Case journal'),('m','Floor plan')]:
+    press=player.press
+    expect(p.locator('[name=kinds]:checked')).to_have_count(0)
+    expect(p.locator('.generate')).to_be_disabled()
+    player.check('entry')
+    press('[data-do=all]')
+    expect(p.locator('[name=kinds]:checked')).to_have_count(8)
+    press('[data-do=all]')
+    expect(p.locator('[name=kinds]:checked')).to_have_count(0)
+    press('[data-do=locations]')
+    expect(p.locator('button.site')).to_have_count(100)
+    p.fill('#find','impossible place')
+    expect(p.locator('#empty-places')).to_be_visible()
+    p.fill('#find','reed')
+    expect(p.locator('#empty-places')).to_be_hidden()
+    site=p.locator('button.site:visible').first.get_attribute('data-venue')
+    press(f'[data-venue="{site}"]')
+    expect(p.locator('[name=venue]')).to_have_value(site)
+    expect(p.locator('[name=seed]')).to_have_value('')
+    press('[data-do=locations]')
+    press('[data-venue=""]')
+    expect(p.locator('[name=venue]')).to_have_value('')
+    press('[data-do=help]')
+    player.check('help')
+    player.close()
+    p.goto(url+'/?seed=bad&v=2')
+    expect(p.locator('#error')).to_contain_text('incomplete')
+    expect(p.locator('.generate')).to_be_disabled()
+    p.goto(url)
+    expect(p.locator('[name=remember]')).not_to_be_checked()
+    press('[name=remember]')
+    press('[name=kinds][value=maps]')
+    started=player.exchange('.generate','start')
+    game=started['game']
+    assert game['remember'] and game['config']['seed']
+    assert p.evaluate("localStorage.getItem('puzzle:bookmark')") == started['token']
+    for shortcut,title in [('m','Rooms'),('b','Bag'),('j','Journal')]:
         p.keyboard.press(shortcut)
+        player.idle()
         expect(p.locator('#sheet-title')).to_have_text(title)
-        player.check('shortcut-'+shortcut)
-        p.keyboard.press('Escape')
-        expect(p.locator('dialog')).not_to_be_visible()
-    player.press('.dock [data-do=rooms]')
-    player.press('.map-room.locked >> nth=0')
-    player.check('locked')
-    p.keyboard.press('Escape')
-    player.press('.spot-row:has-text("Pick up") >> nth=0')
-    player.command('[data-do=take]','take')
-    player.press('.open-evidence >> nth=0')
-    expect(p.locator('.bag-facts')).to_be_visible()
-    player.check('bag-evidence')
-    player.press('.sheet [data-do=bag]')
-    player.check('inventory')
-    p.keyboard.press('Escape')
-    # Leaving a case should start with a blank form and offer Resume.
-    player.press('[data-do=leave]')
-    player.press('dialog [data-do=home]')
-    expect(p.locator('input[name=kinds]:checked')).to_have_count(0)
+        player.check('empty-'+shortcut)
+        player.close()
+    assert not p.evaluate("performance.getEntriesByType('resource').some(e=>e.initiatorType==='audio')")
+    press('[data-do=music]')
+    expect(p.locator('[data-do=sound]')).to_contain_text('Play')
+    player.check('music')
+    n=p.locator('[data-do=track]').count()
+    assert 5<=n<=10
+    press('[data-do=previous]')
+    expect(p.locator('[data-do=track][aria-pressed=true]')).to_have_attribute('data-index',str(n-1))
+    press('[data-do=sound]')
+    expect(p.locator('[data-do=sound]')).to_contain_text('Pause')
+    press('[data-do=forward]')
+    press('[data-do=track][data-index="1"]')
+    press('[data-do=mute]')
+    expect(p.locator('[data-do=mute]')).to_have_attribute('aria-label','Unmute')
+    p.locator('#volume').press('Home')
+    expect(p.locator('output[for=volume]')).to_have_text('0%')
+    press('[data-do=sound]')
+    expect(p.locator('[data-do=sound]')).to_contain_text('Play')
+    player.close()
+    # New page in the same context, without a tab token.
+    p2=p.context.new_page()
+    p2.goto(url)
+    p2.locator('[data-do=resume]').click()
+    expect(p2.locator('.game-name')).to_have_text(game['case']['venue'])
+    p2.locator('[data-do=menu]').click()
+    p2.locator('[data-do=remove-save]').click()
+    p2.locator('[data-do=forget]').click()
+    expect(p2.locator('.pick').first).to_be_visible()
+    assert not p2.evaluate("localStorage.getItem('puzzle:bookmark')")
+    p2.close()
     p.reload()
-    prev=player.game
-    player.command('[data-do=resume]','resume')
-    assert prev==player.game
-    player.press('.dock [data-do=lead]')
-    player.check('lead')
-    p.keyboard.press('Escape')
-    # Simulate a save from the previous server instance.
-    p.evaluate("""() => {
-        const key='pm:most-recent-v1';
-        const last=JSON.parse(localStorage.getItem(key));
-        localStorage.setItem(key,JSON.stringify({...last,token:'A'.repeat(32)}));
-    }""")
-    p.reload()
-    err_index=len(errors)
-    with p.expect_response(lambda r:r.url.endswith('/api/play')) as expired:
-        player.press('[data-do=resume]')
-    assert expired.value.status==404
-    expect(p.locator('#setup-error')).to_contain_text('expired')
-    expect(p.locator('#seed')).to_have_value('JUNE')
-    expect(p.locator('input[name=kinds]:checked')).to_have_count(6)
-    player.check('expired-save')
-    errors[err_index:]=[e for e in errors[err_index:] if not(e[0]=='console' and '404' in e[1])]
-    p.close()
-    # Walk keyboard focus through the form and start a game without a mouse.
-    user=Player(browser,url,(1050,750))
-    p=user.page
-    def tab_to(selector):
-        for _ in range(60):
+    press('[data-do=resume]')
+    expect(p.locator('#error')).to_contain_text('expired')
+    expect(p.locator('[data-do=resume]')).to_have_count(0)
+    p.context.close()
+
+    for size in (SIZES[1],SIZES[3]):
+        player=Player(browser,url,size)
+        p=player.page
+        player.select(dict(v='1',seed='CLOAK-59',kinds=['order'],level='expert',length='regular'))
+        player.press('.scene [aria-label="Brass housing"]')
+        player.check('spindle')
+        dialog=p.locator('dialog')
+        assert 'Cloakroom' not in dialog.inner_text()
+        assert not re.search(r'Crank pin|Look around',dialog.inner_html(),re.I)
+        player.press('dialog [data-do=bag]')
+        expect(dialog).to_contain_text('empty')
+        player.close()
+        first=player.exchange('dialog [data-do=hint]','hint')['event']
+        assert first['step']==1 and not re.search('Cloakroom|Crank pin',first['text'],re.I)
+        player.check('nudge')
+        assert player.exchange('[data-do=more]','hint')['event']['step']==2
+        player.press('[data-do=explicit]')
+        player.check('confirm',spoiler=False)
+        expect(dialog).to_contain_text('give away')
+        assert player.exchange('[data-do=last]','hint')['event']['step']==3
+        player.close()
+        expect(dialog).to_contain_text('Brass housing')
+        player.close()
+        p.context.close()
+
+    player=Player(browser,url,SIZES[3],True)
+    p=player.page
+    def tab(selector):
+        for _ in range(40):
+            if p.evaluate('s=>document.activeElement.matches(s)',selector):
+                return
             p.keyboard.press('Tab')
-            if p.evaluate("s=>document.activeElement.matches(s)",selector):return
-        raise AssertionError("Cannot tab to "+selector)
-    tab_to('input[value=objects]')
+        raise AssertionError(selector+' is unreachable by Tab')
+    tab('[name=kinds]')
     p.keyboard.press('Space')
-    tab_to('#generate')
-    with p.expect_response(lambda r:r.url.endswith('/api/start')) as info:
-        p.keyboard.press('Enter')
-    assert info.value.json()['game']['config']['kinds']==['objects']
-    expect(p.locator('.briefing')).to_be_visible()
-    tab_to('.briefing button')
+    tab('.generate')
     p.keyboard.press('Enter')
-    tab_to('.hot')
+    p.wait_for_selector('.game')
+    tab('.hot')
     p.keyboard.press('Enter')
-    expect(p.locator('dialog')).to_be_visible()
-    p.keyboard.press('Escape')
-    expect(p.locator('.hot:focus')).to_have_count(1)
-    p.close()
-    print('Verified entry, keyboard traversal, inventory, shortcuts, resume and expiry')
+    p.wait_for_selector('dialog[open]')
+    player.close()
+    assert p.evaluate("document.activeElement.matches('.hot')")
+    p.context.close()
+    print('Checked entry, privacy, tab navigation, hints, audio, bookmark and expiry',flush=True)
+
+
+def route():
+    for i,k in enumerate(TYPES):
+        yield (SIZES[i%3],False,dict(v='2',seed='VISITOR'+str(i),kinds=[k],
+                  level=['expert','classic','gentle'][i%3],length='regular'))
+    for j,(v,index,level) in enumerate([('2',0,'gentle'),('2',50,'gentle'),('2',101,'classic'),
+                    ('1',1,'classic'),('1',51,'classic'),('1',100,'gentle'),('1',150,'gentle')]):
+        yield (SIZES[(3-j)%4],j==0,dict(v=v,seed='BIRCH-'+str(index),kinds=TYPES,
+                  level=level,length='long'))
+    yield (SIZES[3],False,dict(v='2',seed='DOLPHIN',kinds=['objects','maps','logic'],venue='birds',
+                  level='classic',length='short'))
 
 
 def main():
-    host=subprocess.Popen(['node','tests/replay-host.js'],cwd=ROOT,stdin=subprocess.PIPE,
-        stdout=subprocess.PIPE,encoding='utf-8',bufsize=1)
-    url='http://127.0.0.1:'+str(int(host.stdout.readline()))
-    try:
-        with sync_playwright() as p:
-            executable=os.environ.get(ENGINE.upper())
-            if ENGINE=='chromium' and not executable:
-                executable=shutil.which('chromium') or shutil.which('google-chrome')
-            b=getattr(p,ENGINE).launch(executable_path=executable)
-            version=b.version
-            print(ENGINE,version)
-            verify_entry(b,url)
-            mouse=Player(b,url,(1050,720))
-            axe_version=mouse.page.evaluate("axe.version") if AXE else None
-            mouse.select('SHORT',["paper","logic","maps"],length="short",level="classic")
-            mouse.finish()
-            mouse.page.close()
-            for i,k in enumerate(TYPES):
-                player=Player(b,url,SIZES[i%3])
-                player.select('BROWSER'+str(i),[k],length='regular')
-                player.finish(deliberate=True)
-                player.page.close()
-            for size,length,level,keyboard in [(SIZES[0],'long','classic',False),(SIZES[3],'regular','gentle',True)]:
-                player=Player(b,url,size,keyboard)
-                player.select('FAMILY',TYPES,length,level)
-                player.finish()
-                player.links()
-                player.page.close()
-            for num in (0,2,3,4):
-                player=Player(b,url,SIZES[num%3])
-                player.select('NOTE'+str(num),TYPES[:6],length='regular')
-                player.finish()
-                player.page.close()
-            b.close()
-    finally:
-        host.stdin.close()
-        host.wait(timeout=7)
+    with TemporaryDirectory() as directory:
+        host=subprocess.Popen(['node','tests/replay-host.js'],cwd=ROOT,stdin=subprocess.PIPE,
+             stdout=subprocess.PIPE,env={**os.environ,'TEST_SAVES':directory})
+        url='http://127.0.0.1:'+str(int(host.stdout.readline()))
+        try:
+            with sync_playwright() as p:
+                executable=os.environ.get(ENGINE.upper())
+                if ENGINE=='chromium' and not executable:
+                    executable=shutil.which('chromium') or shutil.which('google-chrome')
+                b=getattr(p,ENGINE).launch(executable_path=executable)
+                version=b.version
+                print(ENGINE,version)
+                verify_entry(b,url)
+                jobs=list(route())
+                if QUICK:
+                    jobs=[jobs[i] for i in [1,8,11,-1]]
+                # Individual reruns keep the same device and seed as a full check.
+                only=os.getenv('ONLY')
+                if only:
+                    jobs=[a for a in jobs if a[2]['seed'] in only.split(',')]
+                    assert jobs
+                if not MENU:
+                    for size,keyboard,cfg in jobs:
+                        player=Player(b,url,size,keyboard)
+                        try:
+                            player.finish(cfg)
+                        except Exception:
+                            snap(player.page,'error')
+                            print('Failure',cfg,str(player.calls),player.page.locator('dialog').inner_text()[:1200],flush=True)
+                            raise
+                axe_version=None
+                if AXE:
+                    temp=b.new_page()
+                    temp.add_init_script(script=AXE)
+                    temp.goto(url)
+                    axe_version=temp.evaluate('axe.version')
+                b.close()
+        finally:
+            host.stdin.close()
+            host.wait(timeout=10)
     print(dict(stats))
     print('Observed modes',len(observed),dict(observed))
-    print('Errors',len(errors),errors[:15])
+    print('Errors',len(errors),errors[:10])
     if AXE:
         print('Accessibility samples',len(checked),'violations',len(violations))
-        assert not violations
-    assert len(observed)>=36 and not errors and not requests, (len(errors),requests[:5])
+    if not QUICK and not MENU and not only:
+        assert set(observed)==set(MODES),set(MODES)-set(observed)
     if REPORT:
         Path(REPORT).write_text(json.dumps({
             ENGINE:version,'solver':'Python evidence reader','stats':dict(stats),'mode_counts':dict(sorted(observed.items())),
             'axe_core':axe_version,'accessibility_samples':len(checked),'violations':violations,
             'other_errors':errors,'third_party_requests':requests
         },indent=2)+'\n')
-if __name__=='__main__':main()
+    assert not errors and not requests and not violations,(len(errors),requests[:5],len(violations))
+
+
+if __name__=='__main__':
+    main()
