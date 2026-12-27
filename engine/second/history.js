@@ -55,7 +55,7 @@ export function commission(r,v,d,logic){
   const jobs=r.shuffle(v.staff);
   const people=group.map((name,i)=>({name,job:jobs[i]}));
   const date=r.pick(days)+' '+r.int(1933,1957);
-  return {venue:v,story,title,object,people,courier,date,intro:fill(r.pick(lines),v),
+  return {venue:structuredClone(v),story,title,object,people,courier,date,intro:fill(r.pick(lines),v),
     returnText:finish+' '+v.coda,incident:{id,cause,wrap,start,end}};
 }
 

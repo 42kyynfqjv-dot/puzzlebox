@@ -1,3 +1,4 @@
+import {verifySecond} from './second/verify.js';
 import {solve} from './solve.js';
 import {count,normalize} from './settings.js';
 
@@ -79,6 +80,7 @@ function verifyHistory(w) {
     && h.ending.explanation.includes(s.incident.cause)&&(h.ending.headline+' '+h.ending.explanation).toLowerCase().includes(s.object),'inconsistent ending');
 }
 export function validate(world) {
+  if(world.config.v==='2')return verifySecond(world,explore);
   const {config,rooms,puzzles,items,goal}=world;
   const n=puzzles.length;
   check(n>=3&&n<=10&&n===count(normalize(config))&&Number.isInteger(goal)&&goal>=0&&goal<n,'length or goal');

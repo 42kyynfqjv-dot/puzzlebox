@@ -1,3 +1,5 @@
+import {second} from './second/case.js';
+import {siteFor} from './second/history.js';
 import {furnish} from './atmosphere.js';
 import {random,range} from './random.js';
 import {normalize, count, streamKey, LEVELS} from './settings.js';
@@ -128,7 +130,9 @@ export function generate(input) {
   let last;
   for(let attempt=0;attempt<5;attempt++) {
     try {
-      const world=createCase(config,random(streamKey(config)+'/'+attempt));
+      const world=config.v==='2'?
+        second(config,streamKey(config)+'/'+siteFor(config).id+'/'+attempt,workshops):
+        createCase(config,random(streamKey(config)+'/'+attempt));
       validate(world);
       world.redraws=attempt;
       return world;
