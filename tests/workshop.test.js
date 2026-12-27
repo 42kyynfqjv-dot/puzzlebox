@@ -20,3 +20,6 @@ exercise('order',order,readOrder);
 import {words} from '../engine/third/words.js';
 import {readWords} from '../engine/third/read-words.js';
 exercise('words',words,readWords);
+import {numbers} from '../engine/third/numbers.js';
+import {readNumbers} from '../engine/third/read-numbers.js';
+exercise('numbers',numbers,readNumbers);

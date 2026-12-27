@@ -384,4 +384,29 @@ def read_field(b):
         chart={tuple(x['dots'][::-1] if z['flip'] else x['dots']):x['letter'] for x in a['chart']}
         note=''.join(chart[k] for k in zip(*z['strips']))
         return names([note[::-1] if z['back'] else note])
+    if mode=='cordial':
+        batch=sum(a[k] for k in ('water','syrup','juice'))
+        cups=z['volume']//batch*a['juice']-z['served']
+        return pick(lambda x:x['value']==cups)
+    if mode=='connections':
+        last=max(row['time'] for row in a['services'] if row['time']+row['ride']+a['walk']+z['change']<=z['aim'])
+        return pick(lambda x:x['minutes']==last)
+    if mode=='gearing':
+        total=z['spins']*a['large']//a['small']*z['roll']
+        return pick(lambda x:x['value']==total)
+    if mode=='tesserae':
+        total=a['w']*a['h']-a['dh']*a['dw']-z['spares']
+        return pick(lambda x:x['value']==-(-total//z['pack']))
+    if mode=='till':
+        big=(z['total']-z['float']-a['n']*a['small'])//(a['large']-a['small'])
+        return pick(lambda x:x['value']==big)
+    if mode=='ribboncut':
+        unit=a['width']+2*a['hem']
+        f=z['flaw']
+        tabs=z['stock']//unit if not f else f//unit+(z['stock']-f-1)//unit
+        return pick(lambda x:x['value']==tabs)
+    if mode=='reminders':
+        clocks=[set(range(q['first'],z['after']+101,q['period'])) for q in a['bells']]
+        t=min(i for i in set.intersection(*clocks) if i>z['after'])
+        return pick(lambda x:x['minutes']==t)
     raise ValueError(mode)
