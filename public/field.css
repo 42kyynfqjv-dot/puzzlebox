@@ -43,6 +43,12 @@
 .map-room:hover{outline:2px solid var(--brass);outline-offset:-4px}
 .storey{margin-top:16px;font-size:18px}
 .entry{background:linear-gradient(155deg,#fffdf4 0%,#f6ebcc 100%);border-radius:4px;box-shadow:0 3px 4px #58372510}
+.receipt{margin:12px auto 6px;font-size:14px;color:#5d503a;max-width:355px}
+.receipt summary{text-align:center;font-weight:700;padding:12px;min-height:44px}
+.receipt div{position:relative;display:grid;gap:5px;padding:12px 74px 12px 14px;border:3px double #a48457;background:#f3e5c7;overflow-wrap:anywhere}
+.receipt strong{font:600 19px/1.3 var(--serif);color:#3d4448}
+.receipt time{position:absolute;right:10px;top:12px;transform:rotate(-4deg);color:#78442e;border:1px solid;padding:3px 5px;font-weight:700}
+.receipt small{font-weight:700;font-size:12px}
 .entry h3{margin:7px 0;text-transform:capitalize}
 .entry footer{text-align:right;font-size:21px;margin-top:8px}
 .hint-text{font-size:17px}

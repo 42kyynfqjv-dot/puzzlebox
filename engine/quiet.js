@@ -50,10 +50,22 @@ function exposed(q){
   if(q.t!=='socket')return q;
   return {...q,name:q.start?'Drive end':'Lift end'};
 }
+// Only the back of a recovered item carries a dispatch mark. It records
+// departure or issue, never where the item should go or who will use it.
+function imprint(s,x){
+  if(s.world.config.v!=='2'||x.from===null)return {};
+  const h=s.world.history,e=h.events[x.from];
+  const hand=h.trips.find(t=>t.packet===x.id);
+  if(!hand)throw new Error('Missing dispatch record');
+  const stamp=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
+  const office={at:stamp(hand.departure),by:e.actor,runner:hand.runner,
+    kind:hand.kind==='original'?'File':'Copy',paper:e.record,ink:e.ink};
+  return {office};
+}
 function openPaper(s,x){
   const packet=portable(s,x);
   if(x.type==='pass')return {...packet,text:'Staff entrance · '+s.world.setting.venue.name};
-  return {...packet,cut:s.display.cuts[x.to],facts:x.facts.map(exposed)};
+  return {...packet,...imprint(s,x),cut:s.display.cuts[x.to],facts:x.facts.map(exposed)};
 }
 function record(s,p){
   const e=s.world.history.events[s.world.puzzles.indexOf(p)];
@@ -171,8 +183,16 @@ function clue(s,input){
     const awaiting=focus.need.map(k=>item(s,k)).filter(x=>!s.laid.has(x.id));
     const present=awaiting.find(x=>s.bag.has(x.id));
     const next=present||nextReachable(s);
-    lines=['Look at the torn edge under the clip.',
-      present?'The edge continues onto a piece in your bag. Compare the outlines.':
+    const kind=profile(s,focus).material;
+    const [look,thing]={
+      brass:['Some of the marks in the brass are deeper than others.','the grooves'],
+      sewn:['There are little changes of direction in the thread.','the stitching'],
+      punched:['Notice the spacing and height of the little pins.','the round marks'],
+      wax:['The seal has a very uneven rim.','the wax impressions'],
+      tear:['There is still a scrap of paper under the clip.','the torn edges']
+    }[kind];
+    lines=[look,
+      present?'Compare '+thing+' with what you’ve collected.':
         'Spend a little time in '+s.world.rooms[next.room].name+'.',
       present?'Open the '+portable(s,present).name+' in your bag and lay it here.':
         'Examine the '+face(s,next.id).name+' in '+s.world.rooms[next.room].name+'.'];

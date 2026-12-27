@@ -71,9 +71,23 @@ const details={
 };
 const loose=[['paper','Folded sheet'],['paper','Paper sleeve'],['book','Slim wallet'],['case','Small tin'],['paper','Waxed packet']];
 const ink=['indigo','russet','moss','umber','slate'];
+// A key profile, punch register or stitch pattern is a physical feature of
+// the work. A broken sheet only ever has one counterpart. More than one
+// sheet can share the same binding, seal or bank of filing pins.
+function material(p,r){
+  const mode=p.board.mode;
+  if(['relay','tubes','wheel','ward','split','imprint','ring','register','cupboard','latches','toolkit'].includes(mode))
+    return 'brass';
+  if(['braid','ribbon','hooks','panorama','postcard','sight','table'].includes(mode))return 'sewn';
+  if(['freight','clockwork','ledger','docket','typecase','scale','weigh','postage','stencil','sweep','sorter'].includes(mode))
+    return 'punched';
+  if(['credit','chain','relief','circuit','certify','donor','cabinets','manifest'].includes(mode))
+    return 'wax';
+  const kinds=p.need.length>1?['wax','sewn','punched']:['tear','tear','wax','sewn'];
+  return r.pick(kinds);
+}
 function pattern(r,i,d){
-  // A narrow strip of paper remains under each clip. Its torn edge continues
-  // onto the returned packet. No location, item identifier or tooltip.
+  // Decodable by shape alone. Colour and marks on gentle offer redundancy.
   const edge=range(7).map(()=>r.int(0,2));
   return {ink:ink[d===0?i%ink.length:i%2],edge,...(!d?{seal:['leaf','rose','star','moon','bee','shell','kite','sun','pear','oak'][i]}:{})};
 }
@@ -83,12 +97,14 @@ export function exhibits(w){
   const listing=new Map(),internal=new Map(),surfaces=[];
   const level=['gentle','classic','expert'].indexOf(w.config.level);
   const used=new Set(),decks=r.shuffle(range(w.puzzles.length));
-  const cuts=w.puzzles.map(()=>{
+  const stock=random('bindings/'+w.config.v+'/'+w.config.seed);
+  const cuts=w.puzzles.map(p=>{
     const number=decks.pop();
     let line=pattern(r,number,level);
     for(let n=0;used.has(line.edge.join(''))&&n<12;n++)line=pattern(r,number,level);
-    if(used.has(line.edge.join('')))throw new Error('duplicate paper profile');
-    used.add(line.edge.join(''));return line;
+    if(used.has(line.edge.join('')))throw new Error('duplicate physical profile');
+    used.add(line.edge.join(''));
+    return {...line,material:material(p,stock)};
   });
   const v=venueById.get(w.setting.venue.id);
   const visitor=r.int(0,w.rooms.length-1);

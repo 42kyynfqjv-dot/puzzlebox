@@ -69,6 +69,62 @@ export function rooms(game){
 }
 
 const inks={russet:'#94422a',indigo:'#314e82',moss:'#3c654b',umber:'#70412c',slate:'#425f68'};
+const heights=['high','middle','low'];
+function fixture(cut,part,kind,observed,svg){
+  const marks=cut.edge.map(x=>heights[x]).join(', ');
+  const alt=observed+'. Left to right, '+marks+'.'+(cut.seal?' Small '+cut.seal+' stamp.':'');
+  const nameplate=cut.seal?`<text x="100" y="75" font-size="11" letter-spacing="2" font-weight="bold" text-anchor="middle" fill="${inks[cut.ink]}">${esc(cut.seal.toUpperCase())}</text>`:'';
+  return `<div class="cutout ${part?'clip':''}"><svg viewBox="0 0 200 82" role="img" aria-label="${esc(alt)}">
+    ${svg}${nameplate}</svg>
+    <details class="material"><summary>${kind}</summary>${esc(alt)}</details></div>`;
+}
+function binding(cut,part=false){
+  const {material:m,edge,ink}=cut;
+  if(m==='tear')return tear(cut,part);
+  const pigment=inks[ink],a=edge.map((v,i)=>[25+i*25,20+15*v]);
+  const label='<path d="M10 4H179L193 17V80H10Q6 80 6 76V9Q6 4 10 4" fill="#f9e3b9" stroke="#83542e" stroke-width="2"/>';
+  if(m==='brass'){
+    const trim=a.map(([x,y])=>`H${x-12}V${y}H${x+12}`).join('');
+    const grooves=`M12 35${trim}H188`;
+    const plate=`<path d="M7 6H193L197 11V69L190 77H7L3 71V11Z" fill="#a36632" stroke="#352014" stroke-width="2"/>
+      <rect x="7" y="7" width="186" height="67" rx="6" fill="#edc478"/>
+      <path d="${grooves}V${part?60:10}H12Z" fill="${part?'#322923':'#895526'}"/>
+      <path d="${grooves}" transform="translate(0 2)" fill="none" stroke="#ffe5a1" stroke-width="2"/>
+      <path d="${grooves}" fill="none" stroke="#402918" stroke-width="2"/>
+      <circle cx="17" cy="66" r="3.5" fill="${pigment}"/><circle cx="183" cy="66" r="3.5" fill="${pigment}"/>`;
+    return fixture(cut,part,'Brass detail',part?'Stepped channel':'Brass plate',plate);
+  }
+  if(m==='punched'){
+    const dots=a.map(([x,y])=>part?
+      `<ellipse cx="${x+2}" cy="${y+4}" rx="8" ry="7" fill="#472d1b"/>
+       <path d="M${x-6} ${y+4}v-7h12v7" fill="#a47238"/>
+       <circle cx="${x}" cy="${y-2}" r="6" fill="#f9d487" stroke="#694829" stroke-width="1.7"/>`:
+      `<circle cx="${x}" cy="${y}" r="7" fill="#58432d" stroke="#fff8da" stroke-width="2"/>`).join('');
+    const plate=part?'<rect x="3" y="4" width="194" height="76" rx="5" fill="#d4c3a0" stroke="#513017" stroke-width="2"/><rect x="8" y="8" width="184" height="55" fill="#795a3c"/>':label;
+    return fixture(cut,part,part?'Pin detail':'Paper detail',part?'Round brass pins':'Round perforations',plate+dots);
+  }
+  if(m==='sewn'){
+    const string=a.map(([x,y])=>x+' '+y).join(' ');
+    const canvas=part?'#dac79f':'#f9e7ca';
+    const sewing=`<rect x="6" y="3" width="188" height="77" rx="2" fill="${canvas}" stroke="#634021" stroke-width="1.8"/>
+      <path d="M7 11H193M7 60H193" stroke="#9d7643" stroke-dasharray="3 2" stroke-width="1.6"/>
+      <path d="M11 34L${string}L189 34" fill="none" stroke="${pigment}" stroke-linejoin="round" stroke-width="4"/>
+      ${a.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="5" fill="#533727"/><path d="M${x-2} ${y+2}l4-4" stroke="#f5e1b1" stroke-width="2"/>`).join('')}`;
+    return fixture(cut,part,'Thread detail',ink+' thread',sewing);
+  }
+  const ridges=a.map(([x,y])=>`<path d="M${x} 50V${y-7}" stroke="#872f23" stroke-width="8" stroke-linecap="round"/>
+      <path d="M${x-2} 49V${y-7}" stroke="#e89067" stroke-width="2.7" stroke-linecap="round"/>`).join('');
+  const wax=label+`<path d="M14 19Q19 7 47 10L99 6 163 9Q190 5 190 32Q196 64 170 62L36 63Q5 65 14 19" fill="#a44831" stroke="#742f24" stroke-width="2"/>
+    <rect x="17" y="12" width="166" height="46" rx="11" fill="#bf5a3c" stroke="#f89863" stroke-width="1.5"/>${ridges}`;
+  return fixture(cut,part,'Seal detail','Ridges in red wax',wax);
+}
+function docket(a){
+  const o=a.office;
+  if(!o)return '';
+  return `<details class="receipt"><summary>Reverse</summary>
+    <div><small>${esc(o.kind)} · ${esc(o.paper)}</small><strong>${esc(o.by)} → ${esc(o.runner)}</strong>
+    <span>${esc(o.ink)} ink</span><time>${esc(o.at)}</time></div></details>`;
+}
 function tear(cut,stub=false){
   const {ink,edge,seal}=cut;
   const coords=edge.map((j,i)=>[16+i*28,25+9*j]);
@@ -83,7 +139,7 @@ function tear(cut,stub=false){
   </svg><details class="material"><summary>Edge detail</summary>${esc(alt)}</details></div>`;
 }
 function packet(a){
-  return `<article class="packet">${a.cut?tear(a.cut):''}${a.text?`<p>${esc(a.text)}</p>`:evidence(a)}</article>`;
+  return `<article class="packet">${a.cut?binding(a.cut):''}${a.text?`<p>${esc(a.text)}</p>`:evidence(a)}${docket(a)}</article>`;
 }
 export function bag(game){
   return frame('Bag',game.inventory.length?
@@ -98,7 +154,7 @@ export function examine(game){
   const a=game.focus;
   const under=a.papers?.map(x=>`<details class="attached"><summary>${esc(x.name)}</summary>${packet(x)}</details>`).join('')||'';
   const items=a.inside?.map(q=>prop(q,'take','Take')).join('')||'';
-  return frame(esc(a.name),`<div class="felt">${miniature(a)}${a.cut?tear(a.cut,true):''}</div>
+  return frame(esc(a.name),`<div class="felt">${miniature(a)}${a.cut?binding(a.cut,true):''}</div>
     ${a.detail?`<p class="observation">${esc(a.detail)}</p>`:''}
     ${under}<div class="stack">${items}</div>
     ${a.leaf?btn('journal',icon('book',18)+' Journal','link wide'):''}
