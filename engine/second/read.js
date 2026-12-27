@@ -261,6 +261,41 @@ export function readMore(b){
         }));
       return circles.map(path=>[path[(b.offset+n)%n]]);
     }
+    case 'credit':{
+      const slips=all('subscription');
+      return subsets(n).filter(set=>set.length===2&&slips.every(z=>
+        z.group.reduce((s,x)=>s+Number(set.some(i=>o[i].job===x)),0)===z.entries)).slice(0,2);
+    }
+    case 'circuit':{
+      return subsets(n).filter(set=>(!b.single||set.length===1)&&all('testRig').every(z=>{
+        const good=x=>!set.includes(labels.indexOf(x));
+        requireThat(z.lamps.every(x=>labels.includes(x)));
+        return z.lit===(z.parallel?z.lamps.some(good):z.lamps.every(good));
+      })).slice(0,2);
+    }
+    case 'chain':{
+      return sequences(n,n,()=>true,path=>all('transfer').every(z=>{
+        const origin=path.findIndex(i=>o[i].seal===z.imprint);
+        const face=path.findIndex(i=>[o[i].job,o[i].label].includes(z.face));
+        return origin>=0&&face>=0&&origin-face===(z.trace==='upper'?1:-1);
+      })).map(path=>[path[0]]);
+    }
+    case 'relief':{
+      const log=all('reliefs').flatMap(x=>x.swaps);
+      return one(x=>{
+        // A named handover is a permutation of people, a desk change is a
+        // permutation of posts. These commute. Trace the name back first.
+        let who=x.label;
+        for(const {by,pair} of [...log].reverse()){
+          if(by==='people'&&pair.includes(who))who=pair.find(y=>y!==who);
+        }
+        let current=fact('firstShift').posts.find(z=>z.person===who)?.desk;
+        for(const {by,pair} of log){
+          if(by==='desks'&&pair.includes(current))current=pair.find(y=>y!==current);
+        }
+        return current==='Display';
+      });
+    }
     default:throw new Error('Unknown puzzle mode');
   }
 }

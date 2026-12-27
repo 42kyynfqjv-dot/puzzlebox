@@ -51,3 +51,6 @@ trial(motion);
 
 import {reasoning} from '../engine/second/accounts.js';
 trial(reasoning);
+
+import {finales} from '../engine/second/finale.js';
+trial(finales);
