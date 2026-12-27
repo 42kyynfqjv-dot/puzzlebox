@@ -1,3 +1,4 @@
+import {kindOf,readField} from './third/read.js';
 import {readMore} from './second/read.js';
 /*
  * Independent evidence reader. This module has no access to a random stream,
@@ -383,7 +384,7 @@ export function solve(board) {
       const target=fact('gross').load-fact('cart').tare;
       subsets(arr=>arr.reduce((sum,i)=>sum+o[i].weight,0)===target);break;
     }
-    default: return readMore(board);
+    default: return kindOf(mode)?readField(board):readMore(board);
   }
   return solutions;
 }

@@ -1,3 +1,4 @@
+import {closeStory} from '../third/journey.js';
 import {time} from '../history.js';
 
 // This path is reached only after the player has recovered the whole file.
@@ -8,7 +9,7 @@ const release={
   credit:'Sign the dedication',relief:'Return the badge',chain:'Untie the ribbon',circuit:'Light the display',
   voucher:'Collect the order',loan:'Return the receipt',proof:'Send to print',invitation:'Open the doors'
 };
-export const closeLabel=s=>release[s.story];
+export const closeLabel=s=>s.mission?.action||release[s.story];
 
 function receipt(s,h){
   const {piece,occasion}=s.venue,cast=s.people;
@@ -53,7 +54,6 @@ function receipt(s,h){
 
 export function completedFile(w){
   const {setting:s,history:h}=w;
-  const {explanation,...paper}=receipt(s,h);
   const timeline=h.events.map(e=>({
     time:e.summary.time,place:e.at,who:e.actor,job:s.people.find(p=>p.name===e.actor).job,
     document:e.record,ink:e.ink,quote:e.summary.quote,original:e.master,
@@ -63,6 +63,8 @@ export function completedFile(w){
         left:time(leg.departure),arrived:time(leg.arrival),route:leg.path.map(room=>w.rooms[room].name)};
     })
   }));
+  if(s.mission)return closeStory(w,timeline,time(h.closed));
+  const {explanation,...paper}=receipt(s,h);
   return {headline:s.title,explanation,returnText:s.returnText,archive:{
     paper,exhibit:s.venue.exhibit,timeline,stamp:time(h.closed),clerk:s.courier
   }};

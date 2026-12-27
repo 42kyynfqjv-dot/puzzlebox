@@ -1,3 +1,7 @@
+import {kindOf} from '../third/read.js';
+import {fieldFace} from '../third/tables.js';
+import {repairs} from '../third/repairs.js';
+import {witnesses} from '../third/witnesses.js';
 import {count,normalize} from '../settings.js';
 import {solve} from '../solve.js';
 import {isTrail} from './read.js';
@@ -98,7 +102,22 @@ function inspectHistory(w){
       delivery.by===s.courier&&delivery.depart>=minute+delivery.collect.length&&delivery.minute>=delivery.depart+delivery.path.length,'impossible return trip');
     here=delivery.path.at(-1);minute=delivery.minute;
   }
-  check(h.closed===minute&&minute<1440&&h.ending.object===s.object&&h.ending.returnText.endsWith(s.venue.coda),'unfinished handover');
+  check(h.closed===minute&&minute<1440&&h.ending.object===s.object,'unfinished handover');
+  if(!s.mission){check(h.ending.returnText.endsWith(s.venue.coda),'wrong coda');return;}
+  const job=s.mission;
+  check(w.config.v==='3'&&job.scene===s.intro&&job.title===s.title&&job.trace===s.incident.start&&
+    job.action&&job.object&&job.shape&&h.ending.returnText===job.after&&s.returnText===job.after&&
+    s.incident.cause===h.ending.explanation,'unrelated story');
+  if(s.story==='repair'||s.story==='witness')
+    check(eq(job,(s.story==='repair'?repairs:witnesses).get(s.venue.id)),'foreign object');
+  else check(job.id===s.story,'wrong event');
+  let held=0;
+  for(const event of h.events){
+    check(held===event.before,'impossible collection');
+    if(event.master)held=event.room;
+    check(held===event.after,'impossible handover');
+  }
+  check(held===puzzles[n-1].room,'missing object');
 }
 
 function conclusion(w,b,a){
@@ -130,7 +149,9 @@ function conclusion(w,b,a){
 
 function verifyBoard(w,p,i,facts){
   const b={...p.board,facts},e=w.history.events[i];
-  check(index[b.kind]?.split(' ').includes(b.mode),'wrong category');
+  const third=kindOf(b.mode);
+  if(third)check(w.config.v==='3'&&third===b.kind&&fieldFace(b.mode)?.length===3,'wrong category or missing display');
+  else check(index[b.kind]?.split(' ').includes(b.mode),'wrong category');
   check(['one','set','turns','series','trail'].includes(b.selection)&&
     (b.selection==='turns')===(b.mode==='tubes')&&
     (b.selection==='trail')===['slider','sorter'].includes(b.mode),'invalid controls');
@@ -139,6 +160,10 @@ function verifyBoard(w,p,i,facts){
   const [answer]=proof,choice=b.options[answer[0]].label;
   check((['trail','set'].includes(b.selection)?b.count===null:b.count===answer.length)&&
     (b.selection!=='trail'||isTrail(b,answer))&&p.hints.length===3&&p.hints.every(Boolean),'control mismatch');
+  if(third==='logic'){
+    check(matching(b.options.map(x=>x.label),w.setting.people.map(x=>x.name)),'unidentified staff');
+    if(b.mode!=='crews')check(choice===e.actor,'wrong event witness');
+  }
   if(['alibi','roster','table','hooks'].includes(b.mode))check(choice===e.actor,'wrong signer');
   if(b.mode==='roster')check(b.target===e.at&&facts.every(q=>q.places.includes(e.roster.find(y=>y.person===q.person).post)!==q.excluded),'wrong roster');
   if(b.mode==='dispute'){
@@ -158,7 +183,7 @@ function verifyBoard(w,p,i,facts){
     check(facts.find(x=>x.t==='arrival').at===e.at&&b.options.length===w.rooms.length&&w.rooms.every(y=>
       b.options.some(q=>q.label===y.name&&q.x===y.x&&q.y===y.y&&q.z===y.z&&matching(q.doors,y.doors.map(j=>w.rooms[j].name)))),'false building plan');
   }
-  if(i===w.goal&&w.config.kinds.includes('logic'))conclusion(w,b,answer);
+  if(i===w.goal&&!w.setting.mission&&w.config.kinds.includes('logic'))conclusion(w,b,answer);
 }
 
 export function verifySecond(w,explore){

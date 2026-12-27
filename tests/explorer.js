@@ -38,7 +38,7 @@ export function* exploreGame(opening){
       if(board.mode==='rake'){
         for(let side=0;side<4;side++)yield* send('sample',{id,index:-1,side});
       }
-      if(['dust','hollow'].includes(board.mode)){
+      if(['dust','hollow','powder','lining'].includes(board.mode)){
         for(let index=0;index<board.options.length;index++)yield* send('sample',{id,index});
       }
       board=game.focus.board;
