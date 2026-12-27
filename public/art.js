@@ -1,5 +1,9 @@
 // Original brushed-ink illustrations. Filled paths remain legible at touch-button size.
 const paths={
+  music:'M8 17V5L20 2V15M8 17a3 3 0 1 1-3-3h3M20 15a3 3 0 1 1-3-3h3M8 9L20 6',
+  play:'M6 4L20 12L6 20Z',pause:'M8 5V19M16 5V19',prev:'M4 5V19M20 5L8 12L20 19Z',
+  skip:'M20 5V19M4 5L16 12L4 19Z',sound:'M3 9H7L12 4V20L7 15H3ZM16 9Q19 12 16 15M19 6Q25 12 19 18',
+  mute:'M3 9H7L12 4V20L7 15H3ZM16 9L22 15M16 15L22 9',
   arrow:'M3 12H21M14 5L21 12 14 19',back:'M21 12H3M10 5L3 12 10 19',next:'M8 4L16 12 8 20',
   left:'M16 4L8 12 16 20',down:'M5 9L12 16 19 9',up:'M5 15L12 8 19 15',
   plus:'M12 5V19M5 12H19',check:'M4 12L10 18 21 6',close:'M5 5L19 19M5 19L19 5',
@@ -156,4 +160,3 @@ arts.pass=arts.keys;
 export function art(name) {
   return `<svg class="prop-art" viewBox="0 0 94 88" width="94" height="88" aria-hidden="true" fill="none" stroke="${dark}" stroke-width="2.15" stroke-linecap="round" stroke-linejoin="round">${arts[name]||arts.logic}</svg>`;
 }
-
