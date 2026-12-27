@@ -42,3 +42,6 @@ function trial(factories){
   });
 }
 trial(metalwork);
+
+import {paperMap} from '../engine/second/paper-map.js';
+trial(paperMap);

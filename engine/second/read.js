@@ -102,6 +102,66 @@ export function readMore(b){
     }
     case 'rake':return one(x=>f.every(z=>z.t==='glint'&&x.cuts[z.side]===z.mark));
     case 'slider':return shortest(b);
+    case 'panorama':{
+      const bands=all('horizon').flatMap(x=>x.pieces);
+      requireThat(bands.length===n);
+      const at=i=>bands.find(x=>x.label===labels[i]);
+      return sequences(n,n,(i,a)=>{
+        const x=at(i);
+        if(!a.length)return x.left===null;
+        const prev=at(a.at(-1));
+        return !!prev.right&&!!x.left&&same(prev.right,x.left);
+      },a=>!at(a.at(-1)).right);
+    }
+    case 'fold':{
+      const photo=fact('punch');
+      let {width:w,height:h}=photo;
+      let marks=photo.holes.map(i=>[i%w,Math.floor(i/w)]);
+      for(const side of [...fact('pleats').moves].reverse()){
+        const horizontal=['left','right'].includes(side);
+        const far=['left','top'].includes(side);
+        // Invert the stack. Copy each mark across the crease onto the flap.
+        marks=marks.flatMap(([x,y])=>{
+          if(horizontal){
+            const i=far?x+w:x;
+            return [[i,y],[2*w-1-i,y]];
+          }
+          const j=far?y+h:y;
+          return [[x,j],[x,2*h-1-j]];
+        });
+        if(horizontal)w*=2;else h*=2;
+      }
+      requireThat(w===4&&h===4);
+      return [marks.map(([x,y])=>labels.indexOf(String.fromCharCode(65+x)+(1+y))).sort((a,b)=>a-b)];
+    }
+    case 'sweep':{
+      const entry=fact('stepsIn').tile,exit=fact('stepsOut').tile;
+      return sequences(n,n,(i,a)=>{
+        if(!a.length)return labels[i]===entry;
+        if((a.length===n-1)!==(labels[i]===exit))return false;
+        const last=o[a.at(-1)];
+        return Math.abs(last.x-o[i].x)+Math.abs(last.y-o[i].y)===1;
+      });
+    }
+    case 'docket':{
+      const {steps,first,last}=fact('walk'),finish=fact('arrival').at;
+      const bearings=['N','E','S','W'];
+      return one(place=>bearings.some(start=>{
+        if(first&&first!==start)return false;
+        let direction=bearings.indexOf(start),cur=place;
+        for(const step of steps){
+          const up=step==='up'?1:step==='down'?-1:0;
+          if(!up){
+            if(bearings.includes(step))direction=bearings.indexOf(step);
+            else direction=(direction+{left:3,right:1,back:2,straight:0}[step])%4;
+          }
+          const dx=up?0:[0,1,0,-1][direction],dy=up?0:[-1,0,1,0][direction];
+          cur=o.find(v=>cur.doors.includes(v.label)&&v.x===cur.x+dx&&v.y===cur.y+dy&&v.z===cur.z+up);
+          if(!cur)return false;
+        }
+        return cur.label===finish&&(!last||last===bearings[direction]);
+      }));
+    }
     default:throw new Error('Unknown puzzle mode');
   }
 }
