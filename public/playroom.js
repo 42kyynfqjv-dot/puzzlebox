@@ -79,10 +79,10 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
   async function sound(cmd,i){
     const a=music.status();
     try{
-      if(cmd==='sound')return a.playing?music.pause():await music.play();
+      if(cmd==='sound')return a.playing||a.starting?music.pause():await music.play();
       if(cmd==='mute')return music.mute();
       await music.select(cmd==='track'?i:a.index+(cmd==='forward'?1:-1));
-    }catch{announce('Audio could not start here. You can still play the game.');}
+    }catch{if(pane==='music')announce('Audio could not start here. You can still play the game.');}
   }
   async function act(cmd,button){
     const g=get(),s=g.focus,id=button?.dataset.id,i=Number(button?.dataset.index);
@@ -97,7 +97,7 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
       case 'share':return page(cmd,pages.share(g));
       case 'copy':return copy();
       case 'music':return page(cmd,pages.recordPlayer(g,music.status()));
-      case 'previous':case 'forward':case 'track':case 'sound':case 'mute':return sound(cmd,i);
+      case 'previous':case 'forward':case 'track':case 'sound':case 'mute':void sound(cmd,i);return;
       case 'map':return page(cmd,pages.rooms(g));
       case 'go':
         if(Number(id)!==g.location)await send('go',{id:Number(id)});

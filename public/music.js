@@ -80,9 +80,9 @@ export function instrument(ctx,output=ctx.destination){
 
 export function player(onChange=()=>{}){
   let ctx=null,rack=null,layer=null,album=null,index=0,part=null,start=0,next=0;
-  let working=false,muted=false,loudness=.44,timer,autoPause,position=0,request=0;
+  let working=false,starting=false,muted=false,loudness=.44,timer,autoPause,position=0,request=0;
   function status(){
-    return {album,index,playing:working,muted,volume:Math.round(loudness*100),
+    return {album,index,playing:working,starting,muted,volume:Math.round(loudness*100),
       activeNotes:layer?.count()??0,available:!!(globalThis.AudioContext||globalThis.webkitAudioContext)};
   }
   function setup(site,family,seed){
@@ -108,7 +108,10 @@ export function player(onChange=()=>{}){
   }
   function stop(reset=true){
     request++;
-    clearInterval(timer);clearTimeout(autoPause);
+    if(starting&&ctx&&!working){
+      ctx.close().catch(()=>{});ctx=null;rack=null;
+    }
+    starting=false;clearInterval(timer);clearTimeout(autoPause);
     if(ctx&&layer){
       const now=ctx.currentTime;
       position=reset?0:Math.max(0,now-start);
@@ -128,9 +131,27 @@ export function player(onChange=()=>{}){
       if(!Context)throw Error('This browser does not support audio.');
       ctx=new Context({latencyHint:'playback'});rack=instrument(ctx);
     }
-    // Called directly from a deliberate Play press, never on load or resume.
-    await ctx.resume();
+    // A suspended AudioContext may wait forever for audio hardware or
+    // platform policy. Do not let it seize the game or start after a timeout.
+    const original=ctx;
+    if(original.state!=='running'){
+      starting=true;onChange(status());
+      let timeout;
+      try{
+        await Promise.race([original.resume(),new Promise((_,fail)=>{
+          timeout=setTimeout(()=>fail(Error('Audio start timed out')),2500);
+        })]);
+        if(original.state!=='running')throw Error('Audio still suspended');
+      }catch(error){
+        if(serial!==request)return;
+        starting=false;working=false;clearInterval(timer);
+        layer=null;rack=null;ctx=null;
+        original.close().catch(()=>{});
+        onChange(status());throw error;
+      }finally{clearTimeout(timeout);}
+    }
     if(serial!==request)return;
+    starting=false;
     rack.level(muted?0:loudness);
     const at=ctx.currentTime+.05;
     if(!working&&number===index&&position>0&&part&&position<part.length-1){
@@ -145,13 +166,14 @@ export function player(onChange=()=>{}){
     if(!album)return;
     const n=(number+album.tracks.length)%album.tracks.length;
     if(working)return play(n);
+    if(starting)stop();
     index=n;part=null;position=0;onChange(status());
   }
   function volume(value){
     loudness=Math.max(0,Math.min(1,value/100));muted=false;rack?.level(loudness);onChange(status());
   }
   function mute(){muted=!muted;rack?.level(muted?0:loudness);onChange(status());}
-  const onHide=()=>{if(document.hidden&&working)pause();};
+  const onHide=()=>{if(document.hidden&&(working||starting))pause();};
   const leave=()=>stop();
   document.addEventListener('visibilitychange',onHide);
   addEventListener('pagehide',leave);
@@ -160,7 +182,8 @@ export function player(onChange=()=>{}){
     removeEventListener('pagehide',leave);
     stop();
     clearTimeout(autoPause);
-    if(ctx)setTimeout(()=>ctx.close().catch(()=>{}),960);
+    const final=ctx;
+    if(final)setTimeout(()=>final.close().catch(()=>{}),960);
   }
   return {setup,stop,play,pause,status,select,volume,mute,dispose};
 }

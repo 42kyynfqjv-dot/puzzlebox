@@ -154,14 +154,14 @@ export function finale(game){
 
 const soundKey=(cmd,img,text)=>btn(cmd,icon(img),'square',`aria-label="${text}"`);
 export function recordPlayer(game,a){
-  const file=game.case,{album,index,muted,volume,playing,available}=a;
+  const file=game.case,{album,index,muted,volume,playing,starting,available}=a;
   return frame('Music',!available?'<p>Audio isn’t available in this browser.</p>':`
     <div class="album-cover">${plate(file.family,'concert',file.site)}
       <div><span>${esc(file.venue)}</span><h3>${esc(album.title)}</h3></div>
     </div>
     <div class="turntable">
       ${soundKey('previous','prev','Previous track')}
-      ${btn('sound',icon(playing?'pause':'play',18)+(playing?' Pause':' Play'),'primary')}
+      ${btn('sound',icon(playing?'pause':'play',18)+(starting?' Cancel':playing?' Pause':' Play'),'primary')}
       ${soundKey('forward','skip','Next track')}
     </div>
     <div class="volume">${soundKey('mute',muted?'mute':'sound',muted?'Unmute':'Mute')}

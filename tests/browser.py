@@ -366,14 +366,22 @@ def verify_entry(browser,url):
     press('[data-do=previous]')
     expect(p.locator('[data-do=track][aria-pressed=true]')).to_have_attribute('data-index',str(n-1))
     press('[data-do=sound]')
-    expect(p.locator('[data-do=sound]')).to_contain_text('Pause')
+    if os.getenv('SILENT_DEVICE'):
+        # Explicit testing of the no-output-device fallback on headless hosts.
+        expect(p.locator('dialog .notice')).to_contain_text('Audio could not start')
+        expect(p.locator('[data-do=sound]')).to_contain_text('Play')
+        stats['no audio device']+=1
+    else:
+        expect(p.locator('[data-do=sound]')).to_contain_text('Pause')
+        stats['play confirmed']+=1
     press('[data-do=forward]')
     press('[data-do=track][data-index="1"]')
     press('[data-do=mute]')
     expect(p.locator('[data-do=mute]')).to_have_attribute('aria-label','Unmute')
     p.locator('#volume').press('Home')
     expect(p.locator('output[for=volume]')).to_have_text('0%')
-    press('[data-do=sound]')
+    if not os.getenv('SILENT_DEVICE'):
+        press('[data-do=sound]')
     expect(p.locator('[data-do=sound]')).to_contain_text('Play')
     player.close()
     # New page in the same context, without a tab token.
@@ -437,6 +445,26 @@ def verify_entry(browser,url):
     player.close()
     assert p.evaluate("document.activeElement.matches('.hot')")
     p.context.close()
+    # Simulate a device that never resolves resume. Next, immediately close
+    # the player and open a game control. The global command lock must be free.
+    player=Player(browser,url,SIZES[0])
+    p=player.page
+    p.add_init_script(script="""{
+        const Audio=globalThis.AudioContext || globalThis.webkitAudioContext;
+        Object.defineProperty(Audio.prototype,'state',{get(){return 'suspended'}});
+        Audio.prototype.resume=()=>new Promise(()=>{});
+    }""")
+    p.reload()
+    player.press('input[value=keys]')
+    player.exchange('.generate','start')
+    player.press('[data-do=music]')
+    player.press('[data-do=sound]')
+    expect(p.locator('[data-do=sound]')).to_contain_text('Cancel')
+    player.close()
+    player.press('.dock [data-do=bag]')
+    expect(p.locator('#sheet-title')).to_have_text('Bag')
+    p.context.close()
+    stats['stalled audio recovery']+=1
     print('Checked entry, privacy, tab navigation, hints, audio, bookmark and expiry',flush=True)
 
 
