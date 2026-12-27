@@ -348,4 +348,40 @@ def read_field(b):
         x=rearrange(a['first'],z['commands'][:k])
         y=rearrange(a['result'],z['commands'][k+1:][::-1])
         return pick(lambda s:set(s['pair'])=={i for i in range(len(x)) if x[i]!=y[i]})
+    if mode=='proof':
+        def missing(s):
+            return unique(t[i] for t in a['originals'] for i,k in enumerate(s)
+                  if not k.isalpha() and s[:i]+s[i+1:]==t[:i]+t[i+1:])
+        return names([''.join(map(missing,z['drafts']))])
+    if mode=='cancellation':
+        from collections import Counter
+        excess=Counter(a['bag'])-Counter(''.join(z['orders']))
+        return pick(lambda x:Counter(x['label'])==excess)
+    if mode=='flags':
+        flags={frozenset((-i)%8 if z['rear'] else i for i in x['arms']):x['letter'] for x in a['chart']}
+        return names([''.join(flags[frozenset(p)] for p in z['signals'])])
+    if mode=='weave':
+        band=z['picks'][::-1] if z['back'] else z['picks']
+        def possible(x):
+            for q in a['rolls']:
+                extracted=[x['label'][i] for i,s in enumerate(band) if s==q['mark']]
+                if q.get('backwards'):extracted.reverse()
+                if extracted!=q['letters']:return False
+            return True
+        return pick(possible)
+    if mode=='carriage':
+        source={}
+        for row,t in zip(a['keys'],a['samples']):
+            delta=(row.index(t['key'])-row.index(t['print']))%len(row)
+            source.update(zip(row,row[delta:]+row[:delta]))
+        result=''.join(map(source.get,z['impressions']))
+        return names([result[::-1] if z['back'] else result])
+    if mode=='compounds':
+        def ok(p):
+            return not p[0]['left'] and not p[-1]['right'] and all(i['right']+j['left'] in z['index'] for i,j in zip(p,p[1:]))
+        return names([v['mark'] for v in unique(seq for seq in permutations(a['slips']) if ok(seq))])
+    if mode=='punchcard':
+        chart={tuple(x['dots'][::-1] if z['flip'] else x['dots']):x['letter'] for x in a['chart']}
+        note=''.join(chart[k] for k in zip(*z['strips']))
+        return names([note[::-1] if z['back'] else note])
     raise ValueError(mode)

@@ -17,3 +17,6 @@ exercise('maps',maps,readMaps);
 import {order} from '../engine/third/order.js';
 import {readOrder} from '../engine/third/read-order.js';
 exercise('order',order,readOrder);
+import {words} from '../engine/third/words.js';
+import {readWords} from '../engine/third/read-words.js';
+exercise('words',words,readWords);
