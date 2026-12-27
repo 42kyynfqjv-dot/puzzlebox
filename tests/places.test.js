@@ -37,3 +37,26 @@ test('review every location, avoid unsafe subjects, and expose only its address'
     assert.deepEqual(Object.keys(atlas.find(q=>q.id===v.id)),['id','name','locale','family']);
   }
 });
+
+import {random} from '../engine/random.js';
+import {dependencies} from '../engine/layout.js';
+import {arrange,walk} from '../engine/second/building.js';
+test('every building can host every case size without impossible stairs or lost sources',()=>{
+  for(const v of venues)for(const d of [0,1,2])for(let n=3;n<=10;n++){
+    const rng=random(v.id+'-'+d+'-'+n);
+    const parents=dependencies(rng,n,d),{rooms,positions,loose}=arrange(rng,v,parents,d);
+    assert.equal(positions.length,n);
+    const before=x=>rooms.filter(a=>a.pass===null||a.pass<x).map(a=>a.id);
+    for(const a of rooms){
+      const i=positions.indexOf(a.id);
+      assert(i!==-1&&before(i).includes(a.id));
+      assert(a.doors.length>0&&a.doors.every(b=>rooms[b].doors.includes(a.id)));
+      assert(positions.filter(j=>j===a.id).length+loose.filter(x=>x.room===a.id).length<=4);
+      if(/Loft|Upper|Attic/.test(a.name))assert.equal(a.z,1,a.name);
+      const path=walk(rooms,0,a.id);
+      assert(path[0]===0&&path.at(-1)===a.id&&path.length<=rooms.length);
+      assert(path.every((j,k)=>!k||rooms[j].doors.includes(path[k-1])));
+    }
+    loose.forEach(x=>assert(before(x.target).includes(x.room)));
+  }
+});
