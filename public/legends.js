@@ -14,7 +14,7 @@ export function legend(b){
     dust:['Pair of bookends','Maker’s specification'],
     toolkit:['Section through the lid',''],
     tear:['Letter',''],
-    carbon:['Shorthand copy','Last word repeated at each break'],
+    carbon:['Shorthand copy',''],
     patch:['Letter',''],
     postcard:['Photo album',''],
     roster:['Signed at '+at,'One person per post'],

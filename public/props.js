@@ -299,11 +299,32 @@ export function exhibitCard(q,stamped=true) {
 }
 
 
+// Backs of folded paper strips. The short printer marks on them are the
+// same ones visible when they are spread out, in the order they were found.
+function bundledPaper(q) {
+  const n=q.marks.length,h=45+18*n;
+  const sheets=q.marks.map((a,i)=>`<g transform="translate(18 ${9+i*18}) rotate(${i%2?2:-2} 90 15)">
+    <path d="M0 0H172V30${q.torn?'l-17 -2 -18 3 -29 -2 -15 2 -20 -1 -15 -2 -15 2 -23 1 -20 -2':'H0'}Z" fill="${i%2?'#fee9b8':'#fff3d5'}" stroke="#835137"/>
+    <path d="M24 7h62m-62 5h86m-86 5h76" stroke="#b8976d"/>
+    <text x="7" y="13" font-size="11" font-family="serif" fill="#673527">${esc(a)}</text>
+    <path d="M122 0l19 30h31V0Z" fill="#d9b580"/><path d="M122 0l19 30V0Z" fill="#ecd4a3" stroke="#835137"/>
+  </g>`).join('');
+  return row(`<svg viewBox="0 0 210 ${h}" style="display:block;width:100%;max-width:240px;margin:auto"
+    role="img" aria-label="Folded strips marked ${q.marks.map(esc).join(', ')}">
+    ${sheets}<path d="M129 5L131 ${h-18}M133 5L134 ${h-18}" stroke="#975831" stroke-width="1.6"/>
+    <path d="M131 36q18 -14 17 -4q0 5 -16 5q-23 -13 -17 -3q4 6 16 3l-9 14m10 -14l8 12"
+      stroke="#773a1d" stroke-width="1.8" fill="none"/>
+  </svg><p>The writing faces inwards.</p>`);
+}
+
 // A player may inspect a single recovered artefact before obtaining the rest.
 // These views use exactly the facts held in the bag, never an unopened board.
 export function evidence(itemData) {
   const state=fresh();
   const rows=itemData.facts.map(q=>{
+    if(q.t==='bundle')return bundledPaper(q);
+    if(q.t==='stub')return row('A row of perforations runs through the edge of the stamp.');
+    if(q.t==='initials')return item('Signed on the fold',esc(q.person));
     if(q.time&&q.place) return exhibitCard(q);
     if(q.t==='quarters') return row(q.tiles.map(tile=>postcardOption({facts:[q]},tile.label)).join(''),'fragment-list');
     if(q.t==='scraps') return q.slips.map(s=>Object.hasOwn(s,'top')?row(torn(s.top,s.bottom,s.text,s.label)):

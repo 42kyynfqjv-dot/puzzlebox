@@ -101,9 +101,44 @@ function chain(c){
   }),truth:{pile:pile.map(x=>x.label)}};
 }
 
+// Temporary duty posts at the event. These are distinct from the rooms on
+// the map. Relabelling them preserves the identity of each shift and swap.
+const shifts={
+  crossing:'Tickets|Information|Baggage|Departures',
+  waterfront:'Ropes|Flags|Stores|Visitors',
+  stage:'Sound|Lights|Costume|Front row',
+  gardens:'Watering|Potting|Labels|Tours',
+  making:'Packing|Bench|Finishing|Samples',
+  hospitality:'Orders|Tables|Till|Serving',
+  collections:'Tours|Catalogue|Coats|Tickets',
+  science:'Samples|Records|Equipment|Visitors',
+  market:'Orders|Packing|Weighing|Till',
+  civic:'Tickets|Drinks|Coats|Prizes',
+  diner:'Orders|Tables|Till|Desserts',
+  radio:'Sound|Scripts|Timing|Guests',
+  photo:'Prints|Negatives|Frames|Guests',
+  apiary:'Jars|Frames|Wax|Tours',
+  hats:'Trimming|Fitting|Orders|Till',
+  stars:'Tours|Lenses|Charts|Observations',
+  clock:'Cases|Springs|Dials|Orders',
+  tea:'Leaves|Brewing|Cups|Tours',
+  lido:'Towels|Tickets|Lockers|Refreshments',
+  chess:'Clocks|Boards|Scores|Pairings',
+  books:'Stock|Orders|Packing|Till',
+  ice:'Samples|Weather|Scales|Notes',
+  press:'Pages|Ink|Proofs|Binding',
+  loom:'Shuttles|Spools|Samples|Packing',
+  tram:'Tickets|Bells|Timetable|Fares',
+  cycle:'Wheels|Spokes|Frames|Repairs',
+  bread:'Mixing|Loaves|Till|Icing',
+  parcel:'Sorting|Weights|Stamps|Dispatch',
+  carriage:'Polish|Wheels|Harness|Tickets',
+  cricket:'Scores|Seating|Equipment|Refreshments'
+};
 function relief(c){
   const {r,d,setting}=c,items=workforce(setting);
-  const desks=['Display','Returns','Reception','Badges','Enquiries'].slice(0,items.length);
+  const {id,family}=setting.venue;
+  const desks=['Display',...(shifts[id]||shifts[family]).split('|')].slice(0,items.length);
   const first=r.shuffle(items),now=first.slice();
   const swaps=[];
   // Trace the badge-holder backwards through a connected chain of exchanges.

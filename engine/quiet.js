@@ -62,10 +62,22 @@ function imprint(s,x){
     kind:hand.kind==='original'?'File':'Copy',paper:e.record,ink:e.ink};
   return {office};
 }
+// Two-part documents have a public face and an inside. In particular, the
+// receiving stamp is on the desk, never on a loose transit stub. Keep letters
+// folded face-in while carried. Do not serialize a destination into the bag.
+function outside(q){
+  switch(q.t){
+    case 'scraps':return {t:'bundle',marks:q.slips.map(a=>a.label),torn:'top' in q.slips[0]};
+    case 'edge':return {...q,text:''};
+    case 'arrival':case 'destination':return {t:'stub'};
+    case 'post':return {t:'initials',person:q.person};
+    default:return exposed(q);
+  }
+}
 function openPaper(s,x){
   const packet=portable(s,x);
   if(x.type==='pass')return {...packet,text:'Staff entrance · '+s.world.setting.venue.name};
-  return {...packet,...imprint(s,x),cut:s.display.cuts[x.to],facts:x.facts.map(exposed)};
+  return {...packet,...imprint(s,x),cut:s.display.cuts[x.to],facts:x.facts.map(s.laid.has(x.id)?exposed:outside)};
 }
 function record(s,p){
   const e=s.world.history.events[s.world.puzzles.indexOf(p)];

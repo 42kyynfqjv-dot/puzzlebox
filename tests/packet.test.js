@@ -4,6 +4,8 @@ import {generate} from '../engine/generate.js';
 import {KINDS} from '../engine/settings.js';
 import {begin,play,view} from '../engine/quiet.js';
 import {replay} from './explorer.js';
+import {read} from '../public/desk.js';
+import {legend} from '../public/legends.js';
 
 test('Shuttle Mill distinguishes a print overlay from the weighbridge slip',()=>{
   const config={v:'2',kinds:['order','numbers','words'],level:'expert',length:'short',seed:'MAPLECRATE'};
@@ -73,4 +75,53 @@ test('filing marks prove an earlier handoff without naming the next room',()=>{
     if(w.config.v==='2')assert.equal(seen.size,w.history.trips.length);
   }
   assert.deepEqual([...materials].sort(),['brass','punched','sewn','tear','wax']);
+});
+
+test('the carried side of a dispatch never announces the receiving room',()=>{
+  const unmarked=new Set(),stories=new Set();
+  for(const v of ['1','2'])for(let i=0;i<80;i++){
+    const config={v,seed:'STUBS'+i,level:['gentle','classic','expert'][i%3],length:'long',
+      kinds:[['paper','logic','maps'][i%3]]};
+    const w=generate(config),s=begin(w);
+    const result=replay(view(s),a=>play(s,a),(a,r)=>{
+      if(a.cmd!=='read')return;
+      const packet=r.event.paper,x=w.items.find(x=>x.id===s.display.internal.get(a.id));
+      if(!packet.cut)return;
+      const p=w.puzzles[x.to],target=w.rooms[p.room].name;
+      if(!['carbon','tear','patch','roster','docket','porter'].includes(p.board.mode))return;
+      unmarked.add(p.board.mode);
+      const front=JSON.stringify(packet.facts);
+      assert(!front.includes(target),p.board.mode+' named '+target+' on the front');
+      assert(!read(packet,r.game).includes(target),p.board.mode+' named '+target+' in the bag');
+      if(front.includes('"bundle"'))assert(!front.includes('text'));
+    });
+    stories.add(w.setting.story);assert(result.game.ending);
+  }
+  assert.equal(unmarked.size,6);
+  assert(stories.size>=8);
+});
+
+test('the Rolling Spoon note and duty rota look like diner paperwork',()=>{
+  const config={v:'2',kinds:['keys','paper','logic'],length:'short',level:'expert',seed:'SHIMMER'};
+  const w=generate(config),s=begin(w);
+  assert.equal(w.setting.venue.id,'diner');
+  let note=false,roster=false;
+  const result=replay(view(s),a=>play(s,a),(a,r)=>{
+    const p=r?.event?.paper;
+    if(p?.name==='Paper strips'){
+      note=true;assert(!JSON.stringify(p).includes('Pie Station'));assert(read(p,r.game).includes('writing faces inwards'));
+    }
+    const b=r?.game?.focus?.board;
+    if(b?.mode==='carbon'){
+      assert.doesNotMatch(legend(b),/break|overlap|repeated|match/i);
+      assert(b.facts.every(q=>q.slips.every(x=>x.text)));
+    }
+    if(b?.mode==='relief'){
+      roster=true;
+      const jobs=b.facts.find(x=>x.t==='firstShift').posts.map(x=>x.desk);
+      assert.deepEqual(jobs.sort(),['Desserts','Display','Orders','Tables','Till']);
+    }
+  });
+  assert(note&&roster&&result.game.ending);
+  assert(result.game.ending.explanation.includes('Nell'));
 });
