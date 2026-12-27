@@ -107,7 +107,7 @@ export function view(s){
     case:{title:w.setting.title,date:w.setting.date,venue:v.name,site:v.id,place:v.locale,
       family:venueById.get(v.id).family,intro:brief(s)},
     rooms:w.rooms.map(({id,name,x,y,z=0,doors})=>({id,name,x,y,z,doors})),look:here.look,detail:here.detail,
-    spots:s.display.surfaces[location].filter(k=>!s.bag.has(k)).map(id=>spot(s,id)),
+    spots:s.display.surfaces[location].flatMap((id,slot)=>s.bag.has(id)?[]:[{...spot(s,id),slot}]),
     inventory:[...s.bag].filter(k=>!s.laid.has(k)).map(k=>portable(s,item(s,k)))};
   if(s.closed)game.ending=ending(s);else if(s.focus)game.focus=closeup(s);
   return game;

@@ -1,5 +1,5 @@
 // An illustrated stage built from repeatable woodwork, windows and movable props.
-import {icon} from './art.js';
+import {surfaceArt} from './objects.js';
 import {btn,esc} from './ui.js';
 const many=(n,fn)=>Array.from({length:n},(_,i)=>fn(i)).join('');
 const g=(x,y,s,body)=>`<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
@@ -16,7 +16,12 @@ const palette={
   rail:['#183747','#3f6372','#293841','#a27348'],
   garden:['#214836','#678464','#173e36','#b17a3d'],
   port:['#18364a','#356475','#183946','#b67942'],
-  press:['#3a3d33','#88714f','#334340','#ca8b51']
+  press:['#3a3d33','#88714f','#334340','#ca8b51'],
+  club:['#23384a','#536379','#543636','#ca8d4e'],
+  lab:['#113f48','#4e8283','#1c5554','#c8844e'],
+  collection:['#372b34','#6d4a40','#303a4a','#bf8549'],
+  shop:['#4a2c2d','#805346','#602727','#d2a44c'],
+  lodge:['#4c3427','#77643b','#5a372a','#bd7b4d']
 };
 const defs=(sky,wall)=>`<defs>
 <linearGradient id="wall" x1="0" y1="0" x2="1" y2="0"><stop stop-color="${sky}"/><stop offset=".45" stop-color="${wall}"/><stop offset="1" stop-color="${sky}"/></linearGradient>
@@ -78,30 +83,13 @@ function lamp(x,y,s) {
     rect(-41,-52,82,4,cream,1)+rect(-24,-97,49,3,gold)+circle(0,-100,5,amber()));
 }
 function amber(){return '#b67438'}
-function prop(kind,done) {
-  let item;
-  if(kind==='keys'||kind==='objects') item=rect(-51,-51,102,51,'url(#walnut)',4)+rect(-54,-57,108,17,'#954e2e',6)+
-    rect(-47,-55,10,54,'#c9873c')+rect(37,-55,10,54,'#c9873c')+rect(-54,-42,108,4,'#40281d')+
-    rect(-10,-47,20,26,gold,3)+circle(0,-37,4,ink)+path('M0 -40L-3 -27H3Z',ink);
-  else if(kind==='order') item=rect(-47,-33,94,34,'#72452b',4)+rect(-45,-38,90,7,gold,2)+
-    many(3,i=>g(-26+i*26,-45,i===1?1.2:.9,many(8,j=>`<g transform="rotate(${j*45})">${rect(-3,-14,6,9,gold)}</g>`)+
-      circle(0,0,11,gold)+circle(0,0,7,brown)+circle(0,0,3,cream)))+line('M47 -21h13v-17h9',gold,5)+circle(69,-38,6,brown);
-  else if(kind==='maps') item=path('M-55 -45L-22 -59 19 -43 54 -57V-9L20 3 -22 -7 -55 1Z','#edcc8d')+
-    path('M-22 -59L19 -43V2L-22 -7Z','#cfa264')+line('M-46 -36L-32 -44 -32 -18 -47 -11Z M-15 -43L5 -35V-17L-15 -24ZM28 -40L47 -45V-25L31 -18Z',teal(),3)+circle(4,-19,5,'#a74a30');
-  else if(kind==='paper'||kind==='words') item=path('M-49 -51L37 -57 42 -6 -43 0Z','#be8758')+rect(-43,-46,88,45,'#f2dbac',2)+line('M-43 -45L1 -16 45 -45 M-43 -2L-14 -25M45 -2L15 -25','#b68956',2)+circle(0,-21,9,'#ac442b')+circle(0,-21,5,'#d6663f');
-  else item=rect(-44,-43,88,45,'#885139',4)+rect(-41,-40,82,35,'#e1bd81')+rect(-41,-44,82,8,'#85422d')+
-    path('M-51 -49Q-28 -66 0 -53Q23 -64 51 -49V-13Q27 -26 0 -15Q-27 -26 -51 -13Z','#f8db9e')+
-    line('M0 -52V-16 M-42 -46L-9 -46 M-42 -40L-10 -40 M-42 -34L-10 -34 M9 -46H40M10 -40H40M10 -34H40','#956840',2);
-  return ellipse(1,1,61,8,'#190c0a66')+`<g opacity="${done?.58:1}">${item}</g>`;
-}
-function teal(){return '#395b51'}
 const locations={
-  reception:[[420,299],[153,257],[732,294],[680,156,.79],[151,401]],
-  glass:[[449,314],[172,261],[721,265],[718,400],[153,400]],
-  stores:[[380,302],[145,363],[715,334],[195,170],[665,170]],
-  workshop:[[553,295],[175,275],[785,393],[774,192],[276,413]],
-  hearth:[[445,378],[159,288],[736,289],[448,229],[708,426]],
-  study:[[544,325],[148,378],[736,233],[351,188,.83],[731,405]]
+  reception:[[420,299],[153,257],[732,294],[680,156,.79],[151,401],[731,422]],
+  glass:[[449,314],[172,261],[721,265],[718,400],[153,400],[461,180]],
+  stores:[[380,302],[145,363],[715,334],[195,170],[665,170],[478,423]],
+  workshop:[[553,295],[175,275],[785,393],[774,192],[276,413],[433,178]],
+  hearth:[[445,378],[159,288],[736,289],[448,229],[708,426],[174,426]],
+  study:[[544,325],[148,378],[736,233],[351,188,.83],[731,405],[149,192]]
 };
 function floor(sky,wall,accent) {
   return defs(sky,wall)+rect(0,0,900,460,'url(#wall)')+rect(0,0,900,344,'url(#wallprint)')+
@@ -131,7 +119,8 @@ function reception(type,k,accent,wood) {
   if(type==='garden') art+=plant(596,276,1.12)+plant(798,262,1.18)+plant(36,164,.77);
   if(type==='theatre') art+=path('M0 0H900Q795 89 676 12Q530 93 417 15Q297 83 201 14Q82 89 0 11Z','#6e2124')+
     line('M0 13Q82 93 201 18Q297 87 417 19Q530 97 676 16Q795 93 900 4',gold,3);
-  if(type==='rail') art+=rect(266,21,277,40,ink,7)+`<text fill="${cream}" x="404" y="48" font-family="serif" font-size="22" text-anchor="middle" letter-spacing="5">NORTH LINE</text>`;
+  if(type==='rail')art+=rect(266,21,277,40,ink,7)+line('M286 41h90M436 41h88',gold,2)+
+    many(3,i=>line(`M${381+13*i} 41l10 -10 10 10 -10 10Z`,cream,1.5));
   if(type==='port') art+=circle(851,95,34,cream)+circle(851,95,24,accent)+circle(851,95,17,palette[type][0])+
     line('M818 95h10M874 95h10M851 62v10M851 118v10','#bc4625',12);
   return art;
@@ -244,21 +233,23 @@ function study(type,k,accent,wood) {
     table(148,378,.97)+trunk(634,405,189,80)+plant(871,365,1.71)+plant(32,354,1.38);
 }
 const backdrops={reception,hearth,study,workshop,stores,glass};
+const colours={crossing:'rail',stage:'theatre',gardens:'garden',waterfront:'port',hospitality:'lodge',
+  making:'press',civic:'club',collections:'collection',science:'lab',market:'shop'};
 export function scene(game) {
-  const type=game.case.scene, {look}=game;
+  const {look,location,spots}=game;
+  const type=game.case.site==='hotel'?'hotel':colours[game.case.family];
+  const tint=[...game.case.site].reduce((sum,k)=>sum+k.charCodeAt(0),0);
   const points=locations[look];
   const [sky,wall,accent,wood]=palette[type];
-  let art=floor(sky,wall,accent)+backdrops[look](type,game.location,accent,wood)+
-    rect(0,0,900,20,'#2c231b')+rect(0,18,900,10,'#755036')+rect(0,25,900,2,'#d7a65e');
-  for(const [i,spot] of game.spots.entries()) {
-    const [x,y,size=1]=points[i];
-    art+=g(x,y,size,prop(spot.type==='pickup'?'paper':spot.kind,spot.done));
+  let art=floor(sky,wall,accent)+backdrops[look](type,location+tint,accent,wood)+
+    rect(0,0,900,20,'#2c231b')+rect(0,18,900,10,'#755036')+rect(0,25,900,2,'#d7a65e')+rect(0,0,900,460,'url(#fall)');
+  for(const [i,spot] of spots.entries()){
+    const [x,y,size=1]=points[spot.slot??i];
+    art+=g(x,y,size,ellipse(0,0,60,7,'#201a1488')+g(-60,-77,1,surfaceArt(spot)));
   }
-  art+=rect(0,0,900,460,'url(#fall)');
-  return `<div class="scene">${artboard(art)}${game.spots.map((spot,i)=>{
-    const [x,y]=points[i], state=spot.done?'done':spot.type==='pickup'?'take':spot.ready?'ready':'wait';
-    const pos=`style="left:${x/9}%;top:${(y-42)/4.6}%"`;
-    const label=esc(spot.name)+(spot.done?' · complete':spot.ready?' · ready':spot.type==='pickup'?' · collect':' · needs evidence');
-    return btn('spot',`<span>${spot.done?icon('check',17):state==='wait'?icon('lock',15):state==='take'?icon('plus',19):icon('search',17)}</span>`,'hot '+state,`data-id="${spot.id}" aria-label="${label}" title="${label}" ${pos}`);
+  return `<div class="scene">${artboard(art)}${spots.map((spot,i)=>{
+    const [x,y]=points[spot.slot??i];
+    const pos=`style="left:${x/9}%;top:${(y-36)/4.6}%"`;
+    return btn('inspect','','hot',`data-id="${spot.id}" aria-label="${esc(spot.name)}" ${pos}`);
   }).join('')}</div>`;
 }

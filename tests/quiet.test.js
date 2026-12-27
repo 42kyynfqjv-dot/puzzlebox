@@ -60,7 +60,10 @@ test('only deliberate examination discloses facts, and public screens are suffic
     assert.deepEqual(opening,view(other));
     const copy=structuredClone(opening);
     assert(!opening.focus&&!opening.inventory.length);
-    opening.spots.forEach(q=>assert.deepEqual(Object.keys(q),['id','name','skin']));
+    opening.spots.forEach((q,i)=>{
+      assert.deepEqual(Object.keys(q),['id','name','skin','slot']);
+      assert.equal(q.slot,i);
+    });
     opening.rooms.forEach(q=>assert.deepEqual(Object.keys(q),['id','name','x','y','z','doors']));
     const result=replay(opening,a=>play(s,a),(move,rsp)=>{
       if(rsp.error)return;
