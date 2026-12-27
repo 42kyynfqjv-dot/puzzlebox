@@ -1,0 +1,17 @@
+{
+  "name": "the-puzzle-machine",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "A family mystery generator with original procedural rooms, evidence and physical puzzles.",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "test": "node --test tests/*.test.js",
+    "audit": "node scripts/audit.js",
+    "replay": "python3 tests/replay.py",
+    "navigation": "node scripts/navigation.js",
+    "browser": "python3 tests/browser.py",
+    "bench": "node scripts/bench.js"
+  }
+}

@@ -1,0 +1,145 @@
+/* Cloth cover and removable ticket sheet. */
+[hidden]{display:none!important}
+.front{margin:auto;width:min(1180px,100% - 44px);padding-bottom:36px;min-height:100svh;display:flex;justify-content:center;flex-direction:column}
+body:has(.front):before{background:repeating-linear-gradient(115deg,#c7f2df05,#c7f2df05 1px,transparent 1px,transparent 4px),repeating-linear-gradient(18deg,#0116190d,#0116190d 1px,transparent 1px,transparent 4px),radial-gradient(ellipse at 40% 38%,#255555 0,#0b3235 58%,#051f22 100%)}
+.headband,.headband nav,.imprint,.wings,.place-button,.picks-head,.seed,.extra,.remember,.shared{display:flex;align-items:center}
+.headband{position:relative;justify-content:space-between;min-height:66px;padding:4px 2px 10px}
+.headband nav{gap:22px}
+.imprint{gap:14px;color:#f4cc85;line-height:1.2;font-size:11px;letter-spacing:.19em}
+.bookplate{width:27px;height:27px;display:grid;place-items:center;border:1px solid #f6bd67;transform:rotate(45deg);border-radius:4px}
+.bookplate svg{transform:rotate(-45deg)}
+.folio{display:grid;grid-template-columns:40% minmax(0,1fr);border-radius:24px;isolation:isolate;position:relative;background:#0b2527;box-shadow:0 28px 85px #02151570,0 0 0 1px #c48f55,0 0 0 7px #092529,0 0 0 8px #d2ad6338,0 6px 0 7px #051819}
+#poster{position:relative;min-width:0}
+.postcard{position:absolute;inset:0;border-radius:24px 4px 4px 24px;isolation:isolate;overflow:hidden;background:#0b242a}
+.vista{display:block;width:100%;height:100%}
+.postcard>.vista{position:absolute;inset:0;z-index:-2}
+.postcard:after{content:"";position:absolute;inset:0;z-index:-1;background:linear-gradient(90deg,#08181918,transparent 82%,#08181935 95%,#061d22a8),linear-gradient(#0b242c55 8%,transparent 40%,transparent 73%,#08232866)}
+.poster-border{position:absolute;inset:15px;border:1px solid #ffda8a88;border-radius:15px 0 0 15px;pointer-events:none;box-shadow:0 0 0 4px #d99a4117}
+.poster-border:before,.poster-border:after{content:"";position:absolute;width:6px;height:6px;background:#ecc47e;border:3px solid #0f2b34;transform:rotate(45deg);left:calc(50% - 6px)}
+.poster-border:before{top:-6px}.poster-border:after{bottom:-6px}
+.masthead{text-align:center;color:#fff1d3;position:absolute;inset:8% 0 auto;filter:drop-shadow(0 3px 3px #071a2066)}
+.wings{justify-content:center;gap:11px;font:750 11px/1 var(--body);color:#ffcf81;text-transform:uppercase;letter-spacing:.24em}
+.masthead h1{font-size:clamp(46px,5.12vw,74px);font-weight:550;line-height:.98;margin-top:.2em;letter-spacing:-.047em}
+.masthead em{font-style:normal;color:#ffcf84;font-weight:590}
+.place-button,.legacy-label{position:absolute;left:9%;bottom:7%;width:82%;color:#fff0ce}
+.place-button{border-radius:11px;border:1px solid #eec3799c;min-height:72px;gap:14px;background:#112e31da;box-shadow:inset 0 0 0 4px #0e25276b,0 4px 14px #05161a77;justify-content:space-between;padding:11px 15px}
+.place-button:hover{background:#204441;border-color:#ffd68c}
+.place-button .sign-icon{color:#ffd483;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#eeb25b1a;flex:none}
+.place-name{flex:1;text-align:left}
+.place-name b,.legacy-label{font:540 21px/1.12 var(--serif);letter-spacing:-.026em}
+.place-name small{font-size:10px;text-transform:uppercase;color:#face87;letter-spacing:.18em;margin-bottom:3px}
+.legacy-label{text-align:center;bottom:10%}
+#generator{padding:clamp(23px,3vw,42px);position:relative;border-radius:4px 24px 24px 4px;background:linear-gradient(90deg,#85602b33,transparent 3%),radial-gradient(ellipse at 70% 10%,#fffcec 0%,#f7ecd3 100%);color:#132f2d}
+#generator:before{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:inset 0 0 0 1px #faefd6,inset 0 0 0 7px #94773809;pointer-events:none}
+fieldset{margin:0;min-width:0;border:0;padding:0}
+legend{padding:0;font-size:clamp(22px,2.15vw,32px);letter-spacing:-.034em;line-height:1.16}
+.picks-head{justify-content:space-between;color:#50625c;line-height:1.2;font-weight:550;font-size:14px}
+.picks-head .link{min-height:42px}
+.pick-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px}
+.pick,.segment{position:relative;display:block}
+.pick input,.segment input{position:absolute;opacity:0;width:100%;height:100%;margin:0;inset:0;cursor:pointer}
+.face{height:100%;min-height:clamp(108px,9.25vw,138px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 4px 12px;border-radius:12px;border:1px solid #cabb99;background:linear-gradient(135deg,#fffdf3,#faf1d9);box-shadow:0 3px #7a613726,inset 0 0 0 3px #fffaea;transition:transform .17s,background .17s,box-shadow .17s}
+.face strong{font:605 clamp(14px,1.27vw,18px)/1.08 var(--serif);letter-spacing:-.025em;text-align:center;z-index:1}
+.vignette{display:grid;place-items:center;position:relative;isolation:isolate}
+.vignette:before{content:"";position:absolute;inset:4px 7px;border:1px dashed #aa7c423b;z-index:-1;border-radius:50%;background:radial-gradient(circle,#efd69a8a 40%,transparent 72%)}
+.vignette svg{height:clamp(55px,5.1vw,76px);width:auto;filter:drop-shadow(0 3px 0 #a57b4636)}
+.tick{position:absolute;top:8px;right:8px;color:transparent;display:grid;place-items:center;width:17px;height:17px;border:1px solid #bbaa87;border-radius:50%;background:#fffcef}
+.tick svg{stroke-width:3}
+.pick input:checked+.face{color:#fff6da;border-color:#123e38;background:radial-gradient(ellipse at 50% 0%,#35665d,#123e38);box-shadow:0 3px #12352f,inset 0 0 0 3px #1c4a42,inset 0 0 0 4px #fbd99282}
+.pick input:checked+.face .tick{color:#223633;background:#ffcf78;border-color:#ecc472}
+.pick input:checked+.face .vignette:before{background:#ffdb9761;border-color:#e9c18177}
+.pick input:focus-visible+.face,.segment input:focus-visible+span{outline:3px solid #c96825;outline-offset:3px}
+@media(hover:hover){.pick:hover .face{border-color:#966b35;transform:translateY(-2px);box-shadow:0 5px #7a61372b}}
+.pick:active .face{transform:translateY(2px)}
+.settings{margin-top:27px;padding-top:21px;border-top:1px solid #c0ab817e;display:grid;grid-template-columns:1fr 1fr;gap:21px}
+.settings legend{font-size:20px;display:flex;align-items:baseline;gap:10px}
+.segments{margin-top:11px;display:flex;background:#e9dfc6;border:1px solid #d4c6a8;border-radius:10px;padding:3px;box-shadow:inset 0 1px 4px #74462723}
+.segment{flex:1}
+.segment span{min-height:41px;font:650 14px/1 var(--body);display:grid;place-items:center;border-radius:7px;color:#42534b}
+.segment input:checked+span{background:#fffdf5;color:#174943;font-weight:780;box-shadow:0 2px 4px #5c421834,0 0 0 1px #c7ad7d80}
+#how-many{font:550 13px var(--body);letter-spacing:0;color:#62644f}
+.extra{justify-content:space-between;gap:9px;margin:8px 0 6px;flex-wrap:wrap}
+.extra .link,.remember{font-size:13px;font-weight:630;min-height:44px}
+.remember{gap:7px;color:#3d5753}
+.remember input{height:17px;width:17px;margin:0;accent-color:var(--teal)}
+.seed{justify-content:space-between;gap:10px;margin:0 0 15px;font-weight:650}
+.seed-wrap,.share-box input{display:flex;align-items:center;border:1px solid #b8a580;background:#fffaf0;min-width:0;border-radius:9px;padding:0 12px;flex:1}
+.seed-wrap input{border:0;background:transparent;height:44px;min-width:0;width:100%;text-transform:uppercase;outline:none}
+.seed-wrap:focus-within{box-shadow:0 0 0 2px #ba6a36}
+.seed-wrap input::placeholder{text-transform:none;font-size:14px}
+.send-row{position:relative}
+.generate{width:100%;min-height:56px;gap:13px;color:#fff7e2;background:linear-gradient(#23605a,#10413e);border:1px solid #0c3d37;border-radius:11px;box-shadow:inset 0 0 0 4px #16554e,inset 0 0 0 5px #eece8355,0 4px #072e2d;font:565 21px var(--serif);letter-spacing:-.02em}
+.generate svg{color:#ffcc7e}
+.generate:disabled{border-color:#536459;background:#617269;box-shadow:inset 0 0 0 4px #617269,inset 0 0 0 5px #ffdd9544,0 3px #41554a}
+.generate:not(:disabled):hover{background:linear-gradient(#337466,#164940)}
+.shared{justify-content:space-between;gap:10px;font-weight:650;font-size:14px;color:#704925;overflow-wrap:anywhere}
+.shared button{margin-left:auto;flex:none}
+.atlas .atlas-head{display:flex;align-items:center;gap:10px;position:sticky;top:-20px;z-index:2;padding:14px 2px;margin-top:-14px;background:#fdf7e9}
+.atlas-head label{display:flex;gap:10px;align-items:center;min-width:0;flex:1;background:#fffaf2;border:1px solid #b9a984;padding:0 10px;border-radius:9px}
+.atlas-head input{width:100%;min-width:0;height:44px;background:none;border:none;font-size:16px}
+.atlas-head button{flex:none;font-size:14px}
+.regions{display:grid;grid-template-columns:1fr 1fr;gap:25px}
+.region h3{margin:8px 0 12px}
+.atlas-view{height:135px;border-radius:10px;overflow:hidden;background:#14343b}
+.atlas-view .vista{height:155%;transform:translateY(-21%)}
+.site{display:flex;justify-content:space-between;border-bottom:1px solid #d0b99070;padding:10px 5px;width:100%;text-align:left;font-size:16px}
+.site small{font-size:13px;font-weight:450;margin-top:3px}
+.site:hover,.site[aria-pressed=true]{background:#e0ebd9}
+@media(max-width:1050px){
+ .folio{grid-template-columns:37% minmax(0,1fr)}
+ .pick-grid{gap:9px}.tick{width:15px;height:15px;right:6px;top:6px}
+ .settings{gap:12px}.segment span{font-size:13px}
+ .place-button{width:86%;left:7%;gap:9px;padding:10px}
+ .masthead h1{font-size:5vw}.wings{font-size:10px}
+}
+@media(max-width:875px){
+ .front{width:min(650px,100% - 32px);padding-bottom:21px}
+ .folio{display:block;border-radius:16px;box-shadow:0 0 0 1px #dbb676,0 0 0 4px #041b1d,0 5px 0 4px #071d21}
+ .headband{min-height:51px;padding:1px 3px 5px}.imprint{font-size:10px;gap:11px}.bookplate{width:22px;height:22px}.bookplate svg{width:17px}
+ .headband nav{gap:14px}.headband .ghost{font-size:13px}
+ #poster{height:204px}
+ .postcard{border-radius:16px 16px 0 0}
+ .postcard>.vista{left:auto;width:68%;height:100%;transform:scale(1.04)}
+ .postcard:after{background:linear-gradient(90deg,#0d2a31 31%,#0d2a3160 55%,transparent 81%),linear-gradient(0deg,#0d2a31,transparent 47%)}
+ .poster-border{inset:9px;border-radius:9px}.poster-border:before,.poster-border:after{display:none}
+ .masthead{left:5%;text-align:left;top:13%}.masthead h1{font-size:clamp(32px,7.5vw,47px);margin-top:0}
+ .wings{display:none}
+ .place-button{bottom:9%;left:4%;width:92%;padding:5px 11px;min-height:47px;gap:10px;border-radius:7px}
+ .place-button .sign-icon{width:27px;height:27px}.sign-icon svg{width:16px}
+ .place-name{display:flex;align-items:baseline;gap:9px}.place-name b{font:570 17px/1.1 var(--serif)}
+ .place-name small{font-size:10px}.legacy-label{left:5%;text-align:left;font-size:17px}
+ #generator{border-radius:0 0 16px 16px;padding:22px;background:linear-gradient(178deg,#fff9ea,#f6ecd5)}
+ .settings{margin-top:22px;padding-top:17px}.face{min-height:104px}
+ .extra{margin:5px 0 3px}.generate{min-height:52px;font-size:18px}
+}
+@media(max-width:600px){
+ .regions{grid-template-columns:1fr}.atlas-head button{font-size:13px;padding:7px}
+ .atlas-head label{gap:5px;padding-inline:6px}.atlas-head input{font-size:16px}
+ #poster{height:173px}
+ .front{width:calc(100% - 24px)}
+ #generator{padding:17px 13px 18px}.shared{margin:-8px 0 5px}
+ .picks legend{font-size:22px}
+ .picks-head,.picks-head button{font-size:13px}.picks-head .link{min-height:36px}
+ .pick-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+ .face{min-height:59px;flex-direction:row;justify-content:start;padding:7px 17px 7px 6px;border-radius:8px;gap:4px;box-shadow:0 2px #7a613726}
+ .face strong{font-size:15px;text-align:left}
+ .vignette svg{height:41px}.vignette:before{inset:1px}
+ .tick{width:14px;height:14px;top:7px;right:6px}.tick svg{width:11px;height:11px}
+ .settings{grid-template-columns:1fr;gap:11px;margin-top:16px;padding-top:12px}
+ .settings legend{font-size:17px}
+ .segments{margin-top:6px}
+ .segment span{min-height:37px;font-size:14px}
+ .place-name small{display:none}
+ .place-name b{font-size:16px}
+ .extra{margin-top:4px}.generate{font-size:18px;min-height:51px}
+}
+@media(max-width:365px){
+ .imprint{font-size:9px;letter-spacing:.12em}.headband:has(nav button+button) .imprint>span+span{display:none}
+ .face strong{font-size:14px}.face{gap:2px}.vignette svg{height:33px}.tick{top:3px;right:3px}
+ .place-name b{font-size:15px}.picks legend{font-size:21px}
+ .remember,.extra button{font-size:12px}
+}
+@media(min-width:876px) and (max-height:760px){
+ .front{padding-bottom:21px}.headband{min-height:54px}
+ .face{min-height:101px}.vignette svg{height:55px}#generator{padding:25px 30px}.settings{margin-top:20px;padding-top:14px}
+}

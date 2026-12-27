@@ -1,0 +1,8 @@
+{
+  "games": 6175,
+  "states": 587786,
+  "transitions": 1198870,
+  "maxStates": 1313,
+  "solvedSubsets": 91466,
+  "orders": 270942
+}

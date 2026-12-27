@@ -1,0 +1,55 @@
+"""Recount the CSV without importing any app or audit code. Stdlib only."""
+from collections import Counter
+from csv import DictReader
+from pathlib import Path
+import json
+import sys
+
+root = Path(__file__).resolve().parent.parent / 'reports'
+rows = list(DictReader((root / 'fingerprints.csv').read_text().splitlines()))
+audit = json.loads((root / 'audit.json').read_text())
+n = len(rows)
+assert n == len({r['seed'] for r in rows}) == audit['jobs']
+assert sum(int(r['states']) for r in rows) == audit['groups']['all']['states']
+assert sum(int(r['solve_orders']) for r in rows) == audit['groups']['all']['totalOrders']
+assert all((int(r['branch_states']) > 0) == (int(r['solve_orders']) > 1) for r in rows)
+assert Counter(r['cohort'] for r in rows) == {'strata':2880, 'power':2295, 'fixed':1000}
+
+def measure(group):
+    count = len(group)
+    dag = Counter(r['evidence'] for r in group)
+    return {
+        'cases':count, 'evidence':len(dag),
+        **{k:len({r[k] for r in group}) for k in ('geography','mechanics','combined','history')},
+        'branching':sum(int(r['solve_orders']) > 1 for r in group),
+        'most_common_evidence_count':max(dag.values()),
+        # Choose two distinct rows uniformly without replacement.
+        'same_evidence_pair_percent':round(100*sum(a*(a-1) for a in dag.values())/(count*(count-1)), 3),
+    }
+
+def actual_length(r):
+    return max({'short':3,'regular':6,'long':10}[r['length']],len(r['categories'].split('+')))
+
+assert sum(map(actual_length,rows)) == audit['puzzles']
+out = {s:measure(group) for s,group in [('all',rows),('fixed',[r for r in rows if r['cohort']=='fixed'])]}
+for name, summary in out.items():
+    for k, v in summary.items():
+        if k in audit['groups'][name]:
+            assert audit['groups'][name][k] == v
+
+for d in ('gentle', 'classic', 'expert'):
+    out['balanced/'+d] = measure([r for r in rows if r['level']==d and r['cohort']!='fixed'])
+for k in ('keys', 'objects', 'paper', 'logic', 'maps', 'order', 'words', 'numbers'):
+    out['single/'+k] = measure([r for r in rows if r['categories']==k])
+    for d in ('gentle', 'classic', 'expert'):
+        out['single/'+k+'/'+d] = measure([r for r in rows if r['categories']==k and r['level']==d])
+for size in sorted({actual_length(r) for r in rows}):
+    out['puzzles/'+str(size)] = measure([r for r in rows if actual_length(r)==size])
+
+print('group                       cases   DAGs   with rooms   combined    branch    repeat %')
+for label,q in out.items():
+    print(f"{label:27}{q['cases']:6}{q['evidence']:7}{q['geography']:13}"
+          f"{q['combined']:11}{q['branching']:10}{q['same_evidence_pair_percent']:12.3f}")
+
+if '--save' in sys.argv:
+    (root / 'groups.json').write_text(json.dumps(out,indent=2) + '\n')

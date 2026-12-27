@@ -1,0 +1,146 @@
+{
+  "platform": "linux",
+  "arch": "x64",
+  "node": "v24.22.3",
+  "processor": "AMD EPYC 9V74 80-Core Processor",
+  "affinity": "0",
+  "availableParallelism": 1,
+  "forcedGC": true,
+  "settings": "Separate HTTP server process with 512 in-memory saves. Benchmark only disables the request-rate limits. Client and server share CPU affinity.",
+  "generation": [
+    {
+      "config": {
+        "level": "gentle",
+        "length": "short",
+        "kinds": [
+          "keys",
+          "paper",
+          "logic"
+        ]
+      },
+      "samples": 800,
+      "medianMs": 0.257,
+      "p95Ms": 1.583,
+      "p99Ms": 6.703,
+      "maxMs": 10.957,
+      "cpuMsPerCase": 0.544
+    },
+    {
+      "config": {
+        "level": "classic",
+        "length": "regular",
+        "kinds": [
+          "keys",
+          "objects",
+          "paper",
+          "logic",
+          "maps",
+          "order"
+        ]
+      },
+      "samples": 800,
+      "medianMs": 0.578,
+      "p95Ms": 2.923,
+      "p99Ms": 6.406,
+      "maxMs": 15.189,
+      "cpuMsPerCase": 0.956
+    },
+    {
+      "config": {
+        "level": "expert",
+        "length": "long",
+        "kinds": [
+          "keys",
+          "objects",
+          "paper",
+          "logic",
+          "maps",
+          "order",
+          "words",
+          "numbers"
+        ]
+      },
+      "samples": 800,
+      "medianMs": 1.258,
+      "p95Ms": 7.294,
+      "p99Ms": 10.076,
+      "maxMs": 12.915,
+      "cpuMsPerCase": 2.191
+    },
+    {
+      "config": {
+        "level": "expert",
+        "length": "long",
+        "kinds": [
+          "logic"
+        ]
+      },
+      "samples": 800,
+      "medianMs": 0.729,
+      "p95Ms": 3.271,
+      "p99Ms": 5.442,
+      "maxMs": 29.582,
+      "cpuMsPerCase": 1.16
+    },
+    {
+      "config": {
+        "level": "expert",
+        "length": "long",
+        "kinds": [
+          "order"
+        ]
+      },
+      "samples": 800,
+      "medianMs": 0.971,
+      "p95Ms": 4.033,
+      "p99Ms": 7.09,
+      "maxMs": 15.532,
+      "cpuMsPerCase": 1.453
+    }
+  ],
+  "starts": {
+    "samples": 512,
+    "medianMs": 4.182,
+    "p95Ms": 14.077,
+    "p99Ms": 29.072,
+    "maxMs": 61.842,
+    "elapsedMs": 3039.682,
+    "cpuMsPerCase": 4.315
+  },
+  "memory": {
+    "base": {
+      "residentBeforeGC": 39.672,
+      "rssMiB": 40.297,
+      "heapMiB": 7.797,
+      "peakRssMiB": 40.5
+    },
+    "after512": {
+      "residentBeforeGC": 144.148,
+      "rssMiB": 144.148,
+      "heapMiB": 31.943,
+      "peakRssMiB": 146.438
+    },
+    "afterReplays": {
+      "residentBeforeGC": 153.84,
+      "rssMiB": 153.84,
+      "heapMiB": 32.283,
+      "peakRssMiB": 158.25
+    }
+  },
+  "replays": {
+    "clients": 8,
+    "finished": 128,
+    "requests": 2910,
+    "wallSec": 3.638,
+    "requestsPerSec": 799.923,
+    "serverCpuMsPerFullGame": 12.042,
+    "meanResponseKiB": 7.558,
+    "fullGame": {
+      "samples": 128,
+      "medianMs": 208.154,
+      "p95Ms": 374.752,
+      "p99Ms": 392.984,
+      "maxMs": 393.974
+    }
+  }
+}

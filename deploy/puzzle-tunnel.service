@@ -1,0 +1,29 @@
+[Unit]
+Description=Cloudflare Tunnel for The Puzzle Machine
+Wants=network-online.target puzzle-machine.service
+After=network-online.target puzzle-machine.service
+
+[Service]
+Type=simple
+DynamicUser=yes
+Environment=PATH=/usr/local/bin:/usr/bin:/bin
+LoadCredential=tunnel-token:/etc/puzzle-machine/tunnel-token
+ExecStart=/usr/bin/env cloudflared tunnel --no-autoupdate --metrics 127.0.0.1:20241 run --token-file %d/tunnel-token
+Restart=always
+RestartSec=6
+TimeoutStopSec=40
+NoNewPrivileges=yes
+PrivateTmp=yes
+PrivateDevices=yes
+ProtectSystem=strict
+ProtectHome=yes
+ProtectKernelTunables=yes
+ProtectKernelModules=yes
+ProtectControlGroups=yes
+RestrictSUIDSGID=yes
+LockPersonality=yes
+CapabilityBoundingSet=
+UMask=0077
+
+[Install]
+WantedBy=multi-user.target

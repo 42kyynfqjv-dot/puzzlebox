@@ -1,0 +1,42 @@
+// These short physical transitions describe the result of operating the prop.
+// No solution or private plan is ever inserted in the discovery projection.
+const openings={
+  imprint:'The key turns. Beneath the tray is a packet of staff papers.',
+  register:'The lock clicks open. A folded record slips out of the key drawer.',
+  ring:'With the keys back on their hooks you can reach the pouch behind them.',
+  cupboard:'The last drawer slides open. The missing record is under the lining.',
+  hollow:'The panel pivots on a concealed pin, exposing a narrow letter slot.',
+  slide:'With the pocket clear, you lift out a folded sheet.',
+  toolkit:'The lining lifts away. The hidden compartment is just deep enough for a file.',
+  dust:'The felt peels back from the matched bases. A slip is tucked inside.',
+  tear:'The torn words join into a single sentence on the repaired sheet.',
+  carbon:'Read together, the overlapping copies preserve the clerk’s message.',
+  patch:'Both tears line up. The mended note identifies the record to read.',
+  postcard:'You turn the card over. The writing on the front is complete again.',
+  alibi:'The two registers agree on a witness. You can put a name to the statement.',
+  roster:'The duty notes identify the signature on the page.',
+  dispute:'The accounts now fit together. One witness had mixed up the names.',
+  hooks:'A folded slip rustles inside the coat pocket.',
+  porter:'Behind the tab is the runner’s copy of the report.',
+  trail:'You lift a loose board and find a flat tin of records.',
+  missing:'A gentle push opens the panel. There is a shallow recess behind it.',
+  sight:'The tile rocks under your fingers. A folded note lies beneath.',
+  procedure:'The last part settles into place. A service envelope is clipped to the frame.',
+  latches:'The bolts slide clear and the drawer opens.',
+  relay:'The crank catches and a small document tray rises into view.',
+  tubes:'Air hisses through the tube. A capsule drops into the receiver.',
+  wheel:'The letters identify a file. Its first page is folded back.',
+  acrostic:'The folder contains the missing slip, still on its brass clip.',
+  stencil:'Inside the packet is the sheet that the office kept out of sight.',
+  telegram:'The clerk accepts the sorted packets and hands over the receipt.',
+  freight:'The load matches the weighbridge slip. You can trace the cart’s dispatch record.',
+  ledger:'The stock balances. The other side of the slip bears a handwritten note.',
+  weigh:'The packet matches the docket. Its contents include a folded record.',
+  clockwork:'The stamp pairs the start slip with its carbon copy.',
+  manifest:'The locker opens. The collection receipt is tucked inside the door.',
+  cabinets:'Behind the drawer front you find a carefully fitted wooden cover.',
+  certify:'You break the seal. Under the lid is the last conservation slip.',
+  donor:'The witnesses agree on one name. It matches the signature on the original loan card.'
+};
+export function transition(mode) {return openings[mode];}
+
