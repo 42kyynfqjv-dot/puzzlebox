@@ -31,3 +31,12 @@ function complete(entries,shapes) {
 test('each location has a specific fault, observation, replacement and outcome',()=>{
   complete(repairs,parts);
 });
+
+import {witnesses} from '../engine/third/witnesses.js';
+test('each location has a different local question with a material witness',()=>{
+  complete(witnesses,['token','photo','print','cloth','book','model','view']);
+  for(const key of ['title','object','scene','trace','after']){
+    const all=[...repairs.values(),...witnesses.values()].map(a=>a[key].toLowerCase());
+    assert.equal(new Set(all).size,200,key);
+  }
+});
