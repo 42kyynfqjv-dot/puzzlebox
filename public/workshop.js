@@ -11,7 +11,7 @@ const line=(d,color,width)=>`<path d="${d}" stroke="${color}" stroke-width="${wi
 const concealed=x=>`<span class="shape-description">${esc(x)}</span>`;
 
 export function basePlate(option,visible) {
-  const {stamp,enamel,rim}=option.details;
+  const {stamp,enamel,rim}=option.details||{};
   const mark={
     anchor:'M32 27V49M16 36Q17 46 32 49Q47 46 48 36M23 32H41M32 27a5 5 0 1 1 .5 0',
     leaf:'M17 46Q9 16 48 17Q50 48 17 46ZM14 49L38 26',
@@ -27,7 +27,7 @@ export function basePlate(option,visible) {
       dot(32,5,rim==='beaded'?1.9:4,rim==='beaded'?'#79502f':'#ffe4a5','#8f5b28')));
     plate+=dot(32,32,22,{red:'#933732',green:'#235848',blue:'#264d77'}[enamel],'#79491d')+line(mark[stamp],'#ffdda7',2.8);
   }
-  const name=visible?cap(stamp)+' · '+rim+' rim · '+enamel:'Brush clean';
+  const name=visible?cap(stamp)+' · '+rim+' rim · '+enamel:'Dusty base';
   return svg(64,plate,'plate')+`<b>${esc(option.label)}</b><small>${esc(name)}</small>`;
 }
 
@@ -166,4 +166,3 @@ export function keyRoute(board,choice) {
   }
   return `<div class="key-hand" aria-live="polite">${icon('key',16)} ${[...hand].map(esc).join(' · ')}${warning?'<small>'+esc(warning)+'</small>':''}</div>`;
 }
-

@@ -151,7 +151,16 @@ export function player(onChange=()=>{}){
     loudness=Math.max(0,Math.min(1,value/100));muted=false;rack?.level(loudness);onChange(status());
   }
   function mute(){muted=!muted;rack?.level(muted?0:loudness);onChange(status());}
-  document.addEventListener('visibilitychange',()=>{if(document.hidden&&working)pause();});
-  addEventListener('pagehide',()=>stop());
-  return {setup,stop,play,pause,status,select,volume,mute};
+  const onHide=()=>{if(document.hidden&&working)pause();};
+  const leave=()=>stop();
+  document.addEventListener('visibilitychange',onHide);
+  addEventListener('pagehide',leave);
+  function dispose(){
+    document.removeEventListener('visibilitychange',onHide);
+    removeEventListener('pagehide',leave);
+    stop();
+    clearTimeout(autoPause);
+    if(ctx)setTimeout(()=>ctx.close().catch(()=>{}),960);
+  }
+  return {setup,stop,play,pause,status,select,volume,mute,dispose};
 }
