@@ -133,3 +133,47 @@ test('per-IP quotas ignore forwarding by default and split valid visitor IPs onl
   }
 });
 
+import {mkdtempSync,readdirSync,rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join} from 'node:path';
+
+test('public venues contain no case details, and optional saves cross server restarts',async t=>{
+  const settings2={...settings,v:'2',venue:'beacon'};
+  const plain=await serve(t,{saveDir:''});
+  const initial=await (await fetch(plain.url+'/api/atlas')).json();
+  assert.equal(initial.remember,false);
+  assert.equal(initial.venues.length,100);
+  initial.venues.forEach(q=>assert.deepEqual(Object.keys(q),['id','name','locale','family']));
+  for(const extra of [{remember:true},{remember:'no'},{venue:'invalid'},{venue:null}]){
+    assert.equal((await plain.start({...settings2,...extra})).status,400);
+  }
+  assert.equal((await plain.start(settings2,{'sec-fetch-site':'same-site'})).status,403);
+  const saveDir=mkdtempSync(join(tmpdir(),'case-test-'));
+  t.after(()=>rmSync(saveDir,{recursive:true,force:true}));
+  const first=await serve(t,{saveDir,maxGames:1});
+  const one=await first.start({...settings2,remember:true});
+  assert.equal(one.game.case.site,'beacon');
+  assert.equal(one.game.config.venue,'beacon');
+  const second=await first.start(settings2);
+  assert(!second.game.remember);
+  assert.equal(readdirSync(saveDir).length,1);
+  const a=await first.action(one.token,{cmd:'inspect',id:one.game.spots[0].id,revision:0});
+  assert.equal(a.status,200);
+  const fresh=await serve(t,{saveDir});
+  const resumed=await fresh.resume(one.token);
+  assert.deepEqual(resumed.game,a.game);
+  assert.equal((await fresh.resume(second.token)).status,404);
+  assert.equal((await fresh.post('/api/forget',{},one.token)).status,200);
+  assert.equal((await fresh.resume(one.token)).status,404);
+  assert.equal(readdirSync(saveDir).length,0);
+  await playOverHTTP(fresh.url,settings2);
+});
+test('the original crank pin leak stays out of both HTTP payloads',async t=>{
+  const {start,action}=await serve(t);
+  const {token,game}=await start({v:'1',seed:'CLOAK-59',level:'expert',length:'regular',kinds:['order']});
+  const call=await action(token,{cmd:'inspect',id:game.spots.find(p=>p.name==='Brass housing').id,revision:0});
+  for(const x of [call.game,game]){
+    assert.doesNotMatch(JSON.stringify(x),/Crank pin|Look around|Hand-cranked|passAt|playable|missing":/i);
+    assert.doesNotMatch(JSON.stringify({...x,rooms:[]}),/Cloakroom/);
+  }
+});

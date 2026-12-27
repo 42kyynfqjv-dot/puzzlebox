@@ -5,7 +5,9 @@ import {isIP} from 'node:net';
 import {pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {generate} from './engine/generate.js';
-import {begin,play,view} from './engine/play.js';
+import {begin,play,view} from './engine/quiet.js';
+import {checkpoints,acceptsToken,copyProgress} from './engine/checkpoints.js';
+import {atlas} from './engine/second/catalog.js';
 import {UserError} from './engine/settings.js';
 
 const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8',css:'text/css; charset=utf-8',
@@ -61,9 +63,21 @@ function peer(req,trust) {
 export function app({
   maxGames=512,ttl=24*3600*1000,clock=Date.now,
   trust=process.env.TRUST_TUNNEL==='1',origin=process.env.PUBLIC_ORIGIN||'',
-  rateLimit=true
+  rateLimit=true,saveDir=process.env.SAVE_DIR||'',maxSaves=256,saveTtl=7*86400000
 }={}) {
   const sessions=new Map(),buckets=new Map();
+  const save=checkpoints(saveDir,{clock,limit:maxSaves,ttl:saveTtl});
+  const locations=Buffer.from(JSON.stringify({venues:atlas,remember:!!save}));
+  const zippedLocations=gzipSync(locations);
+  function commit(token,state,now){
+    if(state.remember){
+      try{save.write(token,state);}
+      catch{throw new UserError('Could not save this move. Try again.',503);}
+    }
+    sessions.delete(token);
+    if(sessions.size>=maxGames)sessions.delete(sessions.keys().next().value);
+    sessions.set(token,{state,at:now});
+  }
   function expire(now) {
     // Entries are ordered by last access. No timer or storage service is required.
     for(const [token,entry] of sessions) {
@@ -83,8 +97,18 @@ export function app({
     }
     try {
       const path=req.url.split('?',1)[0];
+      if(rateLimit){
+        limit(buckets,'network',950,9500,clock());
+        if(req.method!=='POST')limit(buckets,'reads:'+peer(req,trust),170,600,clock());
+      }
       if(req.method==='GET'||req.method==='HEAD') {
         if(path==='/healthz') return send(200,{ok:true});
+        if(path==='/api/atlas'){
+          const zip=/(?:^|,)\s*gzip\s*(?:,|$)/i.test(req.headers['accept-encoding']||'');
+          res.setHeader('Vary','Accept-Encoding');
+          if(zip)res.setHeader('Content-Encoding','gzip');
+          return send(200,zip?zippedLocations:locations);
+        }
         const asset=assets.get(path);
         if(!asset) throw new UserError('Page not found.',404);
         const gzip=asset.zipped && /(?:^|,)\s*gzip\s*(?:,|$)/i.test(req.headers['accept-encoding']||'');
@@ -93,8 +117,8 @@ export function app({
         return send(200,gzip?asset.zipped:asset.data,asset.mime,/^\/(art|fonts)\//.test(path)?'public, max-age=3600':'no-cache');
       }
       if(req.method!=='POST') throw new UserError('Method not allowed.',405);
-      if(path!=='/api/start'&&path!=='/api/play') throw new UserError('Not found.',404);
-      if(req.headers['sec-fetch-site']==='cross-site'||(origin&&req.headers.origin&&req.headers.origin!==origin))
+      if(path!=='/api/start'&&path!=='/api/play'&&path!=='/api/forget') throw new UserError('Not found.',404);
+      if(['same-site','cross-site'].includes(req.headers['sec-fetch-site'])||(origin&&req.headers.origin&&req.headers.origin!==origin))
         throw new UserError('Open the game on its own site.',403);
       const address=peer(req,trust);
       if(rateLimit) {
@@ -110,21 +134,38 @@ export function app({
       expire(now);
       if(path==='/api/start') {
         if(!body||typeof body!=='object'||Array.isArray(body)||
-           Object.keys(body).some(key=>!['kinds','seed','level','v','length'].includes(key)))
+           Object.keys(body).some(key=>!['kinds','seed','level','v','length','venue','remember'].includes(key))||
+           (body.remember!==undefined&&typeof body.remember!=='boolean')||(body.remember&&!save))
           throw new UserError('Invalid case settings.');
         const seed=body.seed===undefined||body.seed===''?randomBytes(5).toString('hex'):body.seed;
         const state=begin(generate({...body,seed}));
         const token=randomBytes(24).toString('base64url');
-        if(sessions.size>=maxGames) sessions.delete(sessions.keys().next().value);
-        sessions.set(token,{state,at:now});
+        state.remember=body.remember===true;
+        commit(token,state,now);
         return send(201,{token,game:view(state)});
       }
       const token=req.headers['x-case-token'];
-      const entry=sessions.get(token);
-      if(!entry) throw new UserError('This save has expired. Replay it from the seed.',404);
-      const result=play(entry.state,body);
-      entry.at=now;
-      sessions.delete(token);sessions.set(token,entry);
+      if(!acceptsToken(token))throw new UserError('No case on this device.',404);
+      if(path==='/api/forget'){
+        save?.forget(token);sessions.delete(token);
+        return send(200,{forgotten:true});
+      }
+      if(!body||typeof body!=='object'||Array.isArray(body)||
+        Object.keys(body).some(k=>!['cmd','id','index','side','step','confirm','revision','choice'].includes(k)))
+        throw new UserError('Invalid action.');
+      let entry=sessions.get(token);
+      if(!entry&&save){
+        const restored=save.read(token);
+        if(restored)entry={state:restored,at:now};
+      }
+      if(!entry)throw new UserError('This save has expired. You can replay the case.',404);
+      const state=entry.state.remember?copyProgress(entry.state):entry.state;
+      const result=play(state,body);
+      if(body.cmd==='resume'){
+        sessions.delete(token);
+        if(sessions.size>=maxGames)sessions.delete(sessions.keys().next().value);
+        sessions.set(token,{state,at:now});
+      }else commit(token,state,now);
       return send(200,result);
     } catch(e) {
       if(res.headersSent||res.destroyed) return;
@@ -133,6 +174,11 @@ export function app({
       send(500,{error:'Could not prepare that case. Try a different seed.'});
     }
   });
+  if(save){
+    const timer=setInterval(()=>{try{save.prune(clock());}catch{console.error('Checkpoint cleanup failed.');}},3600000);
+    timer.unref();
+    server.once('close',()=>clearInterval(timer));
+  }
   server.maxConnections=128;
   server.maxRequestsPerSocket=256;
   return server;
@@ -140,5 +186,10 @@ export function app({
 if(process.argv[1]&&pathToFileURL(process.argv[1]).href===import.meta.url) {
   const port=Number(process.env.PORT||3000);
   const host=process.env.HOST||'127.0.0.1';
+  if(process.env.TRUST_TUNNEL==='1'&&!['127.0.0.1','::1'].includes(host))
+    throw new Error('The tunnel requires a loopback listener.');
+  if(process.env.TRUST_TUNNEL==='1'&&process.env.NODE_ENV==='production'&&
+      (!process.env.PUBLIC_ORIGIN?.startsWith('https://')||new URL(process.env.PUBLIC_ORIGIN).origin!==process.env.PUBLIC_ORIGIN))
+    throw new Error('Set PUBLIC_ORIGIN to the public HTTPS origin without a trailing slash.');
   app().listen(port,host,()=>console.log('The Puzzle Machine listening on http://'+host+':'+port));
 }

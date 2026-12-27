@@ -5,6 +5,9 @@ After=network.target
 [Service]
 Type=simple
 DynamicUser=yes
+StateDirectory=puzzle-machine
+StateDirectoryMode=0700
+Environment=SAVE_DIR=/var/lib/puzzle-machine
 WorkingDirectory=/opt/puzzle-machine/current
 Environment=PATH=/usr/local/bin:/usr/bin:/bin
 Environment=NODE_ENV=production

@@ -1,9 +1,11 @@
 // Black-box player. Its only input is the serialized projection and solver.
 // Does not import the generator, game reducer, hint mechanism or evaluator.
+import {exploreGame} from './explorer.js';
 import {solve} from '../engine/solve.js';
 import assert from 'node:assert/strict';
 
 export function nextAction(game,preferLast=false) {
+  if(!game.journal)return {cmd:'inspect',id:game.spots[0].id};
   const actions=game.spots.filter(p=>!p.done&&(p.type==='pickup'||p.ready));
   const select=xs=>preferLast?xs.at(-1):xs[0];
   const spot=select(actions);
@@ -20,45 +22,54 @@ export function nextAction(game,preferLast=false) {
   return {cmd:'try',id:spot.id,choice:choices[0]};
 }
 
+const families={
+  keys:'register ring imprint cupboard ward split',
+  objects:'dust toolkit hollow slide rake slider',
+  paper:'postcard tear carbon patch fold panorama',
+  logic:'manifest cabinets donor certify dispute hooks alibi roster table credit circuit chain relief',
+  maps:'trail sight missing sweep docket porter',
+  order:'latches relay tubes braid sorter procedure',
+  words:'acrostic wheel stencil telegram ribbon typecase',
+  numbers:'freight weigh ledger clockwork scale postage'
+};
 export async function playOverHTTP(url,config,preferLast=false) {
-  let calls=0,bytes=0;
+  let calls=0,bytes=0,found=0,moves=0,leaves;
+  const solved=[],visited=new Set(),kinds=new Set();
   const post=async (path,body,token)=>{
     const headers={'Content-Type':'application/json'};
-    if(token) headers['X-Case-Token']=token;
+    if(token)headers['X-Case-Token']=token;
     const response=await fetch(url+path,{method:'POST',headers,body:JSON.stringify(body)});
     const raw=await response.text();
     calls++;bytes+=Buffer.byteLength(raw);
+    if(response.status===409&&body.cmd==='go')return {error:'closed'};
     assert(response.ok,'HTTP '+response.status+' '+(response.ok?'':raw));
-    assert(!/"(?:solution|correct|secret|expected|answers?|history|gives|roster)"\s*:/i.test(raw),'Private state in a response');
-    return JSON.parse(raw);
+    assert(!/"(?:solution|correct|secret|expected|answers?|history|gives|roster|missing|ready|passAt|hints|playable)"\s*:/i.test(raw),'Private state in a response');
+    const data=JSON.parse(raw);
+    if(preferLast&&data.game){data.game.spots.reverse();data.game.rooms.reverse();}
+    return data;
   };
-  const start=await post('/api/start',config);
-  let {token,game}=start;
-  assert(game.revision===0&&game.inventory.length===0&&!game.journal.length&&!game.hintCount&&!game.mistakes&&!game.ending);
-  assert(game.rooms[0].playable>0,'No starting lead');
-  const solved=[],modes=[],kinds=new Set(),visited=new Set();
-  let branchPoints=0,found=0,moves=0;
-  for(let turn=0;turn<65&&!game.ending;turn++) {
-    assert.equal(game.revision,turn);
-    visited.add(game.location);
-    if(game.rooms.reduce((n,r)=>n+r.playable,0)>1) branchPoints++;
-    const action=nextAction(game,preferLast);
-    if(action.cmd==='try') {
-      const obj=game.spots.find(p=>p.id===action.id);
-      assert(config.kinds.includes(obj.board.kind));
-      solved.push(action.id);
-      modes.push(obj.board.mode);
-      kinds.add(obj.board.kind);
-    } else if (action.cmd==='take') found++;
-    else if (action.cmd==='go') moves++;
-    const result=await post('/api/play',{...action,revision:game.revision},token);
-    if(action.cmd==='try') assert.equal(result.event.type,'found','Server disagrees with independent player');
-    game=result.game;
+  const {token,game}=await post('/api/start',config);
+  assert(!game.revision&&!game.inventory.length&&!game.ending&&!game.focus);
+  const player=exploreGame(game);
+  let move=player.next();
+  while(!move.done){
+    const a=move.value;
+    if(a.cmd==='recover'){
+      const state=await post('/api/play',{cmd:'journal',revision:a.revision},token);
+      leaves=state.event.leaves.sort((a,b)=>a.time.localeCompare(b.time));
+      a.revision++;
+    }
+    const response=await post('/api/play',a,token);
+    if(a.cmd==='try'){assert.equal(response.event.type,'opened');solved.push(a.id);}
+    if(a.cmd==='take')found++;
+    if(a.cmd==='go'&&!response.error)moves++;
+    if(response.game)visited.add(response.game.location);
+    move=player.next(response);
   }
-  assert(game.ending&&game.journal.length===game.total,'Missing ending');
-  assert(game.mistakes===0&&!game.hintCount);
-  assert.equal(visited.size,game.rooms.length,'An entire room was bypassed');
+  const {modes,game:end}=move.value;
+  assert(end.ending&&leaves.length===solved.length);
+  assert.equal(visited.size,game.rooms.length);
+  for(const m of modes)kinds.add(Object.keys(families).find(k=>families[k].split(' ').includes(m)));
   assert.deepEqual([...kinds].sort(),[...config.kinds].sort());
-  assert.equal(modes.length,game.total);
-  return {calls,bytes,branchPoints,found,moves,modes,solved,story:JSON.stringify([game.journal,game.ending])};
+  return {calls,bytes,found,moves,modes,solved,story:JSON.stringify([leaves,end.ending])};
 }
