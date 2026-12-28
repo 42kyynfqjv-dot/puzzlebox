@@ -108,6 +108,7 @@ function surface(s,p){
   // Exclude captions, instructions, walkthroughs and undecided samples.
   const {kind,title,prompt,options,...work}=assembly(s,p);
   const masks=s.examined.get(p.id)||[];
+  if(work.mode==='alley')work.count=null;
   work.options=options.map((o,i)=>{
     if(work.mode==='rake')return {label:o.label,cuts:o.cuts.map((x,j)=>masks[i]&(1<<j)?x:null)};
     if(['dust','hollow','lining','powder'].includes(work.mode)&&!masks[i])return {label:o.label};
@@ -234,7 +235,7 @@ function attempt(s,p,choice){
   const {selection,options,count,mode}=p.board;
   const trail=selection==='trail',turns=selection==='turns';
   if(!Array.isArray(choice)||!choice.length||choice.length>(trail?48:options.length)||
-    (count!==null&&count!==choice.length)||(!turns&&!trail&&new Set(choice).size!==choice.length)||
+    (mode!=='alley'&&count!==null&&count!==choice.length)||(!turns&&!trail&&new Set(choice).size!==choice.length)||
     choice.some((i,j)=>!Number.isInteger(i)||i<0||i>=(turns?(options[j].straight?2:4):options.length)))
     throw new UserError('That arrangement is incomplete.');
   const a=selection==='set'?[...choice].sort((x,y)=>x-y):choice;

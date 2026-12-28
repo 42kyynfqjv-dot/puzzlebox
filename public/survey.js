@@ -105,7 +105,7 @@ export function mapBench(b,s,[a,z]){
       for(let j=0;j<s.rotation;j++)part=flip(part,z.size);
       return board('Pin position','Pinhole in the tracing',mapSlip(a,b)+mapSlip({...z,part,angle:(z.angle+s.rotation)%4},b)+controls(['rotate','Turn tracing ↻']));
     }
-    case 'alley':return {...board('Barrow run','Shortest paved route · no diagonal moves',
+    case 'alley':return {...board('Barrow run','Shortest paved route · include both gates · no diagonals',
       pair(mapSlip(a,b),mapSlip(z,b)),road(w,o,a.entrance,z.exit)),noSlots:true};
     case 'drains':return board('Connected grates','Feed at '+spot(z.first,w),line('Water flows both ways',''),water(a.feeds,w,z.first,o));
     case 'awning':return board('Courtyard','Shaded seats · full length of each shadow',

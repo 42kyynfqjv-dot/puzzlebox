@@ -230,14 +230,14 @@ export function puzzle(game,spot,state) {
     b.hooks?`<div class="hook-row">${b.hooks.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
   const facts=`<div class="evidence">${form?header(b,form):legend(b)}${b.inscription?`<p class="inscription">${esc(b.inscription)}</p>`:''}${hook}<div class="facts">${printed}</div>
     ${form?.columnsForNotes?scratchpad({...b,posts:form.columnsForNotes},state):['roster','dispute','hooks'].includes(b.mode)?scratchpad(b,state):''}</div>`;
-  const ready=form?.limit?choice.length===form.limit:['split','dust'].includes(b.mode)?choice.length===2:b.mode==='rake'?choice.length&&b.options[choice[0]].cuts.some(Boolean):
+  const ready=b.mode==='alley'?choice.length>1:form?.limit?choice.length===form.limit:['split','dust'].includes(b.mode)?choice.length===2:b.mode==='rake'?choice.length&&b.options[choice[0]].cuts.some(Boolean):
     b.selection==='set'||trail?choice.length>0:choice.length===b.count;
   const options=form?fittings(b,state,form):boardOptions(b,state);
   const visuals=b.mode==='rake'||(facts+options).includes('shape-description');
   const describe=visuals?btn('describe',icon('eye',16)+(state.describe?' Hide details':' Text details'),'link desc-toggle',
     `aria-pressed="${state.describe}"`):'';
   const tools=`<div class="work-top">${describe}
-    <span>${(trail||b.mode==='sweep'||b.mode==='trail')?btn('undo',icon('undo',15)+' Undo','link',choice.length?'':'disabled'):''}
+    <span>${(trail||b.mode==='alley'||b.mode==='sweep'||b.mode==='trail')?btn('undo',icon('undo',15)+' Undo','link',choice.length?'':'disabled'):''}
     ${b.selection!=='one'||b.mode==='trail'||form?.reset?btn('reset',icon('restart',15)+' Reset','link'):''}</span></div>`;
   const input=form?.noSlots?'':b.mode==='postcard'?postcard(b,choice):
     seriesOn&&!['panorama','sweep','braid'].includes(b.mode)?arrangement(b,state):'';
@@ -245,7 +245,7 @@ export function puzzle(game,spot,state) {
     ${b.mode==='cupboard'?keyRoute(b,choice):''}
     ${b.mode==='latches'?lockView(b,state):''}${options}</div>`;
   const feedback=state.feedback?`<div class="retry" role="alert">${esc(state.feedback)}</div>`:'';
-  const status=b.selection==='turns'?'':seriesOn?`${choice.length} / ${b.count}`:trail?choice.length+' moves':
+  const status=b.selection==='turns'?'':b.mode==='alley'?choice.length+(choice.length===1?' stone':' stones'):seriesOn?`${choice.length} / ${b.count}`:trail?choice.length+' moves':
     choice.map(i=>esc(b.options[i].label)).join(' · ');
   const body=`<div class="puzzle ${form?'ink-board ':''}prop-${b.mode} ${state.describe?'describe':''}">
     <div class="tabletop ${printed?'':'solo'}">${facts}${work}</div></div>`;
@@ -271,6 +271,14 @@ export function choose(b,state,i) {
     else state.trail.push(i);
     if(state.trail.length>32)state.trail.shift();
     state.choice=state.trail.slice(-1);return;
+  }
+  if(b.mode==='alley'){
+    const cell=b.options[i].cell,at=b.options[choice.at(-1)]?.cell;
+    const gap=at===undefined?0:Math.abs(cell%b.w-at%b.w)+Math.abs(Math.floor(cell/b.w)-Math.floor(at/b.w));
+    if(choice.includes(i))choice.splice(choice.indexOf(i));
+    else if(gap>1)state.feedback='The wheels cannot cross that gap.';
+    else choice.push(i);
+    return;
   }
   if(b.mode==='sweep'){
     if(choice.at(-1)===i)choice.pop();

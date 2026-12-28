@@ -76,22 +76,64 @@ function compassrose(c){
 
 // A short route with branches. Build an induced path and then add spare
 // paving stones. Equal shortest routes are rejected by the evidence reader.
+// Grow a connected yard. A shortest path has to be unique, but on the
+// two harder settings a real alternative must rejoin the route. The player
+// can wheel the barrow all the way along a longer path and try it.
+function courtyard(r,w,d){
+  const size=d===1?r.int(10,13):r.int(14,16),all=range(w*w);
+  const yard=[r.pick(all)];
+  while(yard.length<size){
+    const edge=all.filter(i=>!yard.includes(i)&&near(i,w).some(k=>yard.includes(k)));
+    yard.push(r.pick(edge));
+  }
+  const sides=all.map(i=>near(i,w).filter(j=>yard.includes(j)));
+  for(const a of r.shuffle(yard)){
+    const paths=new Map([[a,[a]]]),tied=new Set();
+    for(const [i,path] of paths)for(const j of sides[i]){
+      if(!paths.has(j)){
+        paths.set(j,[...path,j]);if(tied.has(i))tied.add(j);
+      }else if(paths.get(j).length===path.length+1)tied.add(j);
+    }
+    for(const z of r.shuffle(yard)){
+      const path=paths.get(z);
+      if(tied.has(z)||path.length<4+d)continue;
+      const heading=path.slice(1).map((v,i)=>v-path[i]);
+      if(heading.filter((v,i)=>i&&v!==heading[i-1]).length<d)continue;
+      // Count different points where a side road joins a later square.
+      let forks=0;
+      for(const [i,v] of path.entries()){
+        const off=new Set(sides[v].filter(k=>!path.includes(k)));
+        let rejoins=false;
+        for(const cell of off)for(const j of sides[cell]){
+          if(path.indexOf(j)>i)rejoins=true;
+          if(!path.includes(j))off.add(j);
+        }
+        if(rejoins)forks++;
+      }
+      if(forks>=d)return [path,r.shuffle(yard)];
+    }
+  }
+}
+
 function alley(c){
-  const {r,d}=c,w=3+d,all=grid(w),length=4+d,route=[r.int(0,w*w-1)];
-  for(let i=1;i<length;i++){
-    const next=near(route.at(-1),w).filter(j=>!route.includes(j)&&near(j,w).filter(k=>route.includes(k)).length===1);
-    if(!next.length)return;
-    route.push(r.pick(next));
+  const {r,d}=c,w=3+d,all=grid(w);
+  let route,open;
+  if(d){
+    const result=courtyard(r,w,d);
+    if(!result)return;
+    [route,open]=result;
+  }else{
+    route=[r.int(0,w*w-1)];
+    while(route.length<4){
+      const choices=near(route.at(-1),w).filter(j=>!route.includes(j)&&near(j,w).filter(k=>route.includes(k)).length===1);
+      if(!choices.length)return;
+      route.push(r.pick(choices));
+    }
+    const extra=r.shuffle(range(w*w)).find(j=>!route.includes(j)&&near(j,w).filter(k=>route.includes(k)).length===1);
+    if(extra===undefined)return;
+    open=r.shuffle([...route,extra]);
   }
-  const extra=[];
-  for(const j of r.shuffle(range(w*w))){
-    if(route.includes(j)||!near(j,w).some(i=>route.includes(i)))continue;
-    if(near(j,w).filter(i=>route.includes(i)||extra.includes(i)).length===1)extra.push(j);
-    if(extra.length===1+d)break;
-  }
-  if(!extra.length)return;
-  const open=r.shuffle([...route,...extra]),items=open.map(i=>all[i]);
-  return craft(c,items,route.map(i=>all[i]),[{entrance:route[0]},{exit:route.at(-1)}],'Send barrow',[
+  return craft(c,open.map(i=>all[i]),route.map(i=>all[i]),[{entrance:route[0]},{exit:route.at(-1)}],'Send barrow',[
     'A barrow wheel catches on a diagonal gap.',
     'Use the shortest connected strip of paving, including both gates. A wheel has to cross a shared edge.'
   ],'series',{w});

@@ -33,11 +33,16 @@ export function readMaps(b){
       return choices(o,x=>points.has(x.cell));
     }
     case 'alley':{
-      const hits=[],queue=[[o.findIndex(x=>x.cell===a.entrance)]];
-      check(o.length<=10);
+      const start=o.findIndex(x=>x.cell===a.entrance);
+      check(start!==-1&&o.length<=16&&w>=3&&w<=5);
+      const hits=[],queue=[[start]],seen=new Map();
+      // Process at most two equally short paths per paving stone. Longer
+      // prefixes can never form part of a shortest route.
       for(const path of queue){
         if(hits.length&&(hits[0].length<path.length||hits.length>1))break;
-        const at=o[path.at(-1)].cell;
+        const last=path.at(-1),at=o[last].cell,record=seen.get(last);
+        if(record&&(record.distance<path.length||record.tie))continue;
+        seen.set(last,{distance:path.length,tie:!!record});
         if(at===z.exit){hits.push(path);continue;}
         for(const i of ids(o))if(!path.includes(i)&&Math.abs(at%w-o[i].cell%w)+
           Math.abs(Math.floor(at/w)-Math.floor(o[i].cell/w))===1)queue.push([...path,i]);
