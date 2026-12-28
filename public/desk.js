@@ -1,3 +1,5 @@
+import {brief,moment,afterword} from './chapters.js';
+export {brief,story} from './chapters.js';
 import {parcelArt,signedTicket} from './parcel.js';
 import {icon} from './art.js';
 import {plate} from './atlas.js';
@@ -26,10 +28,7 @@ export function desk(game) {
   </div></header>
   <div class="desk">
     <aside class="side paper">
-      <section class="brief">
-        <div class="eyebrow">${esc(file.date)}<span> · ${esc(file.place)}</span></div>
-        <h2>${esc(file.title)}</h2><p>${esc(file.intro)}</p>
-      </section>
+      <section class="brief">${brief(game)}</section>
       <nav aria-label="Rooms" class="quick-travel">
         <div class="eyebrow">${icon('map',16)} Rooms</div>
         ${rooms.map(a=>travel(a,a.id===location)).join('')}
@@ -176,12 +175,12 @@ export function read(a,game){
     ${game.focus?btn('place','Try here','primary',`data-id="${a.id}"`):''}</div>`,{tag});
 }
 export function examine(game){
-  const a=game.focus;
+  const a=game.focus,scene=a.leaf?moment(game):"";
   const under=a.papers?.map(x=>`<details class="attached"><summary>${esc(x.name)}</summary>${packet(x)}</details>`).join('')||'';
   const items=a.inside?.map(q=>prop(q,'take','Take')).join('')||'';
-  return frame(esc(a.name),`<div class="felt">${a.parcel?parcelArt(a.parcel,a.wrap):miniature(asDrawn(game,a))}${a.cut?binding(a.cut,true):''}</div>
+  return frame(esc(a.name),`<div class="felt${scene?' with-scene':''}">${a.parcel?parcelArt(a.parcel,a.wrap):miniature(asDrawn(game,a))}${a.cut?binding(a.cut,true):''}</div>
     ${a.detail?`<p class="observation">${esc(a.detail)}</p>`:''}
-    ${under}<div class="stack">${items}</div>
+    ${scene}${under}<div class="stack">${items}</div>
     ${a.leaf?btn('journal',icon('book',18)+' Journal','link wide'):''}
     ${a.sealed?btn('recover',esc(a.release||'Open the file')+' '+icon('arrow',18),'primary wide gap'):''}
     <div class="inline-actions">${btn('bag',icon('bag',18)+' Bag','outline')}${btn('hint',icon('bulb',18)+' Hint','outline')}</div>`);
@@ -268,7 +267,7 @@ export function finale(game){
     <div class="eyebrow">${esc(v.venue)} · ${esc(v.date)}</div>
     <h1 tabindex="-1">${esc(e.headline)}</h1>${ornament}
     <p class="gap">${esc(e.explanation)}</p><blockquote>${esc(e.returnText)}</blockquote>
-    ${e.archive?ledger(e.archive):''}
+    ${afterword(game)}${e.archive?ledger(e.archive):''}
     <div class="ending-controls">${btn('share',icon('share',17)+' Share','outline')}${btn('again','New case '+icon('arrow',18),'primary')}</div>
     <div class="ending-controls">${btn('music',icon('music',18)+' Music','link')}${btn('home','Back to cover','link')}
     ${game.remember?btn('remove-save','Forget','link'):''}</div></section></div>`;

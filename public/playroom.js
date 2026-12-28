@@ -91,6 +91,7 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
       case 'home':return home();
       case 'again':return start({...g.config,seed:undefined,remember:false});
       case 'menu':return page(cmd,pages.menu(g));
+      case 'story':return g.story&&page(cmd,pages.story(g));
       case 'remove-save':return page(cmd,pages.forget());
       case 'forget':return forget();
       case 'help':return page(cmd,help());
@@ -139,7 +140,10 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
       case 'submit':{
         const result=await send('try',{id:key,choice:state.choice});
         if(result.type==='retry'){state.feedback='That didn’t work. Nothing has been lost.';break;}
-        drafts.delete(key);return object();
+        drafts.delete(key);
+        const header=main.querySelector('.brief');
+        if(get().story&&header)header.innerHTML=pages.brief(get());
+        return object();
       }
       case 'sample':await send('sample',{id:key,index:-1,side:i});state.side=i;break;
       case 'pick':{
