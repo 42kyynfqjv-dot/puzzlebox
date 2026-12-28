@@ -12,6 +12,7 @@ import {routes} from '../engine/fiction/routes.js';
 import {keeps,everyday} from '../engine/fiction/objects.js';
 import {regionalCall} from '../engine/fiction/repertoire.js';
 import {company} from '../engine/fiction/company.js';
+import {scenes,sceneText} from '../engine/fiction/occasions.js';
 import {commissions} from '../engine/fiction/casting.js';
 import {compose,published,illustrate} from '../engine/fiction/story.js';
 import {KINDS} from '../engine/settings.js';
@@ -61,6 +62,45 @@ test('every commission includes the player and keeps its own turning point and a
   assert.throws(()=>commissions('a|trade|An abandoned parcel.|B|C'));
   assert.throws(()=>commissions('a|trade|You came.|B|C\na|home|You stayed.|D|E'));
   assert.throws(()=>commissions('a|madeup|Your case.|B|C'));
+});
+
+test('all 64000 visiting openings retain the public job and match the right people and props',()=>{
+  let checks=0;
+  const unique=new Set();
+  assert.equal(scenes.size,16);
+  for(const [story,lines] of scenes){
+    const roles=[...guests,...papers].filter(q=>q.id.replace(/[0-9]+$/,'')===story);
+    assert.equal(roles.length,10);
+    assert.equal(lines.length,4);
+    for(const v of venues){
+      const person={name:'Jo',job:v.staff[0]};
+      const perishable=['bread','cocoa','tea','dairy','roses','orchard'].includes(v.id);
+      const intro=story==='medal'?'Jo, the '+person.job+', has worked here.':
+        perishable?'The display stand for the '+v.piece+' is on loan.':'';
+      const s={story,intro,venue:v,people:[person]};
+      for(const line of lines){
+        unique.add(line);
+        const scene=sceneText(s,line);
+        assert.doesNotMatch(scene,pg);
+        assert.doesNotMatch(scene,guide);
+        assert.doesNotMatch(scene,/%|\bthe the |\ba the |\s\s|\s[,.]/i);
+        assert.match(scene,/[.?!]”?$/);
+        if(story==='medal')assert(scene.includes(person.name));
+        if(story==='loan'){
+          assert(scene.includes(v.piece));
+          assert.equal(scene.includes('display stand'),perishable);
+        }
+        for(const role of roles){
+          const open=role.arrival+' '+scene;
+          assert(open.split(' ').length<=88,open);
+          assert(!open.includes(role.turn)&&!open.includes(role.coda));
+          checks++;
+        }
+      }
+    }
+  }
+  assert.equal(unique.size,64);
+  assert.equal(checks,64000);
 });
 
 test('each local episode and guest is cast with the right public problem, never the private exhibit',()=>{

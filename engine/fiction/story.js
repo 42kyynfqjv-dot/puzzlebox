@@ -7,6 +7,7 @@ import {guests} from './guests.js';
 import {papers} from './papers.js';
 import {aside} from './objects.js';
 import {company} from './company.js';
+import {occasion} from './occasions.js';
 import {speak,testimony,excerpt,grain} from './voices.js';
 
 const house=new Map(restorations.map(r=>[r.id,r]));
@@ -74,10 +75,7 @@ function situation(w,call){
   const s=w.setting;
   if(s.story==='loan'&&w.config.v==='1')
     return 'The '+s.object+' is due back today. The space for the lender’s name in the register is blank.';
-  if(s.story==='proof'&&s.intro.includes('Find the corrected copy'))
-    return s.intro.replace('Find the corrected copy before','The corrected edition is due before');
-  if(s.story==='relief'&&s.intro.includes('Find out who'))
-    return s.intro.replace('Find out who ended up on duty.','Nobody seems to know who finished the shift.');
+  return occasion(w);
 }
 export function published(s){
   const {world:w}=s,script=compose(w);
