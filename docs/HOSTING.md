@@ -1,6 +1,6 @@
 # A small Linux host behind Cloudflare Tunnel
 
-This guide is for a future setup on one Hetzner Linux VPS with a domain you control. No account, server, DNS record, route, tunnel or paid service was created in making the game. Substitute your domain for `play.example.com` throughout. Serve the game at the root of this single-level subdomain.
+Use the [Debian 13 release card](DEBIAN.md) for the current host. These steps also apply to a small Linux VPS with a domain you control. Substitute the canonical domain for `play.example.com` throughout. Use an apex domain or a single-level subdomain.
 
 ```text
 family browser ── HTTPS ── Cloudflare edge
@@ -13,7 +13,7 @@ family browser ── HTTPS ── Cloudflare edge
                        The Puzzle Machine :3000
 ```
 
-The connector is the reverse proxy. Both services run on the same host. The game has no database, third-party calls, install scripts or login. Keep one process for the game because saves live in that process. A small 1–2 vCPU, 2–4 GB RAM machine is a reasonable starting point based on the [local benchmark](../reports/benchmark.json). That measurement excludes the operating system and connector. It is not a VPS load guarantee.
+The connector is the reverse proxy. Both services run on the same host. The game has no database, third-party calls, install scripts or login. Keep one process for the game to keep the session cache and optional private checkpoints consistent. A small 1–2 vCPU, 2–4 GB RAM machine is a reasonable starting point based on the [local benchmark](../reports/benchmark.json). That measurement excludes the operating system and connector. It is not a VPS load guarantee.
 
 **Decide who may enter before publishing.** A published application route ordinarily lets anyone who knows or discovers the hostname play. A seed URL is a replay link, never an access control. For an invite-only site, set up a [Cloudflare Access self-hosted application](https://developers.cloudflare.com/cloudflare-one/access-controls/applications/http-apps/self-hosted-public-app/) covering the whole hostname, with an allow policy for the intended family members, before adding the route. This adds an authentication step at the edge. For a no-login family link, leave Access off and accept that the hostname is public. The game itself holds no addresses or player accounts.
 
@@ -106,8 +106,8 @@ On a phone off your home Wi-Fi, open the HTTPS root. Confirm all puzzle categori
 
 ## Maintenance, upgrades and rollback
 
-- The service keeps **only** the most recent 512 active games, expiring saves after 24 hours idle. A service restart, VPS reboot or eviction ends that save. Save the seed link to replay from the start. There is no account recovery or database backup. Keep the same version of the engine if old seed links must reproduce the exact world.
-- For updates, run tests and repeat the release-copy commands above up to `chmod`. Keep the previous target returned by `readlink /opt/puzzle-machine/current`. Replace the symlink with the new release and restart. Use the previous path as `release` to roll back. This interrupts in-progress saves.
+- The process holds up to 512 active games, evicting idle entries after 24 hours. A restart loses unsaved sessions. With the default unchecked **Remember on this device**, the game stays in memory. The supplied unit enables optional encrypted saves for up to seven days and 256 files under `/var/lib/puzzle-machine`. Preserve the private directory across releases. A seed link starts at the beginning of its original edition.
+- For updates, run tests and repeat the release-copy commands above up to `chmod`. Keep the previous target returned by `readlink /opt/puzzle-machine/current`. Replace the symlink with the new release and restart. Use the previous path as `release` to roll back. See the [release card](DEBIAN.md) for preflight and automatic rollback. Only opted-in progress can survive a restart.
 
 ```sh
 sudo ln -s "$release" /opt/puzzle-machine/current.next
@@ -120,4 +120,4 @@ curl -fsS http://127.0.0.1:3000/healthz
 - For a 502, check the local health endpoint, service binding, route URL and unit logs. For a disconnected tunnel, check outbound connectivity and the protected credential. For a 403 during play, check `PUBLIC_ORIGIN`, HTTPS and any Access policy. For repeated 429s, check visitor-IP forwarding before altering the limits.
 - To take the site offline, remove the public route in Cloudflare, check the related DNS record, then run `sudo systemctl disable --now puzzle-tunnel puzzle-machine`. Retire or rotate the tunnel token if the connector will no longer be used.
 
-The [verification notes](VERIFICATION.md) detail the local checks of the release command, connector flags and unit syntax. The service definitions still need full system-manager verification and a live routing check on the target host.
+Follow [the current release checks](VERIFY-V2.md) on staging and verify the system-manager configuration and public routing on the target host.

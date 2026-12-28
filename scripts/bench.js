@@ -11,6 +11,7 @@ import {generate} from '../engine/generate.js';
 import {KINDS} from '../engine/settings.js';
 import {playOverHTTP} from '../tests/player.js';
 
+const edition=process.argv.includes('--legacy')?'1':'2';
 const kinds=Object.keys(KINDS);
 const quant=(ms,p)=>ms[Math.ceil(ms.length*p)-1];
 const round=n=>Math.round(1000*n)/1000;
@@ -27,7 +28,7 @@ function snapshot() {
   return {residentBeforeGC,rssMiB:mb(rss),heapMiB:mb(heapUsed),peakRssMiB:mb(process.resourceUsage().maxRSS*1024)};
 }
 function direct(level,length,kinds) {
-  const options={level,length,kinds};
+  const options={v:edition,level,length,kinds};
   for(let i=0;i<60;i++) generate({...options,seed:'WARM-'+i});
   global.gc?.();
   const times=[],cpuStart=cpu();
@@ -71,7 +72,7 @@ if(process.argv.includes('--server')) {
   };
   try {
     const url=await read();
-    const config=seed=>({kinds,level:'expert',length:'long',seed});
+    const config=seed=>({v:edition,kinds,level:'expert',length:'long',seed});
     const start=async seed=>{
       const response=await fetch(url+'/api/start',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(config(seed))});
@@ -124,6 +125,6 @@ if(process.argv.includes('--server')) {
   console.log(json);
   if(process.argv.includes('--save')) {
     mkdirSync('reports',{recursive:true});
-    writeFileSync('reports/benchmark.json',json+'\n');
+    writeFileSync('reports/benchmark'+(edition==='1'?'':'-v2')+'.json',json+'\n');
   }
 }
