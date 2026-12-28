@@ -82,9 +82,10 @@ function outside(q){
 function loosePlate(s,x){
   if(x.facts[0]?.t!=='field')return {};
   const board=s.world.puzzles[x.to].board,measure={};
-  for(const key of ['w','h','rear','reversed','reverse','back','mirror','vertical','dyes']){
+  for(const key of ['w','h','rear','reversed','reverse','back','mirror','vertical','dyes','angle']){
     if(Object.hasOwn(board,key))measure[key]=board[key];
   }
+  if(board.mode==='binding')measure.eyelets=board.options.length;
   return {measure};
 }
 function openPaper(s,x){

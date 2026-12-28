@@ -229,7 +229,7 @@ export function puzzle(game,spot,state) {
   const hook=b.mode==='alibi'?'<div class="visits"><b>Earlier</b> '+b.signals.map(esc).join(' → ')+' <b>Later</b></div>':
     b.hooks?`<div class="hook-row">${b.hooks.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
   const facts=`<div class="evidence">${form?header(b,form):legend(b)}${b.inscription?`<p class="inscription">${esc(b.inscription)}</p>`:''}${hook}<div class="facts">${printed}</div>
-    ${['roster','dispute','hooks'].includes(b.mode)?scratchpad(b,state):''}</div>`;
+    ${form?.columnsForNotes?scratchpad({...b,posts:form.columnsForNotes},state):['roster','dispute','hooks'].includes(b.mode)?scratchpad(b,state):''}</div>`;
   const ready=form?.limit?choice.length===form.limit:['split','dust'].includes(b.mode)?choice.length===2:b.mode==='rake'?choice.length&&b.options[choice[0]].cuts.some(Boolean):
     b.selection==='set'||trail?choice.length>0:choice.length===b.count;
   const options=form?fittings(b,state,form):boardOptions(b,state);
@@ -281,6 +281,7 @@ export function choose(b,state,i) {
   }
   if(choice.includes(i))choice.splice(choice.indexOf(i),1);
   else if(b.selection==='one')state.choice=[i];
+  else if(b.mode==='washes'&&choice.length===b.dyes.length)state.feedback='All the layers are in.';
   else if(['powder','lantern','insets'].includes(b.mode)&&choice.length===2)state.feedback='The two slots are full.';
   else if(b.mode==='split'&&choice.length===2)state.feedback='Both slots are full.';
   else if(b.mode==='dust'&&choice.length===2)state.feedback='There is room for two bookends.';

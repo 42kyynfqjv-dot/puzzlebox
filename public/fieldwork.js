@@ -5,12 +5,17 @@ import {group,label} from './mount.js';
 import {lockSlip,lockBench} from './lockshop.js';
 import {objectSlip,objectBench} from './cabinet.js';
 
+import {paperSlip,paperBench} from './paperworks.js';
+import {returnSlip,returnBench} from './returns.js';
 const art=new Map();
 function register(family,slip,bench){
   for(const mode of family.split(' '))art.set(mode,{slip,bench});
 }
 register('pins aperture floret ringline boltbank keytrail keywheel',lockSlip,lockBench);
 register('lookingglass lining powder lantern compass threadpath shifted',objectSlip,objectBench);
+
+register('folios overprint cyanotype binding insets flipbook washes',paperSlip,paperBench);
+register('photoqueue badges shifts crews routing counterfoils testimony parcels',returnSlip,returnBench);
 
 export function rubbing(q,measure){
   return art.get(q.art)?.slip(q,measure);
@@ -27,7 +32,11 @@ export function header(b,form){
 }
 export function fittings(b,state,form){
   const {option,style,extra,columns}=form,ordered=b.selection==='series';
-  const cells=group(b.options,(o,i)=>{
+  // A coordinate is a physical place. Sort the face of the control while
+  // retaining the original server index on each button.
+  const pieces=b.options.map((o,i)=>({o,i}));
+  if(columns&&pieces.every(p=>Number.isInteger(p.o.cell)))pieces.sort((a,z)=>a.o.cell-z.o.cell);
+  const cells=group(pieces,({o,i})=>{
     const index=state.choice.indexOf(i),on=index!==-1;
     const badge=on&&ordered?`<span class="rank">${index+1}</span>`:'';
     const body=(option?.(o,i)||'')+label(o.label)+badge;
