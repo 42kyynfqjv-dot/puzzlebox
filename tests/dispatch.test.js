@@ -1,0 +1,77 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {generate} from '../engine/generate.js';
+import {validate} from '../engine/validate.js';
+import {begin,play,view} from '../engine/quiet.js';
+import {replay} from './explorer.js';
+import {KINDS} from '../engine/settings.js';
+import {venues} from '../engine/second/catalog.js';
+
+const cfg=(seed,venue)=>({v:'3',seed,venue,kinds:Object.keys(KINDS),level:'expert',length:'long'});
+test('real sealing records: the case stays in store when an order travels',()=>{
+  const kinds=new Set(),labels=new Set();
+  for(const [i,v] of venues.entries()){
+    const w=generate(cfg('STORAGE-'+i,v.id)),s=begin(w),c=w.history.cargo;
+    const opening=view(s);
+    assert.equal(w.redraws,0);
+    assert(!opening.focus&&!opening.ending&&!opening.inventory.length);
+    const markings=new Set(),transactions=new Set(),last=w.history.events.at(-1).work;
+    const {game}=replay(opening,a=>play(s,a),(action,r)=>{
+      const sheet=r.event?.paper;
+      if(sheet?.returnNote){
+        const {mark,observation,returned}=sheet.returnNote;
+        assert(mark&&observation);
+        if(sheet.office){
+          assert(returned>sheet.office.at);
+          if(c)assert(mark.endsWith(' · '+c.label));
+          markings.add(sheet.id);
+        }
+        assert.doesNotMatch(JSON.stringify(sheet.returnNote),/you need|look around|go to the|next room|use the|correct answer/i);
+      }
+      if(r.game?.focus?.board){
+        const b=r.game.focus.board;
+        assert(b.inscription&&!b.prompt&&!b.title);
+        transactions.add(b.mode);
+      }
+    });
+    assert.equal(markings.size,w.history.trips.length);
+    assert.equal(transactions.size,w.puzzles.length);
+    if(!c)continue;
+    assert(!JSON.stringify(opening).includes(c.object));
+    assert(!w.history.events.some(e=>e.summary.quote.includes(c.object)));
+    kinds.add(c.method);labels.add(c.store);
+    const archive=game.ending.archive;
+    assert.equal(archive.object,c.object);assert.equal(archive.label,c.label);
+    assert.equal(archive.wrap,c.tag);
+    assert(last.opened.includes(c.outer)&&last.opened.includes(c.tag));
+    if(c.method==='deposit'){
+      assert(archive.delivery);
+      assert.equal(archive.delivery.route.at(-1),w.rooms[c.at].name);
+      assert(archive.delivery.at<archive.timeline[0].time);
+    }else assert(!archive.delivery);
+  }
+  assert.equal(kinds.size,3);assert.equal(labels.size,2);
+});
+
+test('independent dispatch audit refuses physical contradictions',()=>{
+  const examples=new Map();
+  for(let i=0;i<120&&examples.size<3;i++){
+    const w=generate({...cfg('STAGING-'+i,'mill'),kinds:['keys','maps','order'],length:'short',level:'classic'});
+    if(w.history.cargo)examples.set(w.history.cargo.method,w);
+  }
+  assert.equal(examples.size,3);
+  const alter=(method,mutate)=>{
+    const w=structuredClone(examples.get(method));mutate(w.history.cargo,w);
+    assert.throws(()=>validate(w),/Inconsistent dispatch|Invalid transfer/);
+  };
+  alter('reserve',c=>c.since='tomorrow');
+  alter('reserve',c=>c.store='filing tray');
+  alter('carry',c=>c.legs=[]);
+  alter('carry',c=>c.object='a second original');
+  alter('deposit',c=>c.delivery.path.reverse());
+  alter('deposit',(c,w)=>c.delivery.arrival=w.history.events[1].minute);
+  alter('deposit',c=>c.tag='pink string');
+  alter('deposit',c=>c.delivery.by='unknown');
+  alter('deposit',(c,w)=>w.history.events[0].work.appearance=c.object);
+  alter('reserve',(c,w)=>w.history.events[1].work.transaction=w.history.events[0].work.transaction);
+});

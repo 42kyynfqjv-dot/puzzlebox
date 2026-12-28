@@ -1,3 +1,4 @@
+import {inspectDispatch} from '../third/inspect-dispatch.js';
 import {inspectTransfers} from './inspect-transfers.js';
 import {kindOf} from '../third/read.js';
 import {fieldFace} from '../third/tables.js';
@@ -207,6 +208,7 @@ export function verifySecond(w,explore){
     verifyBoard(w,p,i,[...p.local,...sources.flatMap(x=>x.facts)]);
   }
   inspectHistory(w);
-  if(config.v==='2')inspectTransfers(w);
+  inspectTransfers(w);
+  if(config.v==='3')inspectDispatch(w);
   return explore(w);
 }

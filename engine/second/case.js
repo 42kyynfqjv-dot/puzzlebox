@@ -169,8 +169,8 @@ export function second(config,key,base){
   if(third&&last!==-1&&!setting.mission)
     assignments[n-1]={mode:setting.story,make:finales[setting.story],variant:0};
   if(third)seat(assignments,kinds,plan,setting);
-  if(!third)handling(setting,history,plan,assignments,kinds);
+  handling(setting,history,plan,assignments,kinds,third);
   const world=furnishCase(random(key+'/props'),setting,history,plan,graph,kinds,assignments,d,key);
   const result={config,setting,history,...world,goal:n-1};
-  return third?result:returnSlips(result);
+  return returnSlips(result);
 }

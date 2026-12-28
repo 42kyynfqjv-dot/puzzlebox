@@ -116,7 +116,7 @@ function surface(s,p){
   });
   const event=s.world.history.events[s.world.puzzles.indexOf(p)];
   if(event.work){
-    work.inscription=desks.get(work.mode).appearance;
+    work.inscription=event.work.appearance||desks.get(work.mode).appearance;
     if(work.mode==='sight')work.action='Open drawer';
     if(work.mode==='docket')work.action='Open pocket';
     if(work.mode==='tubes')work.action='Run capsule';
@@ -136,7 +136,7 @@ function closeup(s){
   if(s.solved.has(id))return {...shell,leaf:true,...(job?{detail:job.opened}:{}),inside:unclaimed(s,p).map(k=>portable(s,item(s,k))),
     ...(p===goal(s)?{sealed:true,...(s.world.config.v!=='1'?{release:closeLabel(s.world.setting)}:{})}:{})};
   if(mounted(s,p))return {...shell,board:surface(s,p)};
-  return {...shell,detail:job?desks.get(job.mode).appearance:face(s,id).detail,cut:profile(s,p),
+  return {...shell,detail:job?(job.appearance||desks.get(job.mode).appearance):face(s,id).detail,cut:profile(s,p),
     ...(!attached(s,p).length?{}:{papers:attached(s,p).map(k=>openPaper(s,item(s,k)))})};
 }
 

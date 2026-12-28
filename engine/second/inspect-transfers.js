@@ -32,7 +32,7 @@ function route(rooms,round,facts,at){
 
 export function inspectTransfers(w){
   const {items,history:h,puzzles,rooms,goal,setting:s}=w;
-  if(s.mission)return;
+  if(s.mission)check(h.cargo?.outer===s.object,'lost outer case');
   let current=null;
   const returns=new Set(),prior=new Set(),issued=new Map();
   for(const [i,p] of puzzles.entries()){

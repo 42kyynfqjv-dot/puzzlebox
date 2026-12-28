@@ -58,6 +58,7 @@ export function completedFile(w){
     time:e.summary.time,place:e.at,who:e.actor,job:s.people.find(p=>p.name===e.actor).job,
     document:e.record,ink:e.ink,quote:e.summary.quote,original:e.master,
     ...(e.work?{fixture:e.work.fixture,caption:e.work.caption}:{}),
+    ...(e.work?.transaction?{task:e.work.transaction}:{}),
     receipts:e.incoming.map(t=>{
       const leg=h.trips[t];
       return {author:h.events[leg.from].actor,carried:leg.runner,original:leg.kind==='original',
@@ -70,7 +71,7 @@ export function completedFile(w){
   const why=s.incident.id==='mix'?'The two covers had been mixed up. ':
     s.incident.id.startsWith('local-')?'':('The papers moved because of '+s.incident.cause+'. ');
   const taken=note?.vault?'in the '+note.fixture:'with the '+(note?.fixture||'file');
-  const delay={tubes:'The message capsule had jammed.',relay:'The lift had jammed below the hatch.',
+  const delay={tubes:w.config.v==='3'?'The capsule had jammed in the model.':'The message capsule had jammed.',relay:'The lift had jammed below the hatch.',
     sorter:'The flap of the sorting tray had stuck shut.'}[note?.mode];
   let resolved=explanation;
   if(s.story==='loan'&&note){

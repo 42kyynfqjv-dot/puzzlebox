@@ -1,3 +1,5 @@
+import {storage} from './dispatch.js';
+import {time} from '../history.js';
 import {random,upper} from '../random.js';
 import {commission,simulate} from '../second/history.js';
 import {repairs} from './repairs.js';
@@ -7,7 +9,7 @@ import {episode,venueFor} from './deal.js';
 // The public question is always separate from the thing being moved. Even
 // scraps of the first staff letter can only identify the OUTER container.
 const cases=[
-  ['parcel','a strip of striped cloth','The cloth left a faint line in the dust.'],
+  ['parcel','a striped tie','The tie left a faint line in the dust.'],
   ['linen bag','a blue drawstring','The blue ends were tied in a double bow.'],
   ['padded box','a broad felt strap','I can see the impression in the felt.'],
   ['travel case','a brass clasp','A bright little semicircle has rubbed off on the leather.'],
@@ -63,80 +65,40 @@ function specials(kind,s,r){
   const [id,title,scene,object,shape,trace,action,after]=common.find(row=>row[0]===kind);
   return {id,title,scene,object,shape,trace,action,after};
 }
-const starts=[
-  (s,m)=>m.trace+' I put the '+s.object+' aside with '+s.incident.wrap+'.',
-  (s,m)=>m.trace+' I used '+s.incident.wrap+' to keep the '+s.object+' shut.',
-  (s,m)=>m.trace+' Found '+s.incident.wrap+' for the '+s.object+' before the rush.'
-];
+const selection={
+  glass:[2,3],view:[2,3],plate:[2,3],model:[2,3],book:[0,2,3],
+  cloth:[0,1,3],stick:[0,2,3],print:[0,3],photo:[0,3,5],piece:[0,2,5],coil:[2,5]
+};
+const contain=(r,job)=>{
+  const valid=selection[job.shape]||[0,1,2,3,4,5];
+  return cases[r.pick(valid)];
+};
 
 export function prepare(config,key,d,logic){
   const r=random(key+'/cast'),v=venueFor(config);
   const s=commission(r,v,d,logic),kind=episode(config);
   if(kind==='office'||kind==='staff')return s;
   const job=kind==='repair'?repairs.get(v.id):kind==='witness'?witnesses.get(v.id):specials(kind,s,r);
-  const [object,wrap,finish]=r.pick(cases),[id,reason,detail]=r.pick(transport);
+  const [object,wrap,finish]=contain(r,job),[id,reason,detail]=r.pick(transport);
   Object.assign(s,{title:job.title,story:kind,object,mission:{...job},intro:job.scene,returnText:job.after,
     incident:{id:'carry-'+id,cause:reason,wrap,start:job.trace,detail,end:finish}});
   return s;
 }
 
-function memories(s,h,e,r){
-  const m=s.mission,crew=s.courier,route=e.incoming.map(i=>h.trips[i]);
-  const main=route.find(x=>x.kind==='original');
-  const source=h.events[(main||route[0])?.from],letter=source?.record;
-  const next=h.trips.filter(x=>x.from===e.i);
-  const partner=next.find(x=>x.kind==='original');
-  if(!e.i)return r.pick(starts)(s,m);
-  if(e.i===h.events.length-1)return r.pick([
-    'I signed for the '+s.object+'. '+s.incident.end,
-    crew+' handed me the '+s.object+' in person. '+s.incident.end,
-    'The '+s.object+' is here in my care. '+s.incident.end]);
-  if(!e.master){
-    if(!route.length)return r.pick([
-      s.incident.detail+' I made a note in '+e.ink+' ink.',
-      'I was '+s.venue.job+' at the time. '+s.incident.detail,
-      s.incident.cause+' I wrote down what I saw before I forgot.']);
-    return r.pick([
-      'My initials are on the back of the '+letter+'. '+s.incident.detail,
-      'I made a separate entry for '+crew+'. Mine has a spot of '+e.ink+' ink in the corner.',
-      'I had just finished '+s.venue.job+' when the '+letter+' came in. I kept a copy of it.',
-      'The '+letter+' came from '+source.actor+'. I put my own account beside it.']);
-  }
-  if(!partner)throw Error('Unfinished handover');
-  if(route.length>1)return r.pick([
-    'One account came separately. The '+s.object+' was still shut when I signed.',
-    'Two entries bear my initials. Only the one from '+source.actor+' came with the '+s.object+'.',
-    'I slipped the extra sheet inside the wrapping. '+crew+' waited to take both along.']);
-  if(next.length>1)return r.pick([
-    'There are two entries in my handwriting. Only one went with the '+s.object+'.',
-    crew+' came for the '+s.object+'. I kept an extra copy of the '+letter+' for the others.',
-    'The duplicate is in '+e.ink+'. The '+s.object+' still had its original wrapping.']);
-  return r.pick([
-    crew+' set the '+s.object+' down beside me. '+s.incident.detail,
-    'I signed the '+letter+' for '+crew+' just before going back to '+s.venue.job+'.',
-    'I remember the '+s.object+' because it left a neat rectangle in the dust.',
-    'The '+letter+' carries '+source.actor+'’s initials. I put mine right below in '+e.ink+'.',
-    'I was '+s.venue.job+' when the '+s.object+' came through. I never looked inside.',
-    'The wrapping is still fastened with '+s.incident.wrap+'. I did not disturb it.']);
-}
-
 export function passage(config,key,s,plan,graph){
   const h=simulate(random(key+'/journey'),s,plan,graph);
   if(!s.mission)return h;
-  // A single real object can only take one branch. The other legs carry
-  // statements. Record each movement so the ending is a history, not a guess.
+  h.cargo=storage(s,h,plan,key);
   let where=0;
-  const r=random(key+'/voices');
-  const recent=new Set();
   for(const e of h.events){
+    // This is custody of the moving instrument. The claim is never a
+    // second physical instance of the goods in store.
     e.before=where;
     if(e.master)where=e.room;
     e.after=where;
-    for(let i=0;i<10;i++){
-      e.summary.quote=memories(s,h,e,r);
-      if(!recent.has(e.summary.quote))break;
-    }
-    recent.add(e.summary.quote);
+    if(!e.i)e.summary.quote=s.mission.trace+' I marked the '+s.object+' with '+s.incident.wrap+'.';
+    else if(e.i===h.events.length-1)e.summary.quote='I signed in the '+s.object+'. '+s.incident.end;
+    else e.summary.quote='I recorded the handover in '+e.ink+' ink.';
   }
   h.ending={title:s.title,object:s.object,explanation:s.incident.cause,returnText:s.returnText};
   return h;
@@ -144,11 +106,16 @@ export function passage(config,key,s,plan,graph){
 
 export function closeStory(w,timeline,stamp){
   const {setting:s,history:h}=w,job=s.mission;
-  const from=h.events[0],last=h.events.at(-1);
-  const who=from.actor===last.actor?from.actor+' had it back':last.actor+' received it';
+  const from=h.events[0],last=h.events.at(-1),cargo=h.cargo;
+  const summary=cargo.method==='carry'?
+    from.actor+' handed the '+s.object+' to '+s.courier+'. '+last.actor+' signed for it in the '+last.at+'.':
+    cargo.method==='deposit'?last.actor+' carried the '+s.object+' to the '+last.at+'. Only the claim ticket went round for signatures.':
+    'The '+s.object+' had been in the '+last.at+' since last evening. '+s.courier+' brought the signed release order to '+last.actor+'.';
   return {headline:s.title,explanation:upper(job.object),returnText:job.after,archive:{
     exhibit:s.venue.exhibit,stamp,timeline,clerk:s.courier,object:job.object,shape:job.shape,
-    summary:s.incident.cause+' '+from.actor+' set the '+s.object+' aside. '+s.courier+
-      ' carried it between stops. By '+last.summary.time+' '+who+' in the '+last.at+'.'
+    summary:s.incident.cause+' '+summary,wrap:s.incident.wrap,parcel:s.object,
+    label:cargo.label,...(cargo.delivery?{delivery:{
+      who:cargo.delivery.by,at:time(cargo.delivery.arrival),route:cargo.delivery.path.map(i=>h.events.find(e=>e.room===i).at)
+    }}:{})
   }};
 }
