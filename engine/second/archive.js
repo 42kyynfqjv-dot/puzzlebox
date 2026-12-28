@@ -70,7 +70,8 @@ export function completedFile(w){
   const taken=note?.vault?'in the '+note.fixture:'with the '+(note?.fixture||'file');
   const resolved=s.story==='loan'&&note?
     why+'The signed agreement was '+taken+' in the '+h.events.at(-1).at+'. '+s.courier+' takes the lender a receipt.':explanation;
-  return {headline:s.title,explanation:resolved,returnText:s.returnText,archive:{
+  const returnText=s.story==='loan'&&note?'The lender confirms the loan. '+s.venue.coda:s.returnText;
+  return {headline:s.title,explanation:resolved,returnText,archive:{
     paper,exhibit:s.venue.exhibit,timeline,stamp:time(h.closed),clerk:s.courier
   }};
 }

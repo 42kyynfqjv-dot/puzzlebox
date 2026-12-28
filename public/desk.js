@@ -11,6 +11,8 @@ const travel=(r,here)=>btn('go',icon(here?'pin':'next',17)+`<span>${esc(r.name)}
   `data-id="${r.id}" ${here?'aria-current="location"':''}`);
 const prop=(x,cmd,prompt='')=>btn(cmd,miniature(x)+`<span><strong>${esc(x.name)}</strong></span>${prompt?`<span class="tail">${prompt}</span>`:icon('next',16)}`,
   'spot-row',`data-id="${x.id}"`);
+// The miniature's number of drawers follows the scale of the illustration.
+const asDrawn=(game,x)=>x.name==='Flat archive'?{...x,drawers:{gentle:3,classic:4,expert:5}[game.config.level]}:x;
 export function desk(game) {
   const {case:file,rooms,location}=game;
   const room=rooms[location];
@@ -34,9 +36,9 @@ export function desk(game) {
     <section class="workspace paper location">
       <div class="location-line"><h1 tabindex="-1">${esc(room.name)}</h1>
         ${btn('map',icon('map',17)+' Plan','outline compact')}</div>
-      ${scene(game)}
+      ${scene({...game,spots:game.spots.map(x=>asDrawn(game,x))})}
       <p class="atmosphere">${esc(game.detail)}</p>
-      <div class="inspect"><div class="objects">${game.spots.map(a=>prop(a,'inspect')).join('')}</div></div>
+      <div class="inspect"><div class="objects">${game.spots.map(a=>prop(asDrawn(game,a),'inspect')).join('')}</div></div>
     </section>
     <nav class="dock" aria-label="Game">
       ${nav('map','map','Rooms')}${nav('bag','bag','Bag')}${nav('journal','book','Journal')}${nav('hint','bulb','Hint')}
@@ -120,6 +122,14 @@ function binding(cut,part=false){
 }
 function docket(a){
   const o=a.office;
+  const slip=a.returnNote;
+  if(slip){
+    const office=o?`<strong>${esc(o.by)} → ${esc(o.runner)}</strong>
+      <span>Sent ${esc(o.at)} · filed ${esc(slip.returned)}</span>
+      <small>${esc(o.ink)} ink on ${esc(o.paper)}</small>`:'';
+    return `<details class="receipt"><summary>Reverse</summary><div class="slip-back">${slip.returned?'<small>Return receipt</small>':''}<strong>${esc(slip.mark)}</strong>
+      <span>${esc(slip.observation)}</span>${office}</div></details>`;
+  }
   if(!o)return '';
   return `<details class="receipt"><summary>Reverse</summary>
     <div><small>${esc(o.kind)} · ${esc(o.paper)}</small><strong>${esc(o.by)} → ${esc(o.runner)}</strong>
@@ -154,7 +164,7 @@ export function examine(game){
   const a=game.focus;
   const under=a.papers?.map(x=>`<details class="attached"><summary>${esc(x.name)}</summary>${packet(x)}</details>`).join('')||'';
   const items=a.inside?.map(q=>prop(q,'take','Take')).join('')||'';
-  return frame(esc(a.name),`<div class="felt">${miniature(a)}${a.cut?binding(a.cut,true):''}</div>
+  return frame(esc(a.name),`<div class="felt">${miniature(asDrawn(game,a))}${a.cut?binding(a.cut,true):''}</div>
     ${a.detail?`<p class="observation">${esc(a.detail)}</p>`:''}
     ${under}<div class="stack">${items}</div>
     ${a.leaf?btn('journal',icon('book',18)+' Journal','link wide'):''}
@@ -162,9 +172,10 @@ export function examine(game){
     <div class="inline-actions">${btn('bag',icon('bag',18)+' Bag','outline')}${btn('hint',icon('bulb',18)+' Hint','outline')}</div>`);
 }
 export function journal(leaves){
-  return frame('Journal',leaves.length?leaves.map(q=>`<article class="entry">
+  return frame('Journal',leaves.length?leaves.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(q=>`<article class="entry">
     <span class="eyebrow">${esc(q.time)} · ${esc(q.place)}</span>
-    <h3>${esc(q.paper)}</h3>${q.wear?`<small>${esc(q.ink)} ink · ${esc(q.wear)}</small>`:''}
+    <h3>${esc(q.caption||q.paper)}</h3>${q.fixture?`<small>${esc(q.fixture)} · ${esc(q.ink)} ink on ${esc(q.paper)}</small>`:
+      q.wear?`<small>${esc(q.ink)} ink · ${esc(q.wear)}</small>`:''}
     <blockquote>${esc(q.quote)}<footer>${esc(q.author)}</footer></blockquote>
     ${q.exhibit?exhibitCard(q.exhibit,false):''}</article>`).join(''):
     `<div class="empty">${icon('book',36)}<p>No entries yet.</p></div>`);
@@ -214,7 +225,7 @@ function ledger(archive){
         <span class="eyebrow"><time>${esc(note.time)}</time> · ${esc(note.place)}</span>
         <b>${esc(note.who)}</b> <small>${esc(note.job)}</small>
         <p>${esc(note.quote)}</p>
-        <small>${esc(note.document)} · ${esc(note.ink)} ink</small>
+        <small>${note.fixture?esc(note.fixture)+' · ':''}${esc(note.ink)} ink on ${esc(note.document)}</small>
         ${note.receipts.map(leg=>`<div class="courier">
           <b>${leg.original?'Original':'Copy'} from ${esc(leg.author)}</b>
           <small>${esc(leg.carried)} · ${esc(leg.left)}–${esc(leg.arrived)}</small>

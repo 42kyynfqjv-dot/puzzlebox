@@ -132,6 +132,11 @@ const byName={
   'Potted fern':plant,'Letter rack':tray()+g('translate(30 2) scale(.56)',sheet),
   'Type drawer':typeCase,'Stamp box':typeCase,'Loose register':fold,'Sugar jar':jar(paper),
   'Floor polish':jar(wood),'Folding frame':frame,'Oak panels':frame,'Metal case':box,
+  ...Object.fromEntries(['North','East','South','West'].map((side,i)=>[side+' view',
+    g('rotate('+(i%2?6:-7)+' 60 44)',r(24,10,72,65,cream,2)+r(28,14,64,50,i%2?navy:dark)+
+      g('rotate('+(90*i)+' 60 39)',c(60,39,19,paper,2)+p('M60 22L65 39H55Z',red)+
+        p('M60 56L55 39H65Z',metal)+c(60,39,2,cream,1))
+      +l('M40 69h40',ink,1))])),
   'Wide frame':frame,'Lacquered wood':frame,'Pen tray':tray()+quill,
   'Brass divider':tongs,'Green ledger':book(jade),'Bookends':two(()=>r(18,22,12,48,gold)+r(18,66,36,9,wood))+r(33,19,12,46,red)+r(46,24,12,41,jade)+g('rotate(-13 76 60)',r(67,11,13,54,navy))
 };
@@ -147,7 +152,14 @@ const forms=[
   [/pad|clip|desk|rubbing|list|plan|slip|memo|diagram|sheet|note|chit/i,deskPad],
   [/index|journal|statement|book|letter|ledger/i,book(red)],[/chest|drawer|shutters|cabinet|doors/i,cabinet]
 ];
-function drawing({name,skin}){
+function drawerBank(size){
+  const step=65/size;
+  return tray()+n(size,j=>n(size,i=>g('translate('+(29+i*step-j*.7)+' '+(36+j*22/size)+')',
+    r(0,0,step-1,22/size-1,wood,.4,1)+l(`M${step*.28} ${10/size}h${step*.36}`,glint,1))))+
+      n(size,i=>c(19+i*(76/(size-1)),68,2,gold,1));
+}
+function drawing({name,skin,drawers}){
+  if(drawers)return drawerBank(drawers);
   if(Object.hasOwn(exhibits,name))return exhibits[name];
   if(Object.hasOwn(byName,name))return byName[name];
   return forms.find(([match])=>match.test(name))?.[1]||tools[skin]||sheet;

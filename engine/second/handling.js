@@ -2,7 +2,7 @@
 // sender. The original and supporting papers move in the other direction.
 // None of these entries may refer to the future contents of the fitting.
 const shop=`
-imprint|banded case|The case has a narrow pocket inside its lid.|I locked the papers in the banded case.|The lock clicks. A paper pocket springs away from the lining.|The key clerk kept an impression for the borrower. Part of the blade is faint.
+imprint|banded case|A faint line of wax borders the keyhole.|I locked the papers in the banded case.|The lock clicks. A pocket opens in the lining.|A print records the blade of a borrowed key. Some of the marks have faded.
 register|reserve cupboard|The brass plate reads “Duplicate keys”.|I put the papers in the reserve cupboard while the key was copied.|A little tray slides forward from the back of the cupboard.|A clerk described the spare in the margin of the key register.
 ring|key rail|An open ledge runs behind the hooks.|I checked the borrowed keys back in and signed for the papers.|The last key tips the rail forward, exposing a pocket at the back.|The return clerk took a rubbing of the hooks.
 cupboard|index drawers|A brass letter clip is screwed inside each drawer.|I filed the papers under the little flower on the claim ticket.|One drawer slides out with a clatter of clips.|The small flowers are printed in the same ink as the drawer list.
@@ -31,7 +31,7 @@ sight|flat archive|A narrow tray of square drawers. Two rows of picture stamps r
 sweep|floor cabinet|The cabinet rolls on a rail around the freshly polished boards.|I filed the papers before the floor was polished.|The cabinet rolls clear of the wet floor. Its door swings free.|The floor worker marked the first and last bare boards.
 docket|dispatch desk|Pockets for yesterday’s mailbags. Each tab bears the starting stamp of a round.|I logged the papers at dispatch with yesterday’s collection round.|The old stamp identifies a return pocket beneath the desk.|An old mailbag tag is stapled here. The starting stamp has torn away at the fold.
 latches|shuttered cabinet|A row of metal bolts holds the shutter down.|I pulled down the file shutter and checked the bolts.|The shutter rolls up from a row of filing trays.|A sketch records which bolts move together.
-relay|document lift|A crank is fixed to the frame. The shaft lies in pieces above a cage marked “Returns”.|I put the papers on the document lift for collection.|The little lift rises to the hatch with its return tray.|The maintenance copy shows the two fixed ends of the drive shaft.
+relay|document lift|A crank is fixed to the frame. The shaft lies in pieces above a cage marked “Returns”.|I put the papers on the document lift for collection.|The returns cage rises level with the hatch.|The maintenance copy shows the two fixed ends of the drive shaft.
 tubes|message capsule|A capsule waits in the sender. The small lengths of tube turn on pins.|I rolled the papers into a message capsule.|A capsule drops into the padded cup. The paper inside uncurls.|The post clerk printed the collar of the capsule on the receipt.
 braid|cord-bound portfolio|Long cords run through a row of brass eyelets.|I laced a cloth cover around the papers.|The cords slacken and the two covers fall apart.|A short piece of the lacing was saved with the cloth sample.
 sorter|sorting tray|A sprung lid sits over the output tray.|I put the papers through the sorting chute.|The last piece tips the lid off the returns tray.|The sorting office kept a carbon of the dispatch.
@@ -125,7 +125,7 @@ function noteFor(s,e,job){
       'I kept '+o+' in the file for the '+fixture+'.';
     return (job.inbox.length===2?'Both receipts agree. ':'')+destination+' '+why.end;
   }
-  return receiving+body+(e.i===1&&e.master&&job.mode!=='split'?' Our receipt was on the '+s.venue.stock+'.':'');
+  return receiving+body+(e.i===1&&e.master&&job.mode!=='split'?' The first slip was on the '+s.venue.stock+'.':'');
 }
 
 const vault=new Set(['imprint','register','ring','cupboard','split','ward','hollow','dust','toolkit','slide','rake','slider',

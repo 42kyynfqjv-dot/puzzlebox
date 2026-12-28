@@ -133,3 +133,34 @@
   .sorts .device{font-size:10px}.work .opt{padding-inline:4px}
   .device{font-size:11px}.filing.plan-grid .map-room{font-size:12px;padding:4px}
 }
+
+/* The public face of the sender's receipts and the three fittings. */
+.receipt .slip-back{padding:13px 16px;gap:7px;line-height:1.4}
+.receipt .slip-back strong+span+strong{border-top:1px solid #c3ab7f;padding-top:8px}
+.inscription{margin:2px 1px 11px;font:470 15px/1.38 var(--serif);color:#51432d}
+.cast-side{display:block;font-weight:650;font-size:12px;line-height:1.3;text-align:center}
+.joint-pair{display:flex;gap:4px;justify-content:center}
+.joint-pair svg{width:17px;height:17px}
+.fact.key-cast{background:linear-gradient(180deg,#edd1a0 48%,#ba9763 49%,#fbebc9 50%);padding:8px 14px;flex-basis:100%}
+.key-cast>svg{display:block;width:100%;height:112px;margin:auto}
+.gauge{display:flex;align-items:center;justify-content:space-between;text-transform:uppercase;letter-spacing:.09em;font-weight:750;font-size:11px;color:#603e22}
+.blades{justify-content:space-evenly;gap:6px}
+.blades span:last-child{color:#154f51}
+.prop-split .opt{min-height:82px;padding:7px 5px}
+.prop-split .blade{height:52px}
+.contact-print{background:linear-gradient(112deg,#fff8df,#ebddbf);box-shadow:0 1px 2px #50301328;flex-basis:100%;padding:8px}
+.stamps{display:flex;justify-content:space-between;background:#563f2c;box-shadow:inset 0 0 0 1px #342619;gap:2px;padding:4px;margin:0 0 5px}
+.stamps span{flex:1;display:grid;justify-items:center;min-width:0;padding:3px 0;color:#382f26;background:linear-gradient(105deg,#b59a77,#ead5b2 55%,#b7a385);border-radius:2px}
+.stamps svg{width:29px;height:29px}
+.stamps b{font-size:12px;font-weight:720;line-height:1.33}
+.margin-note{font:500 15px/1.25 var(--serif);color:#493522}
+.prop-sight:has(.contact-print) .answer-grid{background:#583b27;border:4px solid #583b27;gap:2px}
+.prop-sight:has(.contact-print) .square-cell{background:linear-gradient(100deg,#ebc383,#f7d899 50%,#e6bd80);box-shadow:inset 0 0 0 2px #a96632,inset 0 0 0 3px #f9e1a9;border-radius:3px;display:grid;align-content:center;justify-items:center;gap:3px;color:#432713}
+.prop-sight:has(.contact-print) .square-cell.on{background:#1b5350;color:white}
+.prop-sight:has(.contact-print) .square-cell:after{content:"";border:1px solid #663c1b;background:#ce994a;width:36%;height:4px;border-radius:2px;box-shadow:0 1px 1px #6c401b77}
+.prop-docket .directions{flex-wrap:wrap}
+@media(max-width:400px){.stamps b{font-size:11px}.stamps svg{height:25px}.key-cast>svg{height:100px}}
+.fact.key-cast.wax-only{background:linear-gradient(150deg,#f9e7b5,#e9c088)}
+.wax-only>svg{height:70px}
+.prop-relay .opt .rank{right:-4px;top:-8px}
+.receipt .slip-back small:first-child{letter-spacing:.12em;text-transform:uppercase;color:#754a21}
