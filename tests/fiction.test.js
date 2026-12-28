@@ -22,6 +22,9 @@ import {venues as old} from '../engine/catalog.js';
 import {venues} from '../engine/second/catalog.js';
 import {brief,story,observation} from '../public/chapters.js';
 import {rehearsals} from '../engine/fiction/rehearsals.js';
+import {fittings,counterView} from '../engine/fiction/fittings.js';
+import {counter} from '../engine/third/service.js';
+import {desks} from '../engine/second/handling.js';
 import {examine,finale} from '../public/desk.js';
 import {replay} from './explorer.js';
 
@@ -289,6 +292,37 @@ test('the first witness varies by incident, parcel route and occasion even with 
     assert(samples[method]>=16);
     assert(group.size/samples[method]>.75,method+' first witnesses recur too often');
   }
+});
+
+test('portable fittings carry their own context and never replace material evidence',()=>{
+  assert.equal(fittings.size,30);
+  for(const [mode,caption] of fittings){
+    const original=counter(mode,desks).appearance;
+    assert(original);
+    assert.doesNotMatch(caption,guide);
+    assert.doesNotMatch(caption,pg);
+    const s={focus:'first',world:{puzzles:[{id:'first'}],history:{events:[{work:{mode}}]}}};
+    const extra=' A shelf rests on brackets.';
+    const before={config:{v:'3'},focus:{cut:{cuts:[1,0]},detail:original+extra}};
+    const mounted={config:{v:'3'},focus:{board:{mode,inscription:original+extra,facts:['first','second']}}};
+    assert.deepEqual(counterView(s,before),{...before,focus:{...before.focus,detail:caption+extra}});
+    assert.deepEqual(counterView(s,mounted),{...mounted,focus:{board:{...mounted.focus.board,inscription:caption+extra}}});
+    assert.equal(before.focus.detail,original+extra);
+    assert.equal(mounted.focus.board.inscription,original+extra);
+    const previous={...mounted,config:{v:'2'}};
+    assert.equal(counterView(s,previous),previous);
+  }
+  const g=begin(generate({...base,level:'gentle',length:'short',venue:undefined,
+    kinds:['objects','paper','logic'],seed:'LATE-TEA'}));
+  let dinner=0;
+  replay(view(g),data=>illustrate(g,play(g,data)),(_,response)=>{
+    const f=response.game?.focus;
+    if(!f||f.name!=='Place settings'||f.leaf)return;
+    assert.equal(g.world.rooms[g.location].name,'Ice Store');
+    assert.match(f.detail||f.board?.inscription,/wallet stamped “Staff meals”/);
+    dinner++;
+  });
+  assert(dinner>0);
 });
 
 test('rehearsal notices are standalone for every stage and travelling role',()=>{

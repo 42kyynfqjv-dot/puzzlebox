@@ -6,6 +6,7 @@ import {legends} from './legends.js';
 import {guests} from './guests.js';
 import {papers} from './papers.js';
 import {aside} from './objects.js';
+import {counterView} from './fittings.js';
 import {conversation} from './conversation.js';
 import {occasion} from './occasions.js';
 import {rehearsal} from './rehearsals.js';
@@ -88,6 +89,8 @@ export function published(s){
 // rereading. An older browser can ignore this sibling of game. A client
 // may not supply a page number, a voice or an ending to this projection.
 export function illustrate(s,response){
+  const game=counterView(s,response.game);
+  if(game!==response.game)response={...response,game};
   const detail=aside(s,response.game);
   if(detail)response={...response,aside:detail};
   if(response.event&&!['resume','opened','journal','recover'].includes(response.event.type))return response;
