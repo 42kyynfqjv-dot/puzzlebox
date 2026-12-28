@@ -81,7 +81,8 @@ export function published(s){
   const {arrival,coda}=script.call;
   const incident=situation(w,script.call);
   const pages=[...s.solved].map((id,i)=>page(s,id,i,script)).filter(Boolean);
-  return {arrival,...(incident?{incident}:{}),pages,...(s.closed?{coda}:{})};
+  const recap=pages.length&&script.call.incident?w.setting.intro:null;
+  return {arrival,...(incident?{incident}:{}),...(recap?{recap}:{}),pages,...(s.closed?{coda}:{})};
 }
 
 // Only send the pages on entry, at a new discovery or when explicitly

@@ -10,8 +10,11 @@ const date=f=>`<div class="eyebrow">${esc(f.date)}<span> · ${esc(f.place)}</spa
 export function brief(game){
   const {case:f,story:s}=game;
   if(!s)return date(f)+'<h2>'+esc(f.title)+'</h2><p>'+esc(f.intro)+'</p>';
+  // When the full opening tucks away, use the original short public
+  // scene. A line spoken in the opening can depend on the preceding speaker.
+  const situation=s.recap||s.incident||f.intro;
   return `<div class="story-meta">${date(f)}${read()}</div>
-    <h2>${esc(f.title)}</h2>${!s.pages.length?lead(s.arrival):''}${reading(s.incident||f.intro)}`;
+    <h2>${esc(f.title)}</h2>${!s.pages.length?lead(s.arrival):''}${reading(situation)}`;
 }
 function fragment(page){
   const {note,prose}=page;
@@ -35,7 +38,7 @@ export function story(game){
     <div class="chapter-view">${plate(f.family,'story',f.site)}</div>
     ${date(f)}<h3>${esc(f.venue)}</h3>${lead(s.arrival)}${reading(s.incident||f.intro)}
     ${s.pages.map(fragment).join('')}
-    ${s.coda&&e?ornament+reading(e.returnText)+reading(s.coda):''}
+    ${s.coda&&e?ornament+reading(e.explanation)+reading(e.returnText)+reading(s.coda):''}
   </article>`;
   return frame(esc(f.title),body,{style:'chapter-sheet'});
 }

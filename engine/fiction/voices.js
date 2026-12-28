@@ -3,46 +3,68 @@ import {random} from '../random.js';
 // The cause and the route are separate. A filed order may have travelled
 // while a bulky exhibit stayed put. The runner can describe the disruption
 // without volunteering the contents, destination or location of any object.
-const causes={
+// This is the reason the messenger had to make a round. A person
+// carrying a piece of paper cannot describe handling the goods.
+const handling={
   cleaning:[
-    '“We made a beautiful job of clearing the shelves for the cleaners,” says ~. “We could have done a better job of putting things back.”',
-    '~ pulls an enormous feather duster from under one arm. “The shelves had to be empty before they’d start. We ran out of tables.”'],
+    '“We cleared the shelves for the cleaners,” says ~. “I carried the parcels round while they scrubbed. You can still smell the soap on them.”',
+    '“The cleaners wanted bare shelves,” ~ says. “We put everything in store. By the time I came on duty I could have fitted the lot in my pocket. All paper.”'],
   rain:[
-    '“It rained indoors this morning,” says ~. “We’d a choice between saving the display and catching the water. I let the floor have it.”',
-    'A wet cuff, a light squeeze, a little run of drops. “The window leaks,” ~ says. “We got most of it away in time.”'],
+    '“Rain came straight in at the window,” ~ says. “I had a parcel under each arm and somebody holding the door with a foot.”',
+    '“The window let the rain in,” says ~. “Everything went into dry storage while I fetched a bucket. When I got back there were only receipts.”'],
   sun:[
-    '“Lovely light for reading,” says ~. “Terrible for anything you want to keep.” They had to move the display out of the sun.',
-    '~ holds a palm against the glass. “Feel that? It was twice as hot this morning. We got everything under cover.”'],
+    '“The display was baking in that window,” ~ says. “We carried everything away. You could feel the heat through the wrapping.”',
+    '“The sun came straight through the glass,” says ~. “They put everything in store. I came in for a parcel and came away with a bit of paper.”'],
   paint:[
-    '“The painters were early,” ~ says. There’s fresh paint on the elbow of a coat. “Nobody else was.”',
-    '~ says the painters arrived just as the staff were setting things out. “We picked it all up again. I’m fairly sure we still have a counter.”'],
+    '“The painters were early,” ~ says, examining a fresh streak of cream on a sleeve. “Everybody with a free hand had something to carry.”',
+    '“The painters were early,” says ~. “We put everything into store. I spent the rest of the morning collecting signatures to get it back.”'],
   crowd:[
-    '“We’d barely begun to set up when they came in,” says ~. “Somebody even queued up behind me. I was moving things out of the way.”',
-    'The first visitors were early. “We were still shifting things,” ~ says. “Half the crowd thought that was the show.”'],
+    '“The first visitors arrived while we were still setting up,” says ~. “I had to carry things over my head. Everybody wanted a look.”',
+    '“The crowd came in half an hour early,” says ~. “The staff put everything away. There was a queue for things I could barely get a receipt for.”'],
   measure:[
-    '~ opens a folding rule. “They took the whole lot off the shelves to measure up. Know when we got the first order for something?” The rule snaps shut.',
-    '“It was easy to take everything down,” says ~. “We had all the time in the world while the carpenter measured. Then the doors opened.”'],
+    '“We had to clear the shelves for measuring,” says ~. “I was going round with my arms full and the carpenter was still asking me to hold one end.”',
+    '“They put everything in store while the carpenter measured up,” says ~. “The carpenter finished in ten minutes. We’re still getting signatures.”'],
   repair:[
-    '“First the board moved. Then everything on top moved.” ~ holds two hands out, palms up. “Glad I was standing there.”',
-    '~ says a loose board put the display out of action. “I took one end, the carpenter took the other. Neither of us could put it down.”'],
+    '“First the board moved. Then everything on top moved.” ~ spreads both hands. “Caught most of it. Spent the morning carrying it round.”',
+    '“A loose board,” says ~. “Everything went into store while they fixed the shelf. All I had to carry was the paperwork.”'],
   packing:[
-    '“Two loads came in on one cart,” ~ says. “I had an armful for each. Then somebody shook my hand.”',
-    '~ remembers the cart that came this morning. “Two lots of goods, one driver and a horse that would rather be somewhere else.”']
+    '“Two deliveries came on one cart,” ~ says. “I had an armful for each. Then somebody asked me to sign for them.”',
+    '“Two deliveries on one cart,” says ~. “They put everything away to keep the orders separate. Somebody sat me down with a stack of receipts.”']
 };
 const reserves=new Map([
   ['The evening team had put the display stock under cover for the night.',[
     '“The evening shift put the whole display away,” ~ says. “I’ve been signing things out since breakfast.”',
-    '~ describes the evening shift with some admiration. “Never left so much as a drawing pin out overnight.”']],
+    '~ shakes an ink-stained hand. “The evening shift puts everything away. Guess who has to get permission to bring it out again.”']],
   ['Two shifts had used the same shelves. The late team signed everything into store.',[
     '“Both shifts wanted the same shelves,” ~ explains. “In the end the late shift sent everything back to stores.”',
     '~ sighs. “Two shifts. One set of shelves. I got a whole book of receipts out of it.”']],
   ['The labels were taken off for cleaning at closing time.',[
-    '“They took the labels off for cleaning last night,” says ~. “Absolutely gleaming, every single one of them.”',
-    '~ lets out a sigh. “Closing time yesterday, somebody had a wonderful idea. Take all the labels off and give them a wash.”']],
+    '“They took the labels off for cleaning last night,” says ~. “Getting them back on the right parcels has taken all day.”',
+    '~ lets out a sigh. “They took the labels off for cleaning. Now I need permission in writing before a single thing comes out.”']],
   ['Everything from the display had to be signed out again after the stocktake.',[
     '~ flexes an ink-stained hand. “Stocktake last night. Everything has to be signed out again. I can write my name with my eyes shut.”',
     '“We counted the display stock last night,” ~ says. “We’ve spent today getting permission to take it all out again.”']]
 ]);
+// These lines accompany a signed copy and can only describe
+// public stakes. No names of candidates, destinations or actual answers.
+const requests={
+  loan:['“The lender was promised a receipt,” says ~. “I’m meant to deliver it. So far all I’ve taken back is an apology.”',
+    '“I’ll take the receipt back myself,” ~ says. “The lender’s asked twice. I’m getting rather good at promising.”'],
+  proof:['“The printer telephoned to ask for my best time,” says ~. “Six minutes there on the bicycle. Five if the wind’s right.”',
+    '“I’m meant to deliver the final copy,” ~ says. “They’ve kept my place in the queue. The queue is getting longer.”'],
+  voucher:['“They asked me to vouch for the order,” says ~. “I’ve been bringing messages about it all week. Apparently that doesn’t count.”',
+    '“I take the orders out and bring the receipts back,” ~ says. “I’ve never had quite so much interest in the return journey.”'],
+  invitation:['~ takes a peep at the door. “We can’t keep the guests standing there. Someone’s offering to go straight home and fetch a chair.”',
+    '“I’ve been asking people to wait,” says ~. “If we keep this up we’ll have a full house on the doorstep.”'],
+  circuit:['“The electrician asked me to bring a list,” ~ says. “I’m a bit short of particulars.”',
+    '“We’ve got spares,” says ~. “I think I’ve carried every size they make. We just need a proper report.”'],
+  credit:['“I asked who’d helped with the cost,” says ~. “Everybody’s suddenly very interested in the ceiling.”',
+    '“I was meant to deliver two thank-you notes,” ~ says. “What do you put on the outside? To whom it may concern?”'],
+  chain:['“Everybody remembers signing,” ~ tells you. “It’s remembering who was there before them that’s proving tricky.”',
+    '“I brought the book in when it was empty,” ~ says. “By the time I got back everybody had signed.”'],
+  relief:['~ has been asking about the end of the shift. “They can tell me what time they went home down to the minute. I’m still short of a name.”',
+    '“You wouldn’t believe how often they changed places,” says ~. “I’d go and fetch the tea and have to ask all over again.”']
+};
 const complications={
   ink:'~ holds out a hand stained with ink. “We’ve been turning pages a little too quickly today.”',
   rain:'“The window let the rain in,” ~ says. “For about five minutes every dry handkerchief in the place was on loan.”',
@@ -130,11 +152,12 @@ export function testimony(w){
   }
   if(h.cargo){
     const m=h.cargo.method;
-    const pool=m==='reserve'?reserves.get(i.cause):causes[i.id.slice(6)];
-    if(!pool)throw Error('No account of the move');
-    return testimony(r.pick(pool),r.pick(customs[m]));
+    const move=m==='reserve'?r.pick(reserves.get(i.cause)):handling[i.id.slice(6)]?.[m==='carry'?0:1];
+    if(!move)throw Error('No account of the move');
+    return testimony(move,r.pick(customs[m]));
   }
-  return testimony(complications[i.id]||r.pick(errands),r.pick(practice));
+  const line=i.id.startsWith('local-')||r.chance(.72)?r.pick(requests[s.story]):complications[i.id];
+  return testimony(line||r.pick(errands),r.pick(practice));
 }
 
 // Never make a witness statement out of an unpublished or future note.
@@ -142,7 +165,14 @@ export function testimony(w){
 export function excerpt(w,e){
   if(w.config.v==='1')return;
   const s=w.setting;
-  const copy=!e.i?s.incident.start:e.i===1?s.mission?.observation:e.work?.seen;
+  if(e.work?.final)return;
+  let copy=!e.i?s.incident.start:e.i===1?s.mission?.observation:e.work?.seen;
+  if(!copy&&e.work&&(!s.mission||e.work.prior||e.work.inbox.length>1)){
+    // The first signed sentence describes the discovered handover. Keep
+    // the rest in the journal, including the physical signs on receipts.
+    const sentence=e.summary.quote.match(/^[^.!?]+[.!?]/)?.[0];
+    if(sentence&&sentence.length<=118)copy=sentence;
+  }
   if(!copy||!e.summary.quote.startsWith(copy))return;
   return {by:e.actor,at:e.summary.time,words:copy};
 }
