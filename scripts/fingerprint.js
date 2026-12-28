@@ -87,7 +87,7 @@ export function chronology(w) {
     if(!names.has(i)) names.set(i,names.size);
     return names.get(i);
   }
-  if(w.config.v==='2'){
+  if(w.config.v!=='1'){
     // No venue, handwriting, names, incidental details or times. References
     // to earlier entries retain causal order. Canonicalise rooms by visit.
     return digest(JSON.stringify([

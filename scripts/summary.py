@@ -7,8 +7,9 @@ import sys
 import os
 
 root = Path(os.getenv('REPORT_DIR',Path(__file__).resolve().parent.parent/'reports'))
-suffix = '' if '--legacy' in sys.argv else '-v2'
-rows = list(DictReader((root / ('fingerprints'+suffix+'.csv')).read_text().splitlines()))
+suffix = '' if '--legacy' in sys.argv else '-v2' if '--v2' in sys.argv else '-v3'
+parts = sorted(root.glob('fingerprints'+suffix+'-*.csv')) if suffix else [root/'fingerprints.csv']
+rows = [r for p in parts for r in DictReader(p.read_text().splitlines())]
 audit = json.loads((root / ('audit'+suffix+'.json')).read_text())
 n = len(rows)
 assert n == len({r['seed'] for r in rows}) == audit['jobs']

@@ -16,7 +16,7 @@ const path={
   Wren:'M2 13L8 14Q11 8 14 6Q19 4 20 9L23 11L19 12Q17 21 7 18L3 21L6 16Z M10 14L14 12M16 9h.4',
   Pear:'M12 7C6 7 10 10 5 14C-3 25 26 25 19 14C15 10 18 7 12 7ZM12 7Q10 1 5 2Q6 6 12 7Q13 3 18 2'
 };
-const mark=(name,label=true)=>`<span class="device" ${label?'':'role="img" aria-label="'+esc(name)+'"'}><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${path[name]}"/></svg>${label?esc(name):''}</span>`;
+export const mark=(name,label=true)=>`<span class="device" ${label?'':'role="img" aria-label="'+esc(name)+'"'}><svg aria-hidden="true" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" stroke-linecap="round" fill="none"><path d="${path[name]}"/></svg>${label?esc(name):''}</span>`;
 const rep=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const dirs=['North','East','South','West'];
 const tag=(q,body,style='')=>`<div class="fact ${style}"><span class="micro">${q}</span>${body}</div>`;

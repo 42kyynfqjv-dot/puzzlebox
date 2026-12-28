@@ -1,4 +1,9 @@
 import {handling,returnSlips} from './handling.js';
+import {prepare,passage} from '../third/journey.js';
+import {seat} from '../third/service.js';
+import {rotating} from '../third/deal.js';
+import {assortment} from '../third/stock.js';
+import {packet} from '../third/tables.js';
 import {random,range} from '../random.js';
 import {count,LEVELS} from '../settings.js';
 import {categories,dependencies} from '../layout.js';
@@ -89,6 +94,7 @@ const packets={
   'contents tare':'Packing list', 'alignment codedLabel':'Tag with brass tab'
 };
 function packaging(facts){
+  if(facts[0].t==='field')return packet(facts);
   const tags=[...new Set(facts.map(q=>q.t))].sort();
   const label=tags.length===1?field[tags[0]]:packets[tags.join(' ')];
   if(!label)throw Error('Unidentified find '+tags.join(' '));
@@ -152,14 +158,20 @@ function furnishCase(r,s,h,plan,graph,kinds,assignments,d,key){
 export function second(config,key,base){
   const r=random(key+'/building'),d=LEVELS.indexOf(config.level),n=count(config);
   const graph=dependencies(r,n,d);
-  const plan=arrange(r,siteFor(config),graph,d);
+  const third=config.v==='3';
+  const s=third?prepare(config,key,d,config.kinds.includes('logic')):null;
+  const plan=arrange(r,third?s.venue:siteFor(config),graph,d);
   const spread=random(key+'/spread'),kinds=categories(spread,config.kinds,n);
   const last=kinds.lastIndexOf('logic');
-  if(last!==-1)[kinds[n-1],kinds[last]]=[kinds[last],kinds[n-1]];
-  const story=random(key+'/story'),setting=commission(story,siteFor(config),d,last!==-1);
-  const history=simulate(story,setting,plan,graph);
-  const assignments=rack(spread,workshops(base),setting,kinds,plan);
-  handling(setting,history,plan,assignments,kinds);
+  if(last!==-1&&!s?.mission)[kinds[n-1],kinds[last]]=[kinds[last],kinds[n-1]];
+  const story=random(key+'/story'),setting=s||commission(story,siteFor(config),d,last!==-1);
+  const history=third?passage(config,key,setting,plan,graph):simulate(story,setting,plan,graph);
+  const assignments=third?assortment(spread,config,kinds,workshops(base)):rack(spread,workshops(base),setting,kinds,plan);
+  if(third&&last!==-1&&!setting.mission)
+    assignments[n-1]={mode:setting.story,make:finales[setting.story],variant:0};
+  if(third)seat(assignments,kinds,plan,setting,rotating(config)&&n===10&&config.kinds.length===1);
+  handling(setting,history,plan,assignments,kinds,third);
   const world=furnishCase(random(key+'/props'),setting,history,plan,graph,kinds,assignments,d,key);
-  return returnSlips({config,setting,history,...world,goal:n-1});
+  const result={config,setting,history,...world,goal:n-1};
+  return returnSlips(result);
 }

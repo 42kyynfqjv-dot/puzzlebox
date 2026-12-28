@@ -17,7 +17,7 @@ import {generate} from '../engine/generate.js';
 import {solve} from '../engine/solve.js';
 
 const ids=set=>[...set].sort().join('.');
-const suffix=v=>v==='2'?'-v2':'';
+const suffix=v=>v==='1'?'':'-v'+v;
 function visit(config){
   const initial=begin(generate(config)),w=initial.world;
   const frontier=new Map(),bySolved=new Map(),papers=new Map(),choices=new Map();
@@ -93,7 +93,7 @@ function visit(config){
           let b=found.board;
           if(b.mode==='rake'){
             for(let side=0;side<4;side++)b=act(attempt,'sample',{id,index:-1,side}).game.focus.board;
-          }else if(['dust','hollow'].includes(b.mode)){
+          }else if(['dust','hollow','powder','lining'].includes(b.mode)){
             for(let index=0;index<b.options.length;index++)b=act(attempt,'sample',{id,index}).game.focus.board;
           }
           if(!choices.has(id)){
@@ -140,9 +140,10 @@ function visit(config){
 const quick=process.argv.includes('--quick');
 const limit=Number(process.env.LIMIT)||0;
 const dir=process.env.REPORT_DIR||'reports';
-for(const v of (process.env.EDITION?[process.env.EDITION]:['1','2'])){
-  assert(['1','2'].includes(v));
-  const lines=readFileSync(dir+'/fingerprints'+suffix(v)+'.csv','utf8').trim().split('\n').slice(1);
+for(const v of (process.env.EDITION?[process.env.EDITION]:['1','2','3'])){
+  assert(['1','2','3'].includes(v));
+  const files=v==='1'?['']:Array.from({length:6},(_,i)=>'-'+String(i+1).padStart(2,'0'));
+  const lines=files.flatMap(n=>readFileSync(dir+'/fingerprints'+suffix(v)+n+'.csv','utf8').trim().split('\n').slice(1));
   const summary={edition:v,games:0,maxStates:0};
   for(const [i,line] of lines.entries()){
     if(quick&&i%47)continue;

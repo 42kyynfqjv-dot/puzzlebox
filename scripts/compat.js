@@ -2,7 +2,7 @@
 // The two histories may contain different prose. Restoration depends on
 // stable internal IDs, aliases, seams, sample slots and accepted inputs.
 import assert from 'node:assert/strict';
-import {readFileSync} from 'node:fs';
+import {readFileSync,readdirSync} from 'node:fs';
 import {resolve} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {generate} from '../engine/generate.js';
@@ -15,7 +15,9 @@ const {generate:old}=await import(source('generate'));
 const {begin:legacy}=await import(source('quiet'));
 assert(old!==generate,'Choose another checkout');
 const inputs=[{v:'2',seed:'9055C704B6',kinds:['keys','maps','order'],level:'classic',length:'regular'}];
-for(const line of readFileSync(dir+'/fingerprints-v2.csv','utf8').trim().split('\n').slice(1)){
+const chunks=readdirSync(dir).filter(path=>/^fingerprints-v2-\d+\.csv$/.test(path)).sort();
+if(!chunks.length)chunks.push('fingerprints-v2.csv');
+for(const chunk of chunks)for(const line of readFileSync(resolve(dir,chunk),'utf8').trim().split('\n').slice(1)){
   const [seed,,level,length,kinds,,,,,,,,,venue]=line.split(',');
   inputs.push({v:'2',seed,level,length,kinds:kinds.split('+'),...(venue?{venue}:{})});
 }

@@ -11,7 +11,7 @@ import {generate} from '../engine/generate.js';
 import {KINDS} from '../engine/settings.js';
 import {playOverHTTP} from '../tests/player.js';
 
-const edition=process.argv.includes('--legacy')?'1':'2';
+const edition=process.argv.includes('--legacy')?'1':process.argv.includes('--v2')?'2':'3';
 const kinds=Object.keys(KINDS);
 const quant=(ms,p)=>ms[Math.ceil(ms.length*p)-1];
 const round=n=>Math.round(1000*n)/1000;
@@ -125,6 +125,6 @@ if(process.argv.includes('--server')) {
   console.log(json);
   if(process.argv.includes('--save')) {
     mkdirSync('reports',{recursive:true});
-    writeFileSync('reports/benchmark'+(edition==='1'?'':'-v2')+'.json',json+'\n');
+    writeFileSync('reports/benchmark'+(edition==='1'?'':'-v'+edition)+'.json',json+'\n');
   }
 }

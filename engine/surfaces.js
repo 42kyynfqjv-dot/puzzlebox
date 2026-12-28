@@ -1,3 +1,4 @@
+import {fieldFace} from './third/tables.js';
 import {random,range} from './random.js';
 import {venueById} from './second/catalog.js';
 
@@ -76,6 +77,7 @@ const ink=['indigo','russet','moss','umber','slate'];
 // sheet can share the same binding, seal or bank of filing pins.
 function material(p,r){
   const mode=p.board.mode;
+  if(fieldFace(mode)&&p.board.kind==='keys')return 'brass';
   if(['relay','tubes','wheel','ward','split','imprint','ring','register','cupboard','latches','toolkit'].includes(mode))
     return 'brass';
   if(['braid','ribbon','hooks','panorama','postcard','sight','table'].includes(mode))return 'sewn';
@@ -118,8 +120,8 @@ export function exhibits(w){
     const ids=[...a.spots],names=new Set();
     ids.forEach(id=>{
       const p=w.puzzles.find(x=>x.id===id);
-      const [skin,root,detail]=p?objects[p.board.mode]:props.pop()||r.pick(loose);
-      let name=w.config.v==='2'&&p?.board.mode==='sight'?'Flat archive':root;
+      const [skin,root,detail]=p?objects[p.board.mode]||fieldFace(p.board.mode):props.pop()||r.pick(loose);
+      let name=w.config.v!=='1'&&p?.board.mode==='sight'?'Flat archive':root;
       if(names.has(name))name=root+' on the left';
       if(names.has(name))name=root+' on the right';
       names.add(name);insert(id,{name,skin,detail});

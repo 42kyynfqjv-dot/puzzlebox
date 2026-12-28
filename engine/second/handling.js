@@ -1,6 +1,9 @@
 // Physical functions of the fittings. A receipt is the part kept by the
 // sender. The original and supporting papers move in the other direction.
 // None of these entries may refer to the future contents of the fitting.
+import {assignStation,recovery,sources as custodyFiles} from '../third/dispatch.js';
+import {counter,bays} from '../third/service.js';
+
 const shop=`
 imprint|banded case|A faint line of wax borders the keyhole.|I locked the papers in the banded case.|The lock clicks. A pocket opens in the lining.|A print records the blade of a borrowed key. Some of the marks have faded.
 register|reserve cupboard|The brass plate reads “Duplicate keys”.|I put the papers in the reserve cupboard while the key was copied.|A little tray slides forward from the back of the cupboard.|A clerk described the spare in the margin of the key register.
@@ -113,13 +116,13 @@ const sources={
 function papersFor(s,h,e){
   const receipts=e.incoming.map(n=>{
     const trip=h.trips[n],issuer=h.events[trip.from];
-    if(trip.kind==='original')return fileName(s);
+    if(trip.kind==='original')return h.cargo?.label||fileName(s);
     return issuer.master?'check copy':issuer.work.document;
   });
-  if(e.master)return {document:fileName(s),receipts};
+  if(e.master)return {document:h.cargo?.label||fileName(s),receipts};
   if(receipts.length)return {document:receipts.length===1?receipts[0]:'comparison slip',receipts};
   const rank=h.events.slice(1,e.i).filter(p=>!p.incoming.length).length;
-  const list=sources[s.story];
+  const list=s.mission?custodyFiles(s):sources[s.story];
   const document=list[(s.venue.id.length+Number(s.date.slice(-2))+rank)%list.length];
   return {document,receipts,prior:true};
 }
@@ -202,20 +205,27 @@ function stampFor(e,job){
 
 // The job is chosen before the case is furnished. The same schedule drives
 // the bench inscription, the signed entry and the return pockets below.
-export function handling(s,h,plan,assignments,kinds){
-  if(s.mission)return;
+export function handling(s,h,plan,assignments,kinds,third=false){
   for(const e of h.events){
-    const mode=assignments[e.i].mode,task=desks.get(mode);
+    const mode=assignments[e.i].mode,task=third?counter(mode,desks):desks.get(mode);
     if(!task){
       throw Error('No physical function for '+mode);
     }
-    const job={mode,kind:kinds[e.i],fixture:task.fixture,note:task.note,vault:vault.has(mode),
+    const job={mode,kind:kinds[e.i],fixture:task.fixture,note:task.note||task.work+' I kept the papers with the signed entry.',vault:vault.has(mode)||(third&&bays.has(mode)),
       look:plan.rooms[e.room].look,final:e.i===h.events.length-1,
       inbox:[...e.incoming],outbox:h.trips.flatMap((t,j)=>t.from===e.i?[j]:[]),
       pass:plan.rooms.some(room=>room.pass===e.i)};
     Object.assign(job,papersFor(s,h,e));
     job.caption=stampFor(e,job);
-    job.entry=noteFor(s,e,job);
+    if(third)assignStation(s,h,e,job,desks);
+    if(!s.mission){
+      job.entry=noteFor(s,e,job);
+      if(third&&job.final&&['relay','tubes','sweep'].includes(mode)){
+        const slot={relay:'It jammed in the hand lift below the desk.',tubes:'The capsule jammed in the postal model.',sweep:'It slipped under the floor model.'};
+        job.entry='I left the '+fileName(s)+' with the outgoing post. '+slot[mode]+' '+s.incident.end;
+      }
+    }
+    if(third)e.summary.quote=job.entry;
     e.work=job;
   }
 }
@@ -249,13 +259,12 @@ function writeSlip(mode,facts,e){
 
 export function returnSlips(w){
   const {rooms,puzzles,items,history:h,setting:s}=w;
-  if(s.mission)return w;
-  const file=fileName(s);
+  const third=w.config.v==='3',file=h.cargo?.label||fileName(s);
   let holder=null;
   for(const e of h.events){
     const job=e.work;
     if(!job)continue;
-    const p=puzzles[e.i],task=desks.get(p.board.mode);
+    const p=puzzles[e.i],task=third?counter(p.board.mode,desks):desks.get(p.board.mode);
     const pieces=p.need.map(k=>items.find(x=>x.id===k));
     const facts=[...p.local,...pieces.flatMap(x=>x.facts)];
     job.before=holder;
@@ -286,14 +295,14 @@ export function returnSlips(w){
     job.storage=job.final?'original':job.vault?'tray':'sleeve';
     job.contents=p.gives.map(k=>items.find(x=>x.id===k).id);
     e.summary.quote=job.entry;
-    if(job.mode==='tear'||job.mode==='carbon')writeSlip(job.mode,facts,e);
+    if(!third&&(job.mode==='tear'||job.mode==='carbon'))writeSlip(job.mode,facts,e);
     if(job.mode==='sight'){
       p.board.title='Flat archive';p.board.action='Open drawer';
       p.board.prompt='Two edge photographs of the same drawer, taken from outside the tray.';
       p.hints[0]='The top of the tray faces north. Each print faces into the tray.';
     }
     const open=task.opens;
-    const closing=job.final?
+    const closing=job.final&&s.mission?recovery(s,h.cargo,job):job.final?
       (job.vault?'Inside, the '+file+' is marked with '+s.incident.wrap+'.':'The matching file holds the '+file+'.'):
       job.pass?'A staff pass is clipped to the '+(job.outbox.length===1?'receipt.':'returns.'):
       job.outbox.length>1?e.actor+' kept the returns together.':

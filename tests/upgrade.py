@@ -136,6 +136,69 @@ def verify(previous):
                     assert press(p,'[data-do=submit]','try')['event']['type']=='opened'
                 p.close()
                 print(label,'restored same v2 game, bench, room, inventory and journal. Revision',baseline['revision'],flush=True)
+        # Keep both generations on the same device. Use the actual entry
+        # point and a second set of game actions, not a handcrafted save file.
+        link='/?v=3&seed=DEW-SALT&kinds=keys.maps.order&level=classic&length=short'
+        with run(ROOT,port,storage):
+            p=launch(link)
+            expect(p.locator('input[name=remember]')).not_to_be_checked()
+            press(p,'input[name=remember]')
+            new=press(p,'.generate','start')
+            assert new['game']['config']['v']=='3' and new['game']['remember']
+            assert p.evaluate("localStorage.getItem('puzzle:bookmark:3')")==new['token']
+            assert p.evaluate("localStorage.getItem('puzzle:bookmark')")==started['token']
+            press(p,'.objects [data-id="x323"]','inspect')
+            press(p,'[data-do=pick][data-index="2"]')
+            assert press(p,'[data-do=submit]','try')['event']['type']=='opened'
+            press(p,'[data-do=take][data-id="x596"]','take')
+            press(p,'dialog [data-do=close]','back')
+            press(p,'.dock [data-do=map]')
+            press(p,'[data-do=go][data-id="1"]','go')
+            frozen=press(p,'.objects [data-id="x733"]','inspect')['game']
+            assert frozen['rooms'][frozen['location']]['name']=='Crew Canteen'
+            assert frozen['inventory'][0]['id']=='x596' and frozen['focus']['name']=='Turning rack'
+            archived={f.name:f.read_bytes() for f in storage.glob('*.pm2')}
+            assert len(archived)==2
+            p.close()
+        def reopen():
+            p=launch()
+            press(p,'[data-do=resume]')
+            expect(p.locator('dialog [data-do=continue-case]')).to_have_count(2)
+            assert new['token'] not in p.content() and started['token'] not in p.content()
+            restored=press(p,'[data-do=continue-case][data-index="0"]','resume')
+            assert restored['game']==frozen
+            expect(p.locator('#sheet-title')).to_have_text('Turning rack')
+            return p
+        with run(ROOT,port,storage):
+            active=reopen()
+            print('New v3 process restored an entire game including the solved light table and current inspection.')
+        with run(previous,port,storage):
+            # A still-open tab can send its next move just as the service
+            # rolls back. An older server must not erase the newer bookmark.
+            with active.expect_response(lambda r:r.url.endswith('/api/play')) as event:
+                press(active,'dialog [data-do=close]')
+            assert event.value.status==404
+            expect(active.locator('dialog .notice')).to_contain_text('temporarily unavailable')
+            assert active.evaluate("localStorage.getItem('puzzle:bookmark:3')")==new['token']
+            active.close()
+            p=launch()
+            assert press(p,'[data-do=resume]','resume')['game']['config']==CONFIG
+            assert p.evaluate("localStorage.getItem('puzzle:bookmark:3')")==new['token']
+            assert {f.name:f.read_bytes() for f in storage.glob('*.pm2')}==archived
+            p.close()
+            print('Rollback read the earlier game. Both stored records and the v3 bookmark stayed intact.')
+        with run(ROOT,port,storage):
+            p=reopen()
+            press(p,'dialog [data-do=bag]')
+            press(p,'[data-do=read][data-id="x596"]','read')
+            press(p,'[data-do=place]','place')
+            press(p,'[data-do=pick][data-index="1"]')
+            assert press(p,'[data-do=submit]','try')['event']['type']=='opened'
+            history=press(p,'dialog [data-do=journal]','journal')
+            assert len(history['event']['leaves'])==2
+            assert any('pencil dot' in leaf['quote'] for leaf in history['event']['leaves'])
+            print('Re-upgrade restored v3 unchanged. Played a second puzzle and read both entries.')
+            p.close()
         assert not errors, errors
         browser.close()
         print('Upgrade, rollback, re-upgrade and further play verified. Ordinary save expired.')

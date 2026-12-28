@@ -9,8 +9,8 @@ import {playOverHTTP} from '../tests/player.js';
 import {fingerprints} from './fingerprint.js';
 import {venues} from '../engine/second/catalog.js';
 
-const v=process.argv.includes('--legacy')?'1':'2';
-const suffix=v==='1'?'':'-v2';
+const v=process.argv.includes('--legacy')?'1':process.argv.includes('--v2')?'2':'3';
+const suffix=v==='1'?'':'-v'+v;
 const out=process.env.REPORT_DIR||'reports';
 
 const kinds=Object.keys(KINDS);
@@ -25,7 +25,7 @@ const lengthKeys=Object.keys(LENGTHS);
 let sequence=0;
 const jobs=[];
 function add(k,level,length,cohort,venue) {
-  const seed=(v==='1'?'ARCHIVE-':'ALMANAC-')+String(++sequence).padStart(5,'0');
+  const seed=(v==='1'?'ARCHIVE-':v==='3'?'ANNUAL-':'ALMANAC-')+String(++sequence).padStart(5,'0');
   jobs.push({config:{v,kinds:k,level,length,seed,...(venue?{venue}:{})},cohort});
 }
 for (const level of LEVELS) for(const length of lengthKeys) {
@@ -36,7 +36,7 @@ for (const level of LEVELS) for(const length of lengthKeys) {
 }
 if(!quick) for(let i=0;i<1000;i++) add(kinds.slice(0,6),'classic','long','fixed');
 
-if(v==='2'&&!quick){
+if(v!=='1'&&!quick){
   // Full cross of buildings, difficulty, length, individual types and a mix.
   for(const [i,place] of venues.entries()) for(const level of LEVELS) for(const length of lengthKeys){
     for(const k of kinds)add([k],level,length,'venue',place.id);
@@ -61,7 +61,7 @@ function record(label,fp,analysis) {
 const report={edition:v,jobs:jobs.length,redraws:0,rerolledBoards:0,puzzles:0,modes:{},venues:{},storylines:{},incidents:{},
   repeats:{completed:0,sameStory:0,differentSolveOrder:0,calls:0},
   http:{completed:0,calls:0,bytes:0,found:0,moves:0},groups:{}};
-const lines=['seed,cohort,level,length,categories,states,branch_states,solve_orders,history,evidence,geography,mechanics,combined'+(v==='2'?',venue':'')];
+const lines=['seed,cohort,level,length,categories,states,branch_states,solve_orders,history,evidence,geography,mechanics,combined'+(v!=='1'?',venue':'')];
 let url,server;
 if (!structural) {
   server=app({maxGames:32,rateLimit:false,origin:''});
@@ -88,7 +88,7 @@ try {
       if(cohort==='strata') labels.push('types/'+config.kinds.join('+')+'/'+config.level+'/'+config.length);
       for(const label of labels) record(label,fp,analysis);
       lines.push([config.seed,cohort,config.level,config.length,config.kinds.join('+'),analysis.states,analysis.branchStates,analysis.orders,
-        ...metrics.map(k=>fp[k]),...(v==='2'?[config.venue||'']:[])].join(','));
+        ...metrics.map(k=>fp[k]),...(v!=='1'?[config.venue||'']:[])].join(','));
       if(!structural) {
         const replay=await playOverHTTP(url,config,i%2===0);
         report.http.completed++;
@@ -123,10 +123,19 @@ console.log(JSON.stringify({jobs:report.jobs,edition:v,puzzles:report.puzzles,re
 if(!quick&&!structural) {
   assert.equal(report.http.completed,jobs.length);
   assert.equal(report.repeats.sameStory,1000);
-  assert.equal(Object.keys(report.modes).length,v==='1'?36:49);
+  assert.equal(Object.keys(report.modes).length,v==='1'?36:v==='2'?49:108);
   assert.equal(Object.keys(report.venues).length,v==='1'?6:100);
   assert.equal(jobs.length,v==='1'?6175:14275);
   mkdirSync(out,{recursive:true});
   writeFileSync(out+'/audit'+suffix+'.json',JSON.stringify(report,null,2)+'\n');
-  writeFileSync(out+'/fingerprints'+suffix+'.csv',lines.join('\n')+'\n');
+}
+// --prepare writes only the matrix needed for the navigation checker.
+// It never reports a structural-only run as a completed HTTP audit.
+if(!quick&&(!structural||process.argv.includes('--prepare'))){
+  mkdirSync(out,{recursive:true});
+  if(v==='1')writeFileSync(out+'/fingerprints.csv',lines.join('\n')+'\n');
+  else for(let j=1,part=1;j<lines.length;j+=2400,part++){
+    const file=out+'/fingerprints'+suffix+'-'+String(part).padStart(2,'0')+'.csv';
+    writeFileSync(file,[lines[0],...lines.slice(j,j+2400)].join('\n')+'\n');
+  }
 }

@@ -90,6 +90,7 @@ export function app({
     function send(status,data,type='application/json; charset=utf-8',cache='no-store') {
       const payload=Buffer.isBuffer(data)?data:Buffer.from(JSON.stringify(data));
       const headers={...policy,'Content-Type':type,'Cache-Control':cache,'Content-Length':payload.byteLength};
+      if(req.method==='POST')headers['X-Puzzle-Edition']='3';
       if(status===429) headers['Retry-After']='5';
       if(status===413) headers.Connection='close';
       res.writeHead(status,headers);

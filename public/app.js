@@ -1,34 +1,12 @@
-import {cover,help,places,sharedCase,poster,sizes,plural} from './ui.js';
+import {bookmarks} from './bookmarks.js';
+import {frame,btn,esc,cover,help,places,sharedCase,poster,sizes,plural} from './ui.js';
 
+
+import {nextRoll} from './shuffle.js';
 
 const el=q=>document.querySelector(q),main=el('#app'),sheet=el('#sheet'),toast=el('#toast');
-const sessionKey='puzzle:tab',bookKey='puzzle:bookmark';
-let tab='',book='',token='',game=null,busy=false,controller=null,returnTo=null,timer,atlas,shared;
-const local=()=>{
-  try{
-    const t='puzzle:check';localStorage.setItem(t,'1');localStorage.removeItem(t);
-    book=localStorage.getItem(bookKey)||'';return true;
-  }catch{return false;}
-};
-const durable=local();
-try{tab=sessionStorage.getItem(sessionKey)||'';}catch{}
-function save(){
-  tab=token;
-  try{sessionStorage.setItem(sessionKey,tab);}catch{}
-  if(!game.remember)return;
-  try{localStorage.setItem(bookKey,token);book=token;}
-  catch{announce('This browser could not keep a bookmark. Keep this tab open.');}
-}
-function discard(id){
-  if(book===id){
-    book='';
-    try{if(localStorage.getItem(bookKey)===id)localStorage.removeItem(bookKey);}catch{}
-  }
-  if(tab===id){
-    tab='';
-    try{sessionStorage.removeItem(sessionKey);}catch{}
-  }
-}
+const saves=bookmarks();
+let token='',game=null,busy=false,controller=null,returnTo=null,timer,atlas,shared,choices=[];
 function clearNotice(){
   clearTimeout(timer);
   toast.classList.remove('show');
@@ -63,12 +41,16 @@ function hide(){
   if(returnTo?.isConnected)returnTo.focus({preventScroll:true});
   returnTo=null;
 }
-async function api(endpoint,data,bearer){
+async function api(endpoint,data,bearer,edition=game?.config.v){
   const headers={'Content-Type':'application/json'};
   if(bearer)headers['X-Case-Token']=bearer;
   const res=await fetch('/api/'+endpoint,{method:'POST',headers,body:JSON.stringify(data),cache:'no-store'});
   const result=await res.json();
-  if(!res.ok)throw Object.assign(new Error(result.error||'Check the connection.'),{status:res.status});
+  // A running client might briefly meet an older server during rollback.
+  // That server cannot distinguish a later format from an expired save.
+  if(res.status===404&&String(edition)==='3'&&!res.headers.has('X-Puzzle-Edition'))
+    throw Object.assign(new Error('This edition is temporarily unavailable. Try again later.'),{status:503});
+  if(!res.ok)throw Object.assign(new Error(result.error||'Check the connection.'),{status:res.status,bearer});
   return result;
 }
 function inputs(){
@@ -91,15 +73,16 @@ function home(reset=true,again=null){
     history.replaceState(null,'',location.pathname);
     shared=again;
   }
-  main.innerHTML=cover(shared,tab||book,atlas.venues,atlas.remember&&durable);
+  main.innerHTML=cover(shared,saves.list().length,atlas.venues,atlas.remember&&saves.available);
   count();window.scrollTo(0,0);
   document.title='The Puzzle Machine';
 }
-async function enter(result,id){
+async function enter(result,id,starting=false){
   const {playRoom}=await import('./playroom.js');
   controller?.stop();
   hide();
-  token=id;game=result.game;save();
+  token=id;game=result.game;
+  const stored=saves.save(game,id,starting);
   history.replaceState(null,'',location.pathname);
   controller=playRoom({
     main,sheet,show,hide,announce,home,get:()=>game,
@@ -108,19 +91,21 @@ async function enter(result,id){
       game=rsp.game;
       return rsp.event;
     },
-    forget:async()=>{await api('forget',{},token);discard(token);home();},
+    forget:async()=>{await api('forget',{},token);saves.discard(token);home();},
     start
   });
   controller.draw(true);
+  if(!stored)announce('This browser could not keep a bookmark. Keep this tab open.');
 }
 async function start(settings=inputs()){
   if(!settings.kinds.length)return;
+  if(settings.v==='3'&&!settings.seed)settings={...settings,seed:nextRoll(Boolean(settings.venue))};
   const result=await api('start',settings);
-  await enter(result,result.token);
+  await enter(result,result.token,true);
 }
 function routeError(error){
   if(error.status===404){
-    discard(token||tab||book);
+    saves.discard(error.bearer);
     home();
   }
   const msg=error.status?error.message:'The game could not connect. Please try again.';
@@ -150,10 +135,18 @@ async function action(cmd,b){
     el('#poster').innerHTML=poster(v);
     hide();el('[data-do="locations"]').focus({preventScroll:true});
   }
-  if(cmd==='resume'){
-    const id=tab||book;
-    const result=await api('play',{cmd:'resume'},id);
-    await enter(result,id);
+  if(cmd==='resume'||cmd==='continue-case'){
+    if(cmd==='resume'){
+      choices=saves.list();
+      if(!choices.length)return home(false);
+      if(choices.length>1)return show(frame('Resume','<div class="stack">'+choices.map((q,i)=>
+        btn('continue-case',esc(q.label),'outline','data-index="'+i+'"')).join('')+'</div>'));
+    }
+    const row=choices[cmd==='resume'?0:Number(b.dataset.index)];
+    if(!row)return;
+    const result=await api('play',{cmd:'resume'},row.id,row.edition);
+    choices=[];
+    await enter(result,row.id);
   }
   if(cmd==='all'){
     const yes=inputs().kinds.length!==8;
@@ -168,7 +161,21 @@ async function action(cmd,b){
     else el('[name="seed"]').value='';
   }
 }
-sheet.addEventListener('cancel',e=>{e.preventDefault();guard(()=>action('close'));});
+// Repeated native dismissals can be non-cancelable. One Escape should go back
+// exactly one layer, even after checking several pieces of evidence in a row.
+sheet.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.isComposing||e.defaultPrevented)return;
+  e.preventDefault();
+  if(!e.repeat)guard(()=>action('close'));
+});
+sheet.addEventListener('cancel',e=>{
+  if(e.cancelable){e.preventDefault();guard(()=>action('close'));}
+});
+sheet.addEventListener('close',()=>{
+  if(sheet.open||!sheet.hasChildNodes())return; // hide() has already tidied up
+  sheet.showModal();
+  guard(()=>action('close'));
+});
 document.addEventListener('click',e=>{
   if(e.target===sheet){
     const b=sheet.getBoundingClientRect();

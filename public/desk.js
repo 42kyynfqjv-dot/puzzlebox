@@ -1,3 +1,4 @@
+import {parcelArt,signedTicket} from './parcel.js';
 import {icon} from './art.js';
 import {plate} from './atlas.js';
 import {scene} from './room.js';
@@ -9,10 +10,11 @@ const tool=(cmd,i,text)=>btn(cmd,icon(i,21)+`<span>${text}</span>`,'ghost',`aria
 const nav=(cmd,i,text)=>btn(cmd,icon(i,22)+text,'nav-item');
 const travel=(r,here)=>btn('go',icon(here?'pin':'next',17)+`<span>${esc(r.name)}</span>`,'room-row'+(here?' here':''),
   `data-id="${r.id}" ${here?'aria-current="location"':''}`);
-const prop=(x,cmd,prompt='')=>btn(cmd,miniature(x)+`<span><strong>${esc(x.name)}</strong></span>${prompt?`<span class="tail">${prompt}</span>`:icon('next',16)}`,
+const prop=(x,cmd,prompt='',mark='')=>btn(cmd,miniature(x)+`<span><strong>${esc(x.name)}</strong>${mark?`<small class="bag-position">${mark}</small>`:''}</span>${prompt?`<span class="tail">${prompt}</span>`:icon('next',16)}`,
   'spot-row',`data-id="${x.id}"`);
 // The miniature's number of drawers follows the scale of the illustration.
-const asDrawn=(game,x)=>x.name==='Flat archive'?{...x,drawers:{gentle:3,classic:4,expert:5}[game.config.level]}:x;
+const asDrawn=(game,x)=>x.name==='Floor polish'&&game.config.v==='3'?{...x,model:true}:
+  x.name==='Flat archive'?{...x,drawers:{gentle:3,classic:4,expert:5}[game.config.level]}:x;
 export function desk(game) {
   const {case:file,rooms,location}=game;
   const room=rooms[location];
@@ -152,20 +154,32 @@ function tear(cut,stub=false){
 function packet(a){
   return `<article class="packet">${a.cut?binding(a.cut):''}${a.text?`<p>${esc(a.text)}</p>`:evidence(a)}${docket(a)}</article>`;
 }
+// Count just the things in front of this player. A matching item still
+// in a closed drawer must have no effect on this label or illustration.
+function position(items,x){
+  const copies=items.filter(q=>q.name===x.name);
+  const i=copies.findIndex(q=>q.id===x.id);
+  return copies.length>1&&i>=0?(i+1)+' of '+copies.length+' in bag':'';
+}
 export function bag(game){
   return frame('Bag',game.inventory.length?
-    `<div class="stack">${game.inventory.map(a=>prop(a,'read')).join('')}</div>`:
+    `<div class="stack">${game.inventory.map(a=>prop(a,'read','',position(game.inventory,a))).join('')}</div>`:
     `<div class="empty">${icon('bag',35)}<p>Your bag is empty.</p></div>`);
 }
 export function read(a,game){
-  return frame(esc(a.name),packet(a)+`<div class="inline-actions">${btn('back-bag',icon('left',16)+' Bag','outline')}
-    ${game.focus?btn('place','Try here','primary',`data-id="${a.id}"`):''}</div>`);
+  // Place the same two pieces in view only on request. There is no fit
+  // test here. The open fixture is identical for every item in the bag.
+  const desk=game.focus?.cut?`<details class="beside"><summary>Work surface</summary>
+    <div>${esc(game.focus.name)}</div>${binding(game.focus.cut,true)}</details>`:'';
+  const tag=position(game.inventory,a);
+  return frame(esc(a.name),desk+packet(a)+`<div class="inline-actions">${btn('back-bag',icon('left',16)+' Bag','outline')}
+    ${game.focus?btn('place','Try here','primary',`data-id="${a.id}"`):''}</div>`,{tag});
 }
 export function examine(game){
   const a=game.focus;
   const under=a.papers?.map(x=>`<details class="attached"><summary>${esc(x.name)}</summary>${packet(x)}</details>`).join('')||'';
   const items=a.inside?.map(q=>prop(q,'take','Take')).join('')||'';
-  return frame(esc(a.name),`<div class="felt">${miniature(asDrawn(game,a))}${a.cut?binding(a.cut,true):''}</div>
+  return frame(esc(a.name),`<div class="felt">${a.parcel?parcelArt(a.parcel,a.wrap):miniature(asDrawn(game,a))}${a.cut?binding(a.cut,true):''}</div>
     ${a.detail?`<p class="observation">${esc(a.detail)}</p>`:''}
     ${under}<div class="stack">${items}</div>
     ${a.leaf?btn('journal',icon('book',18)+' Journal','link wide'):''}
@@ -208,8 +222,7 @@ export function forget(){
   return frame('Forget this case?',`<p>This clears the bookmark and deletes its saved progress.</p>
     <div class="inline-actions">${btn('close','Keep playing','primary')}${btn('forget','Forget it','outline')}</div>`);
 }
-function ledger(archive){
-  const {paper:p,timeline,stamp,clerk}=archive;
+function documentSlip(p){
   const detail=p.people?p.people.map(person=>`<div><b>${esc(person.name)}</b><small>${esc(person.job)}</small></div>`).join(''):
     p.marks.map(label=>`<div class="tested"><svg viewBox="0 0 40 40" aria-hidden="true">
       <circle cx="20" cy="15" r="13" fill="#fcd573"/><circle cx="20" cy="15" r="9" fill="#fff8b3" stroke="#975a28"/>
@@ -220,15 +233,28 @@ function ledger(archive){
       <p>${esc(p.piece)}</p><small>${esc(p.occasion)}</small>
       <div class="signatories">${detail}</div>
       <footer><time>${esc(p.issued)}</time><strong>${esc(p.seal)}</strong></footer>
-    </section></div>
-    <details class="archive"><summary>Inside the file</summary>
+    </section></div>`;
+}
+function ledger(archive){
+  const {paper,timeline,stamp,clerk,delivery}=archive;
+  const ticket=paper?documentSlip(paper):signedTicket(archive);
+  const deposit=delivery?`<div class="courier">
+    <b>${esc(delivery.who)} · ${esc(archive.parcel)}</b><small>In store by ${esc(delivery.at)}</small>
+    <span>${delivery.route.map(esc).join(' → ')}</span></div>`:'';
+  const title=paper?'Inside the file':'How it got here';
+  const carried=paper?'Original':archive.label;
+  return `${ticket}
+    <details class="archive"><summary>${title}</summary>
+      ${archive.summary?`<p class="archive-note">${esc(archive.summary)}</p>`:''}
+      ${deposit}
       <ol>${timeline.map(note=>`<li>
         <span class="eyebrow"><time>${esc(note.time)}</time> · ${esc(note.place)}</span>
         <b>${esc(note.who)}</b> <small>${esc(note.job)}</small>
         <p>${esc(note.quote)}</p>
+        ${note.task?`<div class="archive-work">${esc(note.task)}</div>`:''}
         <small>${note.fixture?esc(note.fixture)+' · ':''}${esc(note.ink)} ink on ${esc(note.document)}</small>
         ${note.receipts.map(leg=>`<div class="courier">
-          <b>${leg.original?'Original':'Copy'} from ${esc(leg.author)}</b>
+          <b>${leg.original?esc(carried):'Copy'} from ${esc(leg.author)}</b>
           <small>${esc(leg.carried)} · ${esc(leg.left)}–${esc(leg.arrived)}</small>
           <span>${leg.route.map(esc).join(' → ')}</span></div>`).join('')}
       </li>`).join('')}</ol>
@@ -238,7 +264,7 @@ function ledger(archive){
 export function finale(game){
   const {ending:e,case:v}=game;
   return `<div class="ending"><div class="end-sky">${plate(v.family,'sunset',v.site)}</div>
-    <section class="ending-file paper"><div class="centerpiece">${miniature(e.archive?{name:e.archive.exhibit,skin:'curio'}:{name:'Letter',skin:'paper'})}</div>
+    <section class="ending-file paper"><div class="centerpiece">${e.archive?.parcel?parcelArt(e.archive.parcel,e.archive.wrap):miniature(e.archive?{name:e.archive.exhibit,skin:'curio'}:{name:'Letter',skin:'paper'})}</div>
     <div class="eyebrow">${esc(v.venue)} · ${esc(v.date)}</div>
     <h1 tabindex="-1">${esc(e.headline)}</h1>${ornament}
     <p class="gap">${esc(e.explanation)}</p><blockquote>${esc(e.returnText)}</blockquote>

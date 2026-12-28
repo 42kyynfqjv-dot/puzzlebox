@@ -1,3 +1,4 @@
+import {venueFor} from './third/deal.js';
 import {second} from './second/case.js';
 import {siteFor} from './second/history.js';
 import {furnish} from './atmosphere.js';
@@ -130,8 +131,8 @@ export function generate(input) {
   let last;
   for(let attempt=0;attempt<5;attempt++) {
     try {
-      const world=config.v==='2'?
-        second(config,streamKey(config)+'/'+siteFor(config).id+'/'+attempt,workshops):
+      const world=config.v!=='1'?
+        second(config,streamKey(config)+'/'+(config.v==='3'?venueFor:siteFor)(config).id+'/'+attempt,workshops):
         createCase(config,random(streamKey(config)+'/'+attempt));
       validate(world);
       world.redraws=attempt;

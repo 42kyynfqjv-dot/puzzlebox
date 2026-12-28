@@ -6,21 +6,21 @@ A source checkout needs Node 24. Python 3.11 or later is useful for the independ
 
 ```sh
 node --test tests/*.test.js
-node scripts/audit.js --quick
+node scripts/audit.js --v2 --quick
 python3 -B tests/replay.py --edition 2 --quick
 ```
 
 The quick Python player can reconstruct its 144 settings from the documented strata before the full audit is available. A complete run uses 14,275 settings, including all 255 combinations of the eight categories at each of nine difficulty and length pairs. A dedicated cross of 100 venues, nine settings, the eight single categories and a mix adds 8,100 of these cases. The fixed-settings cohort holds the category set, length and difficulty constant.
 
 ```sh
-node scripts/audit.js
-python3 -B scripts/summary.py --save
+node scripts/audit.js --v2
+python3 -B scripts/summary.py --v2 --save
 python3 -B tests/replay.py --edition 2 --save
 EDITION=2 node scripts/navigation.js --save
-node --expose-gc --max-old-space-size=256 scripts/bench.js --save
+node --expose-gc --max-old-space-size=256 scripts/bench.js --v2 --save
 ```
 
-The audit writes `reports/fingerprints-v2.csv` and `reports/audit-v2.json`. Keep them together. The Python reader opens its own cases, independently interprets the exposed props and compares aggregate counts after it finishes. It never reads the proposed solutions. Navigation explores subsets of items, mounted evidence, solved work, reachable rooms and invalid attempts. Structural counts measure generated differences. They cannot measure how fresh a recurrent pattern feels.
+The audit writes `reports/fingerprints-v2-*.csv` and `reports/audit-v2.json`. Keep them together. The Python reader opens its own cases, independently interprets the exposed props and compares aggregate counts after it finishes. It never reads the proposed solutions. Navigation explores subsets of items, mounted evidence, solved work, reachable rooms and invalid attempts. Structural counts measure generated differences. They cannot measure how fresh a recurrent pattern feels.
 
 ## Browser and staging gate
 

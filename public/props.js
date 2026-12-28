@@ -3,10 +3,11 @@ import {icon} from './art.js';
 import {btn,esc,cap,frame} from './ui.js';
 import {piece,machinery,canMove} from './bench.js';
 import {contactPrint,cast} from './workprints.js';
+import {study,header,fittings,rubbing} from './fieldwork.js';
 import {legend} from './legends.js';
 const series=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const words=xs=>xs.map(esc).join(' or ');
-const alternatives=xs=>xs.map(esc).join(' and ');
+const alternatives=xs=>xs.length<3?xs.map(esc).join(' and '):xs.slice(0,-1).map(esc).join(', ')+', and '+esc(xs.at(-1));
 const dirs=['North','East','South','West'],rel=['Straight','Right','Turn back','Left'];
 const glyphs=['↑','→','↓','←'];
 const hues={Brass:'#d99c3a',Copper:'#c3714e',Steel:'#96a9aa',blue:'#2d6682',grey:'#607676',cream:'#f9daab',red:'#a94031',green:'#285741'};
@@ -205,7 +206,7 @@ function arrangement(b,state) {
     </div>`;
 }
 export function fresh(b) {
-  return {dial:0,choice:b?.selection==='turns'?b.options.map(o=>o.angle):[],notes:{},trail:[],tapped:new Set(),
+  return {dial:0,offset:0,choice:b?.selection==='turns'?b.options.map(o=>o.angle):[],notes:{},trail:[],tapped:new Set(),
     rotation:0,feedback:'',openNotes:false,covered:false,flipped:false,describe:false};
 }
 function boardOptions(b,state){
@@ -222,30 +223,31 @@ function boardOptions(b,state){
 export function puzzle(game,spot,state) {
   const b=spot.board,{choice}=state,seriesOn=b.selection==='series',trail=b.selection==='trail';
   const separate=b.facts.every(q=>q.time&&q.place);
-  const printed=b.mode==='split'?cast(b,state):separate?[...b.facts].sort((a,b)=>a.time.localeCompare(b.time)).map(q=>exhibitCard(q)).join(''):
+  const form=study(b,state);
+  const printed=form?form.body:b.mode==='split'?cast(b,state):separate?[...b.facts].sort((a,b)=>a.time.localeCompare(b.time)).map(q=>exhibitCard(q)).join(''):
     b.mode==='wheel'?letterWheel(b,state.dial):b.mode==='stencil'?stencil(b,state):b.facts.map(q=>prettyFact(q,state,b)).join('');
   const hook=b.mode==='alibi'?'<div class="visits"><b>Earlier</b> '+b.signals.map(esc).join(' → ')+' <b>Later</b></div>':
     b.hooks?`<div class="hook-row">${b.hooks.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
-  const facts=`<div class="evidence">${legend(b)}${b.inscription?`<p class="inscription">${esc(b.inscription)}</p>`:''}${hook}<div class="facts">${printed}</div>
-    ${['roster','dispute','hooks'].includes(b.mode)?scratchpad(b,state):''}</div>`;
-  const ready=['split','dust'].includes(b.mode)?choice.length===2:b.mode==='rake'?choice.length&&b.options[choice[0]].cuts.some(Boolean):
+  const facts=`<div class="evidence">${form?header(b,form):legend(b)}${b.inscription?`<p class="inscription">${esc(b.inscription)}</p>`:''}${hook}<div class="facts">${printed}</div>
+    ${form?.columnsForNotes?scratchpad({...b,posts:form.columnsForNotes},state):['roster','dispute','hooks'].includes(b.mode)?scratchpad(b,state):''}</div>`;
+  const ready=b.mode==='alley'?choice.length>1:form?.limit?choice.length===form.limit:['split','dust'].includes(b.mode)?choice.length===2:b.mode==='rake'?choice.length&&b.options[choice[0]].cuts.some(Boolean):
     b.selection==='set'||trail?choice.length>0:choice.length===b.count;
-  const options=boardOptions(b,state);
+  const options=form?fittings(b,state,form):boardOptions(b,state);
   const visuals=b.mode==='rake'||(facts+options).includes('shape-description');
   const describe=visuals?btn('describe',icon('eye',16)+(state.describe?' Hide details':' Text details'),'link desc-toggle',
     `aria-pressed="${state.describe}"`):'';
   const tools=`<div class="work-top">${describe}
-    <span>${(trail||b.mode==='sweep'||b.mode==='trail')?btn('undo',icon('undo',15)+' Undo','link',choice.length?'':'disabled'):''}
-    ${b.selection!=='one'||b.mode==='trail'?btn('reset',icon('restart',15)+' Reset','link'):''}</span></div>`;
-  const input=b.mode==='postcard'?postcard(b,choice):
+    <span>${(trail||b.mode==='alley'||b.mode==='sweep'||b.mode==='trail')?btn('undo',icon('undo',15)+' Undo','link',choice.length?'':'disabled'):''}
+    ${b.selection!=='one'||b.mode==='trail'||form?.reset?btn('reset',icon('restart',15)+' Reset','link'):''}</span></div>`;
+  const input=form?.noSlots?'':b.mode==='postcard'?postcard(b,choice):
     seriesOn&&!['panorama','sweep','braid'].includes(b.mode)?arrangement(b,state):'';
   const work=`<div class="work">${tools}${input}
     ${b.mode==='cupboard'?keyRoute(b,choice):''}
     ${b.mode==='latches'?lockView(b,state):''}${options}</div>`;
   const feedback=state.feedback?`<div class="retry" role="alert">${esc(state.feedback)}</div>`:'';
-  const status=b.selection==='turns'?'':seriesOn?`${choice.length} / ${b.count}`:trail?choice.length+' moves':
+  const status=b.selection==='turns'?'':b.mode==='alley'?choice.length+(choice.length===1?' stone':' stones'):seriesOn?`${choice.length} / ${b.count}`:trail?choice.length+' moves':
     choice.map(i=>esc(b.options[i].label)).join(' · ');
-  const body=`<div class="puzzle prop-${b.mode} ${state.describe?'describe':''}">
+  const body=`<div class="puzzle ${form?'ink-board ':''}prop-${b.mode} ${state.describe?'describe':''}">
     <div class="tabletop ${printed?'':'solo'}">${facts}${work}</div></div>`;
   const controls=`<div class="attempt">${feedback}<div class="apply">
       ${btn('hint',icon('bulb',17)+' Hint','outline')}<span class="readout" aria-live="polite">${status}</span>
@@ -270,6 +272,14 @@ export function choose(b,state,i) {
     if(state.trail.length>32)state.trail.shift();
     state.choice=state.trail.slice(-1);return;
   }
+  if(b.mode==='alley'){
+    const cell=b.options[i].cell,at=b.options[choice.at(-1)]?.cell;
+    const gap=at===undefined?0:Math.abs(cell%b.w-at%b.w)+Math.abs(Math.floor(cell/b.w)-Math.floor(at/b.w));
+    if(choice.includes(i))choice.splice(choice.indexOf(i));
+    else if(gap>1)state.feedback='The wheels cannot cross that gap.';
+    else choice.push(i);
+    return;
+  }
   if(b.mode==='sweep'){
     if(choice.at(-1)===i)choice.pop();
     else if(choice.includes(i))state.feedback='That board is wet.';
@@ -279,6 +289,8 @@ export function choose(b,state,i) {
   }
   if(choice.includes(i))choice.splice(choice.indexOf(i),1);
   else if(b.selection==='one')state.choice=[i];
+  else if(b.mode==='washes'&&choice.length===b.dyes.length)state.feedback='All the layers are in.';
+  else if(['powder','lantern','insets'].includes(b.mode)&&choice.length===2)state.feedback='The two slots are full.';
   else if(b.mode==='split'&&choice.length===2)state.feedback='Both slots are full.';
   else if(b.mode==='dust'&&choice.length===2)state.feedback='There is room for two bookends.';
   else if(b.selection==='set'||choice.length<b.count)choice.push(i);
@@ -327,6 +339,7 @@ export function evidence(itemData) {
   const state=fresh();
   const both=itemData.facts.filter(q=>q.t==='comb').length===2;
   const rows=itemData.facts.map(q=>{
+    if(q.t==='field')return rubbing(q,itemData.measure);
     if(q.t==='comb'&&both)return q.end==='bow'?cast(itemData,state,true):'';
     if(q.t==='view'&&itemData.returnNote)return contactPrint(q);
     if(q.t==='bundle')return bundledPaper(q);

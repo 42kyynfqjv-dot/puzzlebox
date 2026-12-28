@@ -171,7 +171,7 @@ class Player(Explorer):
         expect(p.locator('[name=kinds]:checked')).to_have_count(0)
         expect(p.locator('.generate')).to_be_disabled()
         self.check('home')
-        if config['v']=='1' or config.get('seed')=='9055C704B6':
+        if config['v']!='3':
             q={**config,'kinds':'.'.join(config['kinds'])}
             p.goto(self.url+'/?'+urlencode(q))
             p.wait_for_selector('.pick')
@@ -191,6 +191,8 @@ class Player(Explorer):
         self.check('chosen')
         self.game=self.exchange('.generate','start')['game']
         assert set(self.game['config']['kinds'])==set(config['kinds'])
+        assert self.game['config']['v']==config['v']
+        if config.get('seed'):assert self.game['config']['seed']==config['seed']
         self.check('room')
         assert not p.locator('dialog[open],.hot [title],.hot span,.progress-label').count()
         assert not p.locator('.hot[title]').count()
@@ -241,9 +243,28 @@ class Player(Explorer):
         if cmd=='read':
             press(prefix+'[data-do=bag]')
             self.check('bag')
+            held=self.game['inventory']
+            if len({q['name'] for q in held})<len(held):
+                rows=p.locator('dialog [data-do=read]').all_inner_texts()
+                assert len(rows)==len(set(rows))==len(held),rows
+                stats['distinguished duplicates']+=1
+                if any('Brass tags' in x for x in rows):
+                    self.check('bag-tags')
             value=self.exchange('dialog [data-do=read]'+ident,cmd)
             self.check('paper')
-            if value['event']['paper'].get('returnNote') and self.game['config']['seed']=='9055C704B6':
+            active=value['game'].get('focus',{})
+            assert not p.locator('dialog .beside[open]').count()
+            if active.get('cut'):
+                if not getattr(self,'recalled',False):
+                    press('dialog .beside > summary')
+                    expect(p.locator('dialog .beside[open]')).to_contain_text(active['name'])
+                    self.check('work-surface')
+                    stats['bench views']+=1
+                    press('dialog .beside > summary')
+                    self.recalled=True
+            else:
+                assert not p.locator('dialog .beside').count()
+            if value['event']['paper'].get('returnNote') and self.game['config']['v']=='2' and self.game['config']['seed']=='9055C704B6':
                 p.locator('dialog .receipt summary').click()
                 self.check('paper-back')
                 expect(p.locator('dialog .receipt[open]')).to_contain_text('signed loan agreement')
@@ -252,6 +273,8 @@ class Player(Explorer):
                 p.locator('dialog .receipt summary').click()
             if not self.keep_open:
                 self.close()
+                if value['game'].get('focus'):
+                    expect(p.locator('dialog[open] h2')).to_have_text(value['game']['focus']['name'])
             return value
         if cmd=='journal':
             value=self.exchange(prefix+'[data-do=journal]',cmd)
@@ -271,7 +294,27 @@ class Player(Explorer):
             mode=b['mode']
             assert p.locator('.prop-'+mode).count()
             self.check(mode)
-            if self.game['config']['seed']=='9055C704B6':
+            if self.game['config']['v']=='3':
+                assert b['inscription']
+                if mode=='alley':
+                    assert b['count'] is None
+                    assert '/' not in p.locator('dialog .readout').inner_text()
+                if mode=='flags':
+                    original=p.locator('.signal-line').inner_html()
+                    press('dialog [data-do=flip]')
+                    assert p.locator('.signal-line').inner_html()!=original
+                    press('dialog [data-do=flip]')
+                    assert p.locator('.signal-line').inner_html()==original
+                if mode=='cancellation':
+                    press('dialog [data-do=strike][data-index="2"]')
+                    expect(p.locator('.type-piece.set-aside')).to_have_count(1)
+                    press('dialog [data-do=reset]')
+                    expect(p.locator('.type-piece.set-aside')).to_have_count(0)
+                if mode in ('lining','powder'):
+                    assert self.calls['sample']>=len(b['options'])
+                if mode in ('alley','drains','awning','banquette','compass'):
+                    expect(p.locator('dialog .working-map')).to_have_count(1)
+            if self.game['config']['v']=='2' and self.game['config']['seed']=='9055C704B6':
                 visible=p.locator('.prop-'+mode)
                 expect(visible.locator('.inscription')).to_be_visible()
                 if mode=='docket':
@@ -313,11 +356,17 @@ class Player(Explorer):
             expect(p.locator('.ending')).to_be_visible()
             expect(p.locator('#toast')).to_have_text('')
             self.check('ending',spoiler=False)
-            if value['game']['config']['v']=='2':
+            if value['game']['config']['v']!='1':
                 book=value['game']['ending']['archive']
                 assert len(book['timeline'])==self.count
                 assert not p.locator('.archive[open]').count()
+                if book.get('parcel'):
+                    expect(p.locator('.parcel-art')).to_be_visible()
+                    expect(p.locator('.ending-file')).to_contain_text(book['object'].capitalize(),ignore_case=True)
+                    snap(p,self.device+'-recovered-'+book['parcel'].replace(' ','-'))
                 self.press('.archive summary')
+                if book.get('delivery'):
+                    expect(p.locator('.archive-note')).to_contain_text(book['delivery']['who'])
                 expect(p.locator('.archive[open] li')).to_have_count(self.count)
                 self.check('archive',spoiler=False)
                 self.press('.archive summary')
@@ -327,7 +376,7 @@ class Player(Explorer):
 
     def finish(self,cfg):
         self.select(cfg)
-        assert not self.page.evaluate("localStorage.getItem('puzzle:bookmark')")
+        assert not self.page.evaluate("localStorage.getItem('puzzle:bookmark:3') || localStorage.getItem('puzzle:bookmark')")
         self.visit(cfg)
         observed.update(self.modes)
         stats['finished']+=1
@@ -386,7 +435,24 @@ def verify_entry(browser,url):
     started=player.exchange('.generate','start')
     game=started['game']
     assert game['remember'] and game['config']['seed']
-    assert p.evaluate("localStorage.getItem('puzzle:bookmark')") == started['token']
+    assert game['config']['v']=='3'
+    assert re.fullmatch(r'A[0-9A-F]{10}-[0-9A-Z]{4}',game['config']['seed'])
+    assert len(p.evaluate("localStorage.getItem('puzzle:variety')"))==4
+    # A cold visitor opening the cover twice in this profile should
+    # receive a new building without typing or pre-selecting a category.
+    another=p.context.new_page()
+    another.goto(url)
+    expect(another.locator('[name=kinds]:checked')).to_have_count(0)
+    another.locator('[name=kinds][value=maps]').check()
+    expect(another.locator('[name=remember]')).not_to_be_checked()
+    another.locator('.generate').click()
+    expect(another.locator('.game-name')).not_to_have_text(game['case']['venue'])
+    expect(another.locator('.brief')).to_be_visible()
+    assert another.locator('.game-name').inner_text()!=game['case']['venue']
+    assert another.evaluate("localStorage.getItem('puzzle:bookmark:3')")==started['token']
+    another.close()
+    stats['fresh rotation']+=1
+    assert p.evaluate("localStorage.getItem('puzzle:bookmark:3')") == started['token']
     for shortcut,title in [('m','Rooms'),('b','Bag'),('j','Journal')]:
         p.keyboard.press(shortcut)
         player.idle()
@@ -429,7 +495,7 @@ def verify_entry(browser,url):
     p2.locator('[data-do=remove-save]').click()
     p2.locator('[data-do=forget]').click()
     expect(p2.locator('.pick').first).to_be_visible()
-    assert not p2.evaluate("localStorage.getItem('puzzle:bookmark')")
+    assert not p2.evaluate("localStorage.getItem('puzzle:bookmark:3')")
     p2.close()
     p.reload()
     press('[data-do=resume]')
@@ -518,6 +584,24 @@ def route():
     for size,seed in [(SIZES[0],'9055C704B6'),(SIZES[3],'9055C704B6'),(SIZES[2],'9055C704B7'),(SIZES[1],'JETTY')]:
         yield (size,False,dict(v='2',seed=seed,kinds=['keys','maps','order'],level='classic',length='regular'))
 
+    # A complete new workshop from each family, plus mixed, pinned and
+    # one-storey cases. Seeds are fixed, expected moves are never stored.
+    for j,(kind,index) in enumerate(zip(TYPES,[27,117,216,319,446,550,603,707])):
+        yield (SIZES[[1,0,2,3,0,2,1,0][j]],j==3,dict(v='3',seed='TIDE-'+str(index),kinds=[kind],
+               level=['expert','classic','gentle'][j%3],length='long'))
+    for j,(seed,kinds,level,length,place) in enumerate([
+        ('WREN-7',TYPES,'expert','short',None),
+        ('SALT-JAR',['maps','logic','keys'],'classic','regular','mill'),
+        ('SILVER-15',['objects','paper','logic'],'expert','long','rail'),
+        ('CLOUD-9',['numbers','words'],'gentle','regular',None),
+        ('RIVER-WALK',['keys','maps','order'],'expert','short','mill'),
+        ('BLUE-18',['objects','order'],'classic','regular',None)
+    ]):
+        cfg=dict(v='3',seed=seed,kinds=kinds,level=level,length=length)
+        if place:cfg['venue']=place
+        yield SIZES[[0,3,1,0,2,3][j]],j==5,cfg
+    yield (SIZES[0],False,dict(v='3',seed='9055C704B6',kinds=['keys','maps','order'],
+            level='classic',length='regular',venue='mill'))
 
 def main():
     with TemporaryDirectory() as directory:
@@ -535,7 +619,7 @@ def main():
                 verify_entry(b,url)
                 jobs=list(route())
                 if QUICK:
-                    jobs=[jobs[i] for i in [1,8,11,15,16]]
+                    jobs=[jobs[i] for i in [1,8,11,15,16,21,24,26,29]]
                 # Individual reruns keep the same device and seed as a full check.
                 only=os.getenv('ONLY')
                 if only:

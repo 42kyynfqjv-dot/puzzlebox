@@ -73,12 +73,14 @@ test('fresh generation is empty, with optional location and code',()=>{
   assert.match(sheet,/name="seed"[^>]*value=""/);
   assert.match(sheet,/name="venue" value=""/);
   assert.match(sheet,/class="generate" disabled/);
+  assert.match(sheet,/name="v" value="3"/);
 });
 
-test('use all rendered controls and cards on public views from both editions',()=>{
+test('use all rendered controls and cards on public views from all three editions',()=>{
   const modes=new Set(),places=new Set(),stories=new Set(),levels=new Set();
-  for(let i=0;i<300;i++){
-    const w=generate({seed:'VISUAL-'+i,v:i%4===0?'1':'2',level:LEVELS[Math.floor(i/9)%3],length:'long',
+  // VISUAL-1317 covers the third-edition duty handover.
+  for(const i of [...Array(600).keys(),1317]){
+    const w=generate({seed:'VISUAL-'+i,v:i>=300?'3':i%4===0?'1':'2',level:LEVELS[Math.floor(i/9)%3],length:'long',
       kinds:i%9<8?[Object.keys(KINDS)[i%9]]:Object.keys(KINDS),...(i%4?{venue:venues[Math.floor(i*3/4)%100].id}:{})});
     const state=begin(w);
     stories.add(w.config.v+'/'+w.setting.story);places.add(w.setting.venue.id);
@@ -121,8 +123,8 @@ test('use all rendered controls and cards on public views from both editions',()
     assert(result.game.ending);
     inspect(finale(g),'ending');inspect(bag(g),'bag',true);
   }
-  assert.equal(modes.size,55);
+  assert.equal(modes.size,114);
   assert.equal(places.size,100);
-  assert.equal(stories.size,12);
-  assert(levels.size>135);
+  assert.equal(stories.size,30);
+  assert(levels.size>290);
 });

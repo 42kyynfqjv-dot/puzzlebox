@@ -1,3 +1,4 @@
+import {kindOf} from './third/read.js';
 import {desks,markTime} from './second/handling.js';
 import {UserError} from './settings.js';
 import {exhibits} from './surfaces.js';
@@ -29,7 +30,7 @@ function roomRange(s){
 }
 function brief(s){
   const {venue:v,object,story,intro}=s.world.setting;
-  if(s.world.config.v==='2')return intro;
+  if(s.world.config.v!=='1')return intro;
   if(story==='loan')return 'The '+object+' is due back with its lender. The name on the loan card is missing.';
   if(story==='keepsake')return 'Years ago, the staff hid the '+object+' at '+v.name+'. Today is the day to bring it back.';
   if(story==='replica')return 'The '+object+' on display is a copy. Where is the original?';
@@ -44,7 +45,7 @@ const labels={
   firstKey:'Pressed key',claim:'Signed sheet',footsteps:'Memo',destination:'Receipt',maker:'Ink sketch'
 };
 function portable(s,x){
-  const name=x.type==='pass'?'Staff pass':s.world.config.v==='2'?x.impression?.name||x.label:labels[x.facts[0]?.t]||x.label;
+  const name=x.type==='pass'?'Staff pass':s.world.config.v!=='1'?x.impression?.name||x.label:labels[x.facts[0]?.t]||x.label;
   return {id:face(s,x.id).id,name,skin:x.type==='pass'?'pass':x.facts[0]?.t==='socket'?'gear':'paper'};
 }
 // The diagrams name the physical ends, never an instruction to find a pin.
@@ -55,7 +56,7 @@ function exposed(q){
 // Only the back of a recovered item carries a dispatch mark. It records
 // departure or issue, never where the item should go or who will use it.
 function imprint(s,x){
-  if(s.world.config.v!=='2'||x.from===null)return {};
+  if(s.world.config.v==='1'||x.from===null)return {};
   const h=s.world.history,e=h.events[x.from];
   const hand=h.trips.find(t=>t.packet===x.id);
   if(!hand)throw new Error('Missing dispatch record');
@@ -76,12 +77,23 @@ function outside(q){
     default:return exposed(q);
   }
 }
+// Plate dimensions and viewpoint are measurable even while the sheet is
+// loose. A closed bag never gets options, labels or an anticipated location.
+function loosePlate(s,x){
+  if(x.facts[0]?.t!=='field')return {};
+  const board=s.world.puzzles[x.to].board,measure={};
+  for(const key of ['w','h','rear','reversed','reverse','back','mirror','vertical','dyes','angle']){
+    if(Object.hasOwn(board,key))measure[key]=board[key];
+  }
+  if(board.mode==='binding')measure.eyelets=board.options.length;
+  return {measure};
+}
 function openPaper(s,x){
   const packet=portable(s,x);
   if(x.type==='pass')return {...packet,text:'Staff entrance · '+s.world.setting.venue.name};
   const stub=x.impression;
   const returnNote=stub?{mark:stub.mark,observation:stub.observation,...(stub.enclosure?{enclosure:stub.enclosure}:{}),returned:stub.time===null?null:markTime(stub.time)}:null;
-  return {...packet,...imprint(s,x),...(stub?{returnNote}:{}),cut:s.display.cuts[x.to],facts:x.facts.map(s.laid.has(x.id)?exposed:outside)};
+  return {...packet,...loosePlate(s,x),...imprint(s,x),...(stub?{returnNote}:{}),cut:s.display.cuts[x.to],facts:x.facts.map(s.laid.has(x.id)?exposed:outside)};
 }
 function record(s,p){
   const e=s.world.history.events[s.world.puzzles.indexOf(p)];
@@ -96,14 +108,15 @@ function surface(s,p){
   // Exclude captions, instructions, walkthroughs and undecided samples.
   const {kind,title,prompt,options,...work}=assembly(s,p);
   const masks=s.examined.get(p.id)||[];
+  if(work.mode==='alley')work.count=null;
   work.options=options.map((o,i)=>{
     if(work.mode==='rake')return {label:o.label,cuts:o.cuts.map((x,j)=>masks[i]&(1<<j)?x:null)};
-    if(['dust','hollow'].includes(work.mode)&&!masks[i])return {label:o.label};
+    if(['dust','hollow','lining','powder'].includes(work.mode)&&!masks[i])return {label:o.label};
     return o;
   });
   const event=s.world.history.events[s.world.puzzles.indexOf(p)];
   if(event.work){
-    work.inscription=desks.get(work.mode).appearance;
+    work.inscription=event.work.appearance||desks.get(work.mode).appearance;
     if(work.mode==='sight')work.action='Open drawer';
     if(work.mode==='docket')work.action='Open pocket';
     if(work.mode==='tubes')work.action='Run capsule';
@@ -121,9 +134,10 @@ function closeup(s){
   if(!p)return {...shell,detail:face(s,id).detail};
   const job=s.world.history.events[s.world.puzzles.indexOf(p)].work;
   if(s.solved.has(id))return {...shell,leaf:true,...(job?{detail:job.opened}:{}),inside:unclaimed(s,p).map(k=>portable(s,item(s,k))),
-    ...(p===goal(s)?{sealed:true,...(s.world.config.v==='2'?{release:closeLabel(s.world.setting)}:{})}:{})};
+    ...(p===goal(s)?{sealed:true,...(s.world.config.v!=='1'?{release:closeLabel(s.world.setting),
+        ...(s.world.history.cargo?{parcel:s.world.setting.object,wrap:s.world.setting.incident.wrap}:{})}:{})}:{})};
   if(mounted(s,p))return {...shell,board:surface(s,p)};
-  return {...shell,detail:job?desks.get(job.mode).appearance:face(s,id).detail,cut:profile(s,p),
+  return {...shell,detail:job?(job.appearance||desks.get(job.mode).appearance):face(s,id).detail,cut:profile(s,p),
     ...(!attached(s,p).length?{}:{papers:attached(s,p).map(k=>openPaper(s,item(s,k)))})};
 }
 
@@ -186,7 +200,7 @@ function clue(s,input){
   let lines;
   if(onTable&&mounted(s,focus)){
     const {kind,mode}=focus.board;
-    lines=[{sorter:'The side pocket is more important than it looks.',rake:'Try changing the direction of the light.',
+    lines=[kindOf(mode)?focus.hints[0]:{sorter:'The side pocket is more important than it looks.',rake:'Try changing the direction of the light.',
       fold:'Where is the thickness of the paper greatest?',circuit:'Consider what each test actually rules out.',
       relief:'The staff are moving. The post stays put.',sweep:'Corners can be more restrictive than they look.',
       table:'One scrap has an extra detail.',chain:'Which side of the paper was marked?'}[mode]||nudge[kind],
@@ -222,11 +236,11 @@ function attempt(s,p,choice){
   const {selection,options,count,mode}=p.board;
   const trail=selection==='trail',turns=selection==='turns';
   if(!Array.isArray(choice)||!choice.length||choice.length>(trail?48:options.length)||
-    (count!==null&&count!==choice.length)||(!turns&&!trail&&new Set(choice).size!==choice.length)||
+    (mode!=='alley'&&count!==null&&count!==choice.length)||(!turns&&!trail&&new Set(choice).size!==choice.length)||
     choice.some((i,j)=>!Number.isInteger(i)||i<0||i>=(turns?(options[j].straight?2:4):options.length)))
     throw new UserError('That arrangement is incomplete.');
   const a=selection==='set'?[...choice].sort((x,y)=>x-y):choice;
-  if(['dust','hollow','rake'].includes(mode)){
+  if(['dust','hollow','rake','lining','powder'].includes(mode)){
     const marks=s.examined.get(p.id)||[];
     requireMove(a.every(i=>marks[i]));
   }
@@ -237,7 +251,7 @@ function attempt(s,p,choice){
 }
 function sample(s,p,input){
   const {index,side}=input,{mode,options}=p.board;
-  requireMove(['dust','hollow','rake'].includes(mode)&&Number.isInteger(index)&&(!!options[index]||(index===-1&&mode==='rake')));
+  requireMove(['dust','hollow','rake','lining','powder'].includes(mode)&&Number.isInteger(index)&&(!!options[index]||(index===-1&&mode==='rake')));
   requireMove(mode!=='rake'||(Number.isInteger(side)&&side>=0&&side<4));
   const samples=s.examined.get(p.id)||options.map(()=>0);
   if(index===-1)samples.forEach((_,i)=>{samples[i]|=1<<side;});
