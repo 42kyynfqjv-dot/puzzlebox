@@ -32,6 +32,14 @@ export function marks(array,w,names=['pale','dark'],style=''){
   return `<span class="press-grid ${style}" style="--span:${w}" aria-hidden="true">${grid}</span>`+
     description(captions.join(' / '));
 }
+// Keep the playing surface and the usable hit targets in the same coordinate
+// system. Captions are outside the measured frame when expanded.
+export function overlayGrid(plate,w,h=w){
+  const end=plate.indexOf('</svg>')+6;
+  if(end===5)throw Error('Expected a plan');
+  return {face:plate.slice(0,end),text:plate.slice(end),left:2300/(25+32*w),top:2300/(25+32*h),
+    right:200/(25+32*w),bottom:200/(25+32*h)};
+}
 export function grid(w,h,paint,text,decor='',cl=''){
   const lines=repeat(h*w,i=>`<g transform="translate(${23+i%w*32} ${23+Math.floor(i/w)*32})">${box(0,0,32,32,'#fff4d7','#ad9b77',0)}${paint(i)||''}</g>`);
   return svg(25+w*32,25+h*32,repeat(w,i=>print(39+i*32,17,'ABCDEF'[i],13))+

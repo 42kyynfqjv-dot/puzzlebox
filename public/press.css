@@ -120,3 +120,31 @@
  .prop-counterfoils .study-pair .pair-ticket{padding:3px}
  .prop-counterfoils .study-pair .device{font-size:10px}
 }
+
+.ink-board .fitted-grid .fixed-square{min-height:41px;background:repeating-linear-gradient(35deg,#e3d8bf 0 3px,#d7cbb3 4px 5px);border:1px solid #ad9570;border-radius:6px}
+.ink-options.survey-keys .opt{background:linear-gradient(135deg,#fbf6df,#e3d2ae);border-radius:6px}
+.ink-board .fitted-grid .opt.on:has(.rank){padding-top:14px}
+.ink-board .prop-skyline .opt .ink-figure,.ink-board .roof-prints .opt .ink-figure{max-height:134px}
+.ink-figure.roof-line{max-height:112px}
+.ink-figure.roof-plan{max-width:132px}
+.linen-chart{display:grid;width:min(100%, calc(var(--span) * 42px));grid-template-columns:repeat(var(--span),minmax(0,1fr));gap:2px;margin:auto;background:#a38d63;padding:2px}
+.linen-chart>*{display:grid;place-items:center;aspect-ratio:1;background:#fff1d2;font:720 20px var(--serif)}
+.linen-chart .device svg{width:74%;height:74%;max-height:28px}
+.walking-strip{display:block;font-size:24px;color:#154d61;text-align:center;font-weight:750;letter-spacing:.08em;line-height:1.26}
+.walking-strip.oxide{color:#923c29}
+.prop-banquette .fact.print .ink-figure{max-height:188px}
+.prop-banquette .facts .fact.print:nth-child(2) .ink-figure{max-height:132px}
+
+.working-map{position:relative;width:100%;max-width:395px;margin:0 auto 8px}
+.working-map>.ink-figure{margin:0;max-height:none;width:100%;height:auto}
+.working-map>.fitted-grid{position:absolute;gap:0;grid-auto-rows:1fr}
+.working-map .ink-options.fitted-grid .opt,.working-map .fitted-grid .fixed-square{
+  min-width:0;min-height:0;padding:0;background:none;border:0;border-radius:2px;box-shadow:none}
+.working-map .ink-options.fitted-grid .opt{box-shadow:inset 0 0 0 1px #71552554}
+.working-map .option-caption{position:absolute;height:1px;width:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+.working-map .ink-options.fitted-grid .opt.on{background:#eaa13447;box-shadow:inset 0 0 0 3px #22554c,inset 0 0 0 4px #fffef4}
+.working-map .ink-options.fitted-grid .opt.on:not(:has(.rank)):after{display:grid;background:#20594d}
+.working-map .ink-options.fitted-grid .opt>.rank{right:50%;top:50%;transform:translate(50%,-50%);height:22px;width:22px;line-height:22px;font-size:14px}
+.working-map .ink-options.fitted-grid .opt:hover{background-color:#b2783059}
+.prop-alley .ink-options.fitted-grid .opt.on>.rank{top:2px;right:2px;transform:none;width:16px;height:16px;font-size:11px;line-height:16px}
+@media(pointer:coarse){.working-map .ink-options.fitted-grid .opt:not(.on):hover{background-color:transparent}}

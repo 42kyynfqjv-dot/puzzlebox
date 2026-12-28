@@ -1,5 +1,5 @@
 import {mark} from './bench.js';
-import {group,repeat,card,line,svg,print,path,box,dot,ink,grid,controls,marks,spot,wind,
+import {group,repeat,card,line,svg,print,path,box,dot,ink,grid,overlayGrid,controls,marks,spot,wind,
         desk,flipped,pair,merge,live,legendLine,description} from './mount.js';
 
 function lineGauge(tall,inside,lip){
@@ -79,7 +79,7 @@ export function objectBench(b,s,[a,z]){
         limit:2};
     }
     case 'compass':return {...desk('Magnetic panels','Red tip · general direction of the magnet',
-      card('Straight needles lie on the same line',dial([...a.bearings,...z.bearings],w))),columns:w};
+      legendLine('Straight needles stay on the same line')),columns:w,surface:overlayGrid(dial([...a.bearings,...z.bearings],w),w)};
     case 'threadpath':return desk('Knot · '+a.flag,'One thread from knot to tassel',
       card('Cord frame',stitch([...a.paths,...z.paths],a.tags,z.ends,a.flag)),x=>mark(x.label,false),'cord');
     case 'shifted':{
