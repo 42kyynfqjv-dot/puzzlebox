@@ -10,7 +10,8 @@ import {objects} from '../engine/third/objects.js';
 import {paper} from '../engine/third/paper.js';
 import {logic} from '../engine/third/logic.js';
 import {maps} from '../engine/third/maps.js';
-const shops={keys:keyshop,objects,paper,logic,maps};
+import {order} from '../engine/third/order.js';
+const shops={keys:keyshop,objects,paper,logic,maps,order};
 const bad=/undefined|NaN|Infinity|\[object Object\]|href="javascript|(?:data-|aria-)(answer|expected|solution)|look around|your next|where to look|you need to|go to the/i;
 for(const [kind,modes] of Object.entries(shops))for(const [mode,make] of Object.entries(modes)){
   test('printed evidence / '+kind+' / '+mode,()=>{

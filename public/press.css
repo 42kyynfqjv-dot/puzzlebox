@@ -148,3 +148,28 @@
 .working-map .ink-options.fitted-grid .opt:hover{background-color:#b2783059}
 .prop-alley .ink-options.fitted-grid .opt.on>.rank{top:2px;right:2px;transform:none;width:16px;height:16px;font-size:11px;line-height:16px}
 @media(pointer:coarse){.working-map .ink-options.fitted-grid .opt:not(.on):hover{background-color:transparent}}
+
+.ink-figure.drive-train{max-height:102px}
+.ink-figure.machine-roll{max-height:225px}
+.ink-figure.hook-rack{max-height:202px}
+.stack-ticket{background:#fff8dd;border:1px solid #ba8b54;padding:2px;text-align:center;border-radius:3px;box-shadow:0 3px #93533440;margin:2px 1px}
+.stack-ticket .device{flex-direction:row;gap:5px}
+.feeder{height:5px;background:#694532;border-radius:2px;margin:5px 0 0}
+.punched-out{text-decoration:line-through;opacity:.56}
+.perforation .litho-row{background:#d7bd85;padding:6px 1px;clip-path:polygon(0 0,100% 0,100% 100%,0 100%,0 68%,8px 50%,0 32%);border-block:2px dotted #805327}
+.fan-lights{display:flex;gap:3px;width:min(100%,158px);align-items:stretch;justify-content:center;margin:4px auto;padding:4px;background:#9c774d;border-radius:4px}
+.fan-lights i{display:grid;place-items:center;flex:1 1 0;min-width:0;aspect-ratio:1;min-height:14px;font-style:normal;background:#fff7da;font-weight:750;line-height:1;font-size:14px;color:#fff8d9;border-radius:2px}
+.fan-lights .fl-1{background:#263e3e}
+.fan-lights .fl-free{background:#d7c398;color:#533a23}
+.fan-lights.bars i{background:linear-gradient(#fff7da 50%,#684633 50%);border-radius:3px}
+.fan-lights.bars .fl-1{background:linear-gradient(#684633 50%,#fff7da 50%)}
+.fan-lights.bars .fl-free{background:#d7c398}
+.fan-lights.change{background:#907854}
+.ink-board .lever-tray .opt{padding:6px 8px;background:linear-gradient(150deg,#eec580,#efd3a3);gap:0;border-color:#947147}
+.ink-board .lever-tray .opt.on{background:#d7e9d5}
+.rail-bank{display:flex;gap:3px;align-items:center;justify-content:center}
+.loose-rail,.car-stop{display:grid;flex:1 1 0;min-width:0;gap:3px;place-items:center;font-size:12px;font-weight:650}
+.loose-rail .ink-figure{max-height:66px}
+.car-stop .device{background:#fff4ce;border:1px solid #966947;border-radius:5px;width:100%;padding:4px 1px}
+.car-stop .device+.device{background:#ead3a0}
+@media(max-width:360px){.loose-rail,.car-stop .device{font-size:10px}.fan-lights.change i{font-size:12px}}
