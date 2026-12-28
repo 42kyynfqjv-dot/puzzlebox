@@ -357,7 +357,7 @@ class Player(Explorer):
 
     def finish(self,cfg):
         self.select(cfg)
-        assert not self.page.evaluate("localStorage.getItem('puzzle:bookmark')")
+        assert not self.page.evaluate("localStorage.getItem('puzzle:bookmark:3') || localStorage.getItem('puzzle:bookmark')")
         self.visit(cfg)
         observed.update(self.modes)
         stats['finished']+=1
@@ -430,10 +430,10 @@ def verify_entry(browser,url):
     expect(another.locator('.game-name')).not_to_have_text(game['case']['venue'])
     expect(another.locator('.brief')).to_be_visible()
     assert another.locator('.game-name').inner_text()!=game['case']['venue']
-    assert another.evaluate("localStorage.getItem('puzzle:bookmark')")==started['token']
+    assert another.evaluate("localStorage.getItem('puzzle:bookmark:3')")==started['token']
     another.close()
     stats['fresh rotation']+=1
-    assert p.evaluate("localStorage.getItem('puzzle:bookmark')") == started['token']
+    assert p.evaluate("localStorage.getItem('puzzle:bookmark:3')") == started['token']
     for shortcut,title in [('m','Rooms'),('b','Bag'),('j','Journal')]:
         p.keyboard.press(shortcut)
         player.idle()
@@ -476,7 +476,7 @@ def verify_entry(browser,url):
     p2.locator('[data-do=remove-save]').click()
     p2.locator('[data-do=forget]').click()
     expect(p2.locator('.pick').first).to_be_visible()
-    assert not p2.evaluate("localStorage.getItem('puzzle:bookmark')")
+    assert not p2.evaluate("localStorage.getItem('puzzle:bookmark:3')")
     p2.close()
     p.reload()
     press('[data-do=resume]')

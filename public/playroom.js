@@ -89,7 +89,7 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
     switch(cmd){
       case 'close':return close();
       case 'home':return home();
-      case 'again':return start({...g.config,seed:undefined,remember:g.remember});
+      case 'again':return start({...g.config,seed:undefined,remember:false});
       case 'menu':return page(cmd,pages.menu(g));
       case 'remove-save':return page(cmd,pages.forget());
       case 'forget':return forget();
