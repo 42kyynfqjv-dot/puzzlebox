@@ -1,5 +1,5 @@
 import {createServer} from 'node:http';
-import {randomBytes} from 'node:crypto';
+import {createHash,randomBytes} from 'node:crypto';
 import {readFileSync, readdirSync} from 'node:fs';
 import {isIP} from 'node:net';
 import {pathToFileURL} from 'node:url';
@@ -15,16 +15,28 @@ const types={html:'text/html; charset=utf-8',js:'text/javascript; charset=utf-8'
   svg:'image/svg+xml',woff2:'font/woff2',webp:'image/webp',png:'image/png',ico:'image/x-icon'};
 const assets=new Map();
 const base=new URL('./public/',import.meta.url);
-for(const path of readdirSync(base,{recursive:true})) {
+const client=createHash('sha256');
+const compress=(mime,data)=>data.length>900&&/^(text|image\/svg)/.test(mime)?gzipSync(data,{level:7}):null;
+for(const path of readdirSync(base,{recursive:true}).sort()) {
   if(!/^(?:art\/|fonts\/)?[a-zA-Z0-9_-]+\.[a-z0-9]+$/.test(path)) continue;
   const mime=types[path.split('.').pop()];
   if(mime) {
     const data=readFileSync(new URL(path,base));
-    const zipped=data.length>900&&/^(text|image\/svg)/.test(mime)?gzipSync(data,{level:7}):null;
-    assets.set('/'+path,{mime,data,zipped});
+    if(/\.(js|css)$/.test(path))client.update(path+':'+data.length+':').update(data);
+    assets.set('/'+path,{mime,data,zipped:compress(mime,data)});
   }
 }
-assets.set('/',assets.get('/index.html'));
+// The edge can give a bare .js URL a longer life than the HTML that
+// points to it. A content directory also versions every relative import,
+// including the playroom loaded only after a player begins a mystery.
+const revision=client.digest('hex').slice(0,20);
+const clientRoot='/assets/'+revision;
+const versioned=/^\/assets\/([a-f0-9]{20})(\/[a-zA-Z0-9_-]+\.(?:js|css))$/;
+const entry=assets.get('/index.html');
+entry.data=Buffer.from(entry.data.toString().replace(/(src|href)="(\/[a-zA-Z0-9_-]+\.(?:js|css))"/g,
+  (_,attr,path)=>attr+'="'+clientRoot+path+'"'));
+entry.zipped=compress(entry.mime,entry.data);
+assets.set('/',entry);
 
 const policy={
   'X-Content-Type-Options':'nosniff',
@@ -111,12 +123,21 @@ export function app({
           if(zip)res.setHeader('Content-Encoding','gzip');
           return send(200,zip?zippedLocations:locations);
         }
-        const asset=assets.get(path);
+        const build=versioned.exec(path);
+        const asset=assets.get(build?build[2]:path);
         if(!asset) throw new UserError('Page not found.',404);
+        // An open cover can ask for its first lazy module after a change.
+        // Do not let a cache store current bytes at an earlier revision.
+        if(build&&build[1]!==revision){
+          res.setHeader('Location',clientRoot+build[2]);
+          return send(302,Buffer.alloc(0),asset.mime);
+        }
         const gzip=asset.zipped && /(?:^|,)\s*gzip\s*(?:,|$)/i.test(req.headers['accept-encoding']||'');
         if(asset.zipped) res.setHeader('Vary','Accept-Encoding');
         if(gzip) res.setHeader('Content-Encoding','gzip');
-        return send(200,gzip?asset.zipped:asset.data,asset.mime,/^\/(art|fonts)\//.test(path)?'public, max-age=3600':'no-cache');
+        const cache=build?'public, max-age=31536000, immutable':
+          /^\/(art|fonts)\//.test(path)?'public, max-age=3600':'no-store';
+        return send(200,gzip?asset.zipped:asset.data,asset.mime,cache);
       }
       if(req.method!=='POST') throw new UserError('Method not allowed.',405);
       if(path!=='/api/start'&&path!=='/api/play'&&path!=='/api/forget') throw new UserError('Not found.',404);

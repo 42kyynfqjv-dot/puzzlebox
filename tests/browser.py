@@ -103,7 +103,13 @@ class Player(Explorer):
         p.on("pageerror",lambda e:errors.append(['exception',str(e)]))
         p.on("console",lambda msg:errors.append(['console',msg.text]) if msg.type=='error' and
              not any(str(n) in msg.text for n in (404,409)) else None)
-        p.on("request",lambda req:requests.append(req.url) if not req.url.startswith(self.url+'/') else None)
+        self.assets=set()
+        def watch(req):
+            if not req.url.startswith(self.url+'/'):
+                requests.append(req.url)
+            elif req.resource_type in ('script','stylesheet'):
+                self.assets.add(req.url[len(self.url):])
+        p.on("request",watch)
         p.set_default_timeout(5500)
         if AXE:
             p.add_init_script(script=AXE)
@@ -491,6 +497,12 @@ def verify_entry(browser,url):
     press('[name=remember]')
     press('[name=kinds][value=maps]')
     started=player.exchange('.generate','start')
+    p.locator('.brief .arrival').wait_for()
+    root=p.locator('script[type=module]').get_attribute('src').removesuffix('/app.js')
+    assert re.fullmatch(r'/assets/[0-9a-f]{20}',root), root
+    assert all(a.startswith(root+'/') for a in player.assets), player.assets
+    assert all(root+'/'+a in player.assets for a in ('app.js','story.css','playroom.js','chapters.js')), player.assets
+    stats['versioned assets']=len(player.assets)
     game=started['game']
     assert game['remember'] and game['config']['seed']
     assert game['config']['v']=='3'

@@ -49,6 +49,48 @@ test('the only static files served are the public interface, with MIME, compress
   assert.match(empty.headers.get('content-type'),/javascript/);
   assert.equal((await fetch(url+'/api/start',{method:'PUT'})).status,405);
 });
+test('the cover and lazy imports use a single cacheable build without exposing extra files',async t=>{
+  const {url}=await serve(t);
+  const page=await fetch(url+'/?v=3&seed=FRESH');
+  assert.equal(page.headers.get('cache-control'),'no-store');
+  const text=await page.text();
+  const bare=await fetch(url+'/index.html',{headers:{'accept-encoding':'identity'}});
+  assert.equal(await bare.text(),text);
+  const paths=[...text.matchAll(/(?:src|href)="([^"]+\.(?:css|js))"/g)].map(m=>m[1]);
+  const root=paths.find(path=>path.endsWith('/app.js')).slice(0,-7);
+  assert.match(root,/^\/assets\/[a-f0-9]{20}$/);
+  const files=new Set(paths);
+  for(const file of files){
+    assert(file.startsWith(root+'/'));
+    const plain=await fetch(url+file.slice(root.length),{headers:{'accept-encoding':'identity'}});
+    assert.equal(plain.headers.get('cache-control'),'no-store');
+    const tagged=await fetch(url+file,{headers:{'accept-encoding':'gzip'}});
+    assert.equal(tagged.status,200);
+    assert.match(tagged.headers.get('cache-control'),/immutable/);
+    assert.equal(tagged.headers.get('content-type'),plain.headers.get('content-type'));
+    const body=await tagged.text();
+    assert.equal(body,await plain.text());
+    if(file.endsWith('.js')){
+      for(const m of body.matchAll(/(?:from\s+|import\()\s*['"](\.\/[^'"]+\.js)['"]/g))
+        files.add(new URL(m[1],url+file).pathname);
+    }
+  }
+  for(const name of ['app.js','playroom.js','desk.js','chapters.js','style.css','folio.css','story.css']){
+    assert(files.has(root+'/'+name),name);
+  }
+  const older='/assets/'+(root.endsWith('0')?'1':'0').repeat(20);
+  assert.notEqual(older,root);
+  const lazy=await fetch(url+older+'/playroom.js',{redirect:'manual'});
+  assert.equal(lazy.status,302);
+  assert.equal(lazy.headers.get('location'),root+'/playroom.js');
+  assert.equal(lazy.headers.get('cache-control'),'no-store');
+  for(const prefix of [root,older])for(const leaf of ['server.js','nope.js','index.html','api/atlas','healthz',
+    '%2e%2e%2fengine%2fgenerate.js','engine/solve.js','art/coast.svg']){
+    const res=await fetch(url+prefix+'/'+leaf,{redirect:'manual'});
+    assert.equal(res.status,404,leaf);
+    assert.equal(res.headers.get('cache-control'),'no-store');
+  }
+});
 test('input caps, unsupported settings and cross-origin requests fail without creating games',async t=>{
   const {url,start,post}=await serve(t,{origin:'https://play.example.com'});
   for(const input of ['{',null,1,[],false,{},'{}',{...settings,seed:false},{...settings,seed:0},
