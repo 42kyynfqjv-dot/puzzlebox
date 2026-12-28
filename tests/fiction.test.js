@@ -12,6 +12,8 @@ import {routes} from '../engine/fiction/routes.js';
 import {keeps,everyday} from '../engine/fiction/objects.js';
 import {regionalCall} from '../engine/fiction/repertoire.js';
 import {company} from '../engine/fiction/company.js';
+import {local,business} from '../engine/fiction/conversation.js';
+import {speak} from '../engine/fiction/voices.js';
 import {scenes,sceneText} from '../engine/fiction/occasions.js';
 import {commissions} from '../engine/fiction/casting.js';
 import {compose,published,illustrate} from '../engine/fiction/story.js';
@@ -35,12 +37,12 @@ test('every commission includes the player and keeps its own turning point and a
   for(const key of ['arrival','turn','coda'])assert.equal(new Set(all.map(q=>q[key])).size,476);
   assert.deepEqual(new Set(first.filter(x=>x.id.includes(' ')).map(q=>q.id)),
     new Set(old.flatMap(x=>x.treasures.map(t=>t[1]))));
-  const local=new Set(venues.map(v=>v.id));
+  const siteIds=new Set(venues.map(v=>v.id));
   for(const pack of [legends,restorations]){
-    assert.deepEqual(new Set(pack.map(c=>c.id)),local);
+    assert.deepEqual(new Set(pack.map(c=>c.id)),siteIds);
     assert.equal(new Set(pack.map(c=>c.incident)).size,local.size);
   }
-  assert.deepEqual(new Set(keeps.keys()),local);
+  assert.deepEqual(new Set(keeps.keys()),siteIds);
   const details=[...keeps.values(),...everyday.values()].flat();
   assert.equal(new Set(details).size,248);
   for(const t of details){assert.doesNotMatch(t,guide);assert.doesNotMatch(t,pg);}
@@ -54,7 +56,18 @@ test('every commission includes the player and keeps its own turning point and a
     }
     assert.equal(company.get(call.theme).length,6);
   }
-  for(const file of ['voices','company']){
+  assert.deepEqual(new Set(local.keys()),new Set(venues.map(v=>v.id)));
+  assert.deepEqual(new Set(business.keys()),new Set(['borrowed','delivery','keepsake','replica',...scenes.keys()]));
+  const conversations=[...company.values(),...local.values(),...business.values()].flat();
+  for(const part of ['start','finish']){
+    assert.equal(new Set(conversations.map(c=>c[part])).size,188);
+    for(const t of conversations){
+      const line=speak(t[part],'Sam');
+      assert.doesNotMatch(line,/[~%]|  /);
+      assert.equal(line.split('“').length,line.split('”').length);
+    }
+  }
+  for(const file of ['voices','company','conversation']){
     const prose=readFileSync(new URL('../engine/fiction/'+file+'.js',import.meta.url),'utf8');
     assert.doesNotMatch(prose,pg);
     assert.doesNotMatch(prose,guide);
@@ -142,7 +155,15 @@ test('each observation is earned, has the right signature and belongs to this pa
   for(let i=0;i<190;i++){
     const s=begin(generate({v:['1','2','3','3','3'][i%5],seed:'PAGES-'+i,level:['gentle','classic','expert'][i%3],
       length:['short','regular','long'][(i>>1)%3],kinds:i%7?[kinds[i%8]]:kinds}));
-    const other=begin(generate(s.world.config)),initial=published(s),{call}=compose(s.world),seen=[];
+    const other=begin(generate(s.world.config)),initial=published(s),{call,companyVoice,sequence}=compose(s.world),seen=[];
+    if(s.world.puzzles.length>=5){
+      const say=sequence.get(1),answer=sequence.get(s.world.puzzles.length-2);
+      const speaker=s.world.config.v==='1'&&s.world.setting.story==='keepsake'?
+        ['Lou','Meg','Vic','Jean'].find(who=>say.includes(who)):s.world.setting.courier;
+      assert(speaker);
+      assert.equal(say,speak(companyVoice.start,speaker));
+      assert.equal(answer,speak(companyVoice.finish,speaker));
+    }
     cols.add(s.world.config.v);
     if(s.world.history.cargo)methods.add(s.world.history.cargo.method);
     assert.deepEqual(initial,published(other));
@@ -164,6 +185,11 @@ test('each observation is earned, has the right signature and belongs to this pa
       assert.deepEqual(published(s),book);
       assert.equal(book.arrival,initial.arrival);
       const copy=JSON.stringify(book),end=event.type==='recover';
+      for(const [at,line] of sequence){
+        const entry=book.pages.find(page=>page.id===seen[at]);
+        if(at<seen.length)assert.equal(entry?.prose,line);
+        else assert(!book.pages.some(page=>page.prose===line));
+      }
       assert.doesNotMatch(copy,guide);
       assert.doesNotMatch(copy,pg);
       assert.doesNotMatch(copy,/~|"expected":|"answers?":|"instructions":|"solution":|"fromRoom":|"nextRoom":|"hints":/);
@@ -266,7 +292,7 @@ test('the same typed local role can hear every exchange in its repertoire',()=>{
     versions.get(call.id).add(companyVoice.start);
   }
   assert.equal(versions.size,5);
-  for(const variants of versions.values())assert.equal(variants.size,6);
+  for(const variants of versions.values())assert.equal(variants.size,7);
 });
 
 test('a wrong choice at the light table cannot move the story or surface the ending',()=>{
