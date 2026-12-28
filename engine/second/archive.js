@@ -38,10 +38,10 @@ function receipt(s,h){
         explanation:'The electrician replaces the '+join(list)+(list.length===1?' lamp.':' lamps.')+' The others pass the test.'};
     }
     case 'invitation':return {...form,seal:'Front row',people:cast,
-      explanation:'The names were all there. '+last.actor+' had filed the guest list in the '+last.at+'.'};
+      explanation:'The names were all there. '+last.actor+' signed for the guest list in the '+last.at+'.'};
     case 'voucher':return {...form,seal:'Collected',people:[signed(first.actor)],
       explanation:first.actor===last.actor?
-        'The voucher is still in '+last.actor+'’s file in the '+last.at+'. The '+piece+' is ready for collection.':
+        last.actor+' checks the voucher in the '+last.at+'. The '+piece+' is ready for collection.':
         last.actor+' returns the voucher to '+first.actor+'. The '+piece+' is ready for collection.'};
     case 'proof':return {...form,seal:'Approved',people:[signed(last.actor)],
       explanation:'The proof in the '+last.at+' bears '+last.actor+'’s signature. The printer can set the entry for the '+piece+' now.'};
@@ -68,8 +68,14 @@ export function completedFile(w){
   const why=s.incident.id==='mix'?'The two covers had been mixed up. ':
     s.incident.id.startsWith('local-')?'':('The papers moved because of '+s.incident.cause+'. ');
   const taken=note?.vault?'in the '+note.fixture:'with the '+(note?.fixture||'file');
-  const resolved=s.story==='loan'&&note?
-    why+'The signed agreement was '+taken+' in the '+h.events.at(-1).at+'. '+s.courier+' takes the lender a receipt.':explanation;
+  const delay={tubes:'The message capsule had jammed.',relay:'The lift had jammed below the hatch.',
+    sorter:'The flap of the sorting tray had stuck shut.'}[note?.mode];
+  let resolved=explanation;
+  if(s.story==='loan'&&note){
+    const found=delay?'still in the '+note.fixture:taken+' in the '+h.events.at(-1).at;
+    resolved=(delay?'':why)+'The signed agreement was '+found+'. '+s.courier+' takes the lender a receipt.';
+  }
+  if(delay)resolved=delay+' '+resolved;
   const returnText=s.story==='loan'&&note?'The lender confirms the loan. '+s.venue.coda:s.returnText;
   return {headline:s.title,explanation:resolved,returnText,archive:{
     paper,exhibit:s.venue.exhibit,timeline,stamp:time(h.closed),clerk:s.courier

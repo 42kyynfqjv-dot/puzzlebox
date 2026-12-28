@@ -109,7 +109,11 @@ test('independent records exist before the courier arrives and travel as enclosu
     for(const note of game.ending.archive.timeline){
       assert.doesNotMatch(note.quote,/I made a check copy|undefined|@@/);
     }
-    if(seed==='JETTY')assert.match(game.ending.archive.timeline.at(-1).quote,/jammed/);
+    if(seed==='JETTY'){
+      assert.match(game.ending.archive.timeline.at(-1).quote,/jammed/);
+      assert.match(game.ending.explanation,/message capsule had jammed/);
+      assert.doesNotMatch(game.ending.explanation,/had filed/);
+    }
     const broken=structuredClone(w);
     broken.items.find(x=>x.impression?.enclosure).impression.enclosure='Another document';
     assert.throws(()=>validate(broken),/enclosure/);
