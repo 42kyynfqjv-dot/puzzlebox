@@ -8,6 +8,7 @@ import {papers} from './papers.js';
 import {aside} from './objects.js';
 import {conversation} from './conversation.js';
 import {occasion} from './occasions.js';
+import {rehearsal} from './rehearsals.js';
 import {speak,testimony,excerpt,grain} from './voices.js';
 
 const house=new Map(restorations.map(r=>[r.id,r]));
@@ -72,14 +73,14 @@ function situation(w,call){
   const s=w.setting;
   if(s.story==='loan'&&w.config.v==='1')
     return 'The '+s.object+' is due back today. The space for the lender’s name in the register is blank.';
-  return occasion(w);
+  return rehearsal(s)||occasion(w);
 }
 export function published(s){
   const {world:w}=s,script=compose(w);
   const {arrival,coda}=script.call;
   const incident=situation(w,script.call);
   const pages=[...s.solved].map((id,i)=>page(s,id,i,script)).filter(Boolean);
-  const recap=pages.length&&script.call.incident?w.setting.intro:null;
+  const recap=pages.length&&script.call.incident?rehearsal(w.setting)||w.setting.intro:null;
   return {arrival,...(incident?{incident}:{}),...(recap?{recap}:{}),pages,...(s.closed?{coda}:{})};
 }
 

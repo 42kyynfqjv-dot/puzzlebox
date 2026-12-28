@@ -1,4 +1,4 @@
-import {brief,moment,afterword} from './chapters.js';
+import {brief,moment,afterword,observation} from './chapters.js';
 export {brief,story} from './chapters.js';
 import {parcelArt,signedTicket} from './parcel.js';
 import {icon} from './art.js';
@@ -175,12 +175,12 @@ export function read(a,game){
     ${game.focus?btn('place','Try here','primary',`data-id="${a.id}"`):''}</div>`,{tag});
 }
 export function examine(game){
-  const a=game.focus,scene=a.leaf?moment(game):game.aside?
+  const a=game.focus,detail=observation(game),scene=a.leaf?moment(game):game.aside?
     `<div class="glimpse"><p class="scene-copy">${esc(game.aside)}</p></div>`:'';
   const under=a.papers?.map(x=>`<details class="attached"><summary>${esc(x.name)}</summary>${packet(x)}</details>`).join('')||'';
   const items=a.inside?.map(q=>prop(q,'take','Take')).join('')||'';
   return frame(esc(a.name),`<div class="felt${scene&&a.leaf?' with-scene':''}">${a.parcel?parcelArt(a.parcel,a.wrap):miniature(asDrawn(game,a))}${a.cut?binding(a.cut,true):''}</div>
-    ${a.detail?`<p class="observation">${esc(a.detail)}</p>`:''}
+    ${detail?`<p class="observation">${esc(detail)}</p>`:''}
     ${scene}${under}<div class="stack">${items}</div>
     ${a.leaf?btn('journal',icon('book',18)+' Journal','link wide'):''}
     ${a.sealed?btn('recover',esc(a.release||'Open the file')+' '+icon('arrow',18),'primary wide gap'):''}

@@ -10,8 +10,8 @@ const date=f=>`<div class="eyebrow">${esc(f.date)}<span> · ${esc(f.place)}</spa
 export function brief(game){
   const {case:f,story:s}=game;
   if(!s)return date(f)+'<h2>'+esc(f.title)+'</h2><p>'+esc(f.intro)+'</p>';
-  // When the full opening tucks away, use the original short public
-  // scene. A line spoken in the opening can depend on the preceding speaker.
+  // After a discovery, keep just the public problem on the desk. The
+  // full conversation is always available inside the book.
   const situation=s.recap||s.incident||f.intro;
   return `<div class="story-meta">${date(f)}${read()}</div>
     <h2>${esc(f.title)}</h2>${!s.pages.length?lead(s.arrival):''}${reading(situation)}`;
@@ -23,9 +23,26 @@ function fragment(page){
     <blockquote>${esc(note.words)}</blockquote></figure>`:''}
     ${prose?reading(prose):''}</div>`;
 }
+const current=game=>game.story?.pages.find(q=>q.id===game.focus.id);
 export function moment(game){
-  const page=game.story?.pages.find(q=>q.id===game.focus.id);
+  const page=current(game);
   return page?fragment(page):'';
+}
+
+export function observation(game){
+  const a=game.focus;
+  const by=a.leaf&&!a.sealed&&current(game)?.note?.by;
+  if(!by||!a.detail)return a.detail;
+  // A physical description can already show a slip. If its signature
+  // is also on screen, skip the old caption repeating the same fact.
+  // Never strip a discovery, a staff pass or a final storage detail.
+  for(const suffix of [' A folded receipt is attached to '+by+'’s entry.',
+    ' '+by+' left a folded return inside.']){
+    if(!a.detail.endsWith(suffix))continue;
+    const text=a.detail.slice(0,-suffix.length);
+    if(/\b(receipt|slip|return|folded|sheet|paper|tag|ticket|record|entry|stamp)\b/i.test(text))return text;
+  }
+  return a.detail;
 }
 export function afterword(game){
   const s=game.story;

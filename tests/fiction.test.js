@@ -20,7 +20,8 @@ import {compose,published,illustrate} from '../engine/fiction/story.js';
 import {KINDS} from '../engine/settings.js';
 import {venues as old} from '../engine/catalog.js';
 import {venues} from '../engine/second/catalog.js';
-import {brief,story} from '../public/chapters.js';
+import {brief,story,observation} from '../public/chapters.js';
+import {rehearsals} from '../engine/fiction/rehearsals.js';
 import {examine,finale} from '../public/desk.js';
 import {replay} from './explorer.js';
 
@@ -258,6 +259,39 @@ test('a repeated venue gets compatible recurring visitors without changing the o
     }
   }
   assert.deepEqual(held,new Set(routes.map(row=>row.id)));
+});
+
+test('rehearsal notices are standalone for every stage and travelling role',()=>{
+  const sites=venues.filter(v=>v.family==='stage').map(v=>v.id);
+  assert.deepEqual(new Set(sites),new Set(rehearsals.keys()));
+  for(const [id,line] of rehearsals){
+    assert.doesNotMatch(line,guide);
+    assert.doesNotMatch(line,pg);
+    assert(line.split(' ').length<=36);
+    if(id==='radio')assert.match(line,/live radio play.*picnic.*rehearsal.*rain drum/);
+  }
+  const versions=new Set();
+  for(let i=0;i<60;i++){
+    const config={...base,venue:'radio',seed:'F123456ABCD-X'+roll(i)};
+    const w=generate(config);
+    if(w.setting.story!=='repair')continue;
+    const s=begin(w),book=published(s);
+    const opening=brief({...view(s),story:book});
+    assert.match(opening,/picnic.*downpour.*rehearsal.*rain drum/s);
+    assert.doesNotMatch(opening,/stay fine|baffle|weather play/);
+    versions.add(book.arrival);
+  }
+  assert.equal(versions.size,5);
+});
+test('a signed caption can omit a repeated receipt without hiding an accessory or container',()=>{
+  const actual='The sheet is folded over a return slip.';
+  const detail=actual+' A folded receipt is attached to Reed’s entry.';
+  const g={focus:{leaf:true,id:'q',detail},story:{pages:[{id:'q',note:{by:'Reed'}}]}};
+  assert.equal(observation(g),actual);
+  assert.equal(observation({focus:g.focus}),detail);
+  assert.equal(observation({...g,focus:{...g.focus,sealed:true}}),detail);
+  g.focus.detail=actual+' A staff pass is clipped to the receipt.';
+  assert.equal(observation(g),g.focus.detail);
 });
 
 test('the radio play establishes the job and mishap before the actor tries his line',()=>{

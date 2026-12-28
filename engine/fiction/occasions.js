@@ -46,7 +46,7 @@ proof|The printer has two different descriptions of the %piece for the programme
 proof|Printing has stopped halfway through the programme for %occasion. The printer is waiting for the correction to the entry for the %piece.
 proof|There’s a mistake in the programme for %occasion. The printer is holding a place for the corrected line about the %piece, but the approved copy has gone astray.
 proof|The printer has everything for %occasion except the corrected entry about the %piece. That page of the programme has a white space big enough to sign your name in.
-loan|The %loan is on loan for %occasion. There’s been a call for a receipt. The clerk has a fountain pen poised above a blank page. The signed agreement is missing.
+loan|The %loan is on loan for %occasion. The lender wants a receipt. There’s a pen ready, but the signed agreement has vanished.
 loan|Everyone saw the %loan arrive. Everybody agrees it was lent for %occasion. Nobody can produce the paperwork the lender was promised.
 loan|The lender was promised a receipt for the %loan before %occasion. The agreement was signed with great ceremony. It’s gone astray.
 loan|There’s to be a place of honour for the %loan at %occasion. The organisers promised the lender a copy of the signed agreement. Nobody’s seen it since.

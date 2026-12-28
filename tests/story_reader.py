@@ -29,6 +29,7 @@ class Reading:
         self.objects = {}
         self.text = []
         self.coda = None
+        self.recap = None
         assert self.start['pages'] == []
         assert not set(self.start) - {'arrival', 'incident', 'pages'}
         assert 'aside' not in start
@@ -53,7 +54,12 @@ class Reading:
         assert set(book) <= {'arrival','incident','recap','pages','coda'}
         assert book['arrival'] == self.role and book.get('incident') == self.start.get('incident')
         if 'recap' in book:
-            assert book['recap'] == game['case']['intro']
+            assert book['pages'] and self.start.get('incident')
+            if self.recap is None:
+                self.recap = book['recap']
+            assert book['recap'] == self.recap
+            if self.recap != game['case']['intro']:
+                assert game['case']['family']=='stage' and len(self.recap.split())<=36
             line(book['recap'])
         assert ('coda' in book) == ('ending' in game) == (kind == 'recover')
         pages = book['pages']
@@ -96,6 +102,6 @@ class Reading:
             # after the game itself has revealed the object.
             recovered=game['ending'].get('archive',{}).get('object')
             if recovered:
-                prose=[self.role,self.scene,*self.text,*self.objects.values()]
+                prose=[self.role,self.scene,self.recap or '',*self.text,*self.objects.values()]
                 prose.extend(w for _,w,_ in self.signed.values())
                 assert not any(recovered.casefold() in s.casefold() for s in prose), recovered
