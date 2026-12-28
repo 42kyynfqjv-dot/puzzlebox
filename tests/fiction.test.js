@@ -24,6 +24,8 @@ import {brief,story,observation} from '../public/chapters.js';
 import {rehearsals} from '../engine/fiction/rehearsals.js';
 import {fittings,counterView} from '../engine/fiction/fittings.js';
 import {counter} from '../engine/third/service.js';
+import {jobs,visiting,accomplished} from '../engine/fiction/recovery.js';
+import {repairs} from '../engine/third/repairs.js';
 import {desks} from '../engine/second/handling.js';
 import {examine,finale} from '../public/desk.js';
 import {replay} from './explorer.js';
@@ -199,11 +201,17 @@ test('each observation is earned, has the right signature and belongs to this pa
       assert.doesNotMatch(copy,/~|"expected":|"answers?":|"instructions":|"solution":|"fromRoom":|"nextRoom":|"hints":/);
       assert.equal('coda'in book,end);
       if(!end){
+        assert(!('action'in book));
         assert(!copy.includes(call.coda));
         if(s.world.setting.mission)assert(!matches(copy,s.world.setting.mission.object));
         assert.equal(copy.includes(call.turn),seen.length>Math.floor(s.world.puzzles.length/2));
       }else{
         assert.equal(book.coda,call.coda);
+        assert.equal(book.action,accomplished(s.world.setting));
+        if(book.action){
+          assert(finale({...game,story:book}).includes('enact'));
+          assert(story({...game,story:book}).includes(book.action));
+        }
         assert(finale({...game,story:book}).includes('coda'));
         assert(story({...game,story:book}).includes('chapter'));
         privateWords.add(book.coda);
@@ -356,6 +364,28 @@ test('a signed caption can omit a repeated receipt without hiding an accessory o
   assert.equal(observation({...g,focus:{...g.focus,sealed:true}}),detail);
   g.focus.detail=actual+' A staff pass is clipped to the receipt.';
   assert.equal(observation(g),g.focus.detail);
+});
+
+test('recovery descriptions match each workshop part and visiting event',()=>{
+  assert.deepEqual(new Set(jobs.keys()),new Set(venues.map(t=>t.id)));
+  const actions=new Set();
+  for(const [id,mission] of repairs){
+    const s={story:'repair',venue:{id},mission};
+    assert.equal(jobs.get(id).part,mission.object);
+    assert.throws(()=>accomplished({...s,mission:{object:'wrong part'}}));
+    actions.add(accomplished(s));
+  }
+  assert.deepEqual(new Set(visiting.keys()),new Set(['camera','capsule','lantern','medal','pressing','miniature','curtain','photograph']));
+  for(const story of visiting.keys())actions.add(accomplished({story,mission:{}}));
+  assert.equal(actions.size,108);
+  for(const action of actions){
+    assert.match(action,/\byou\b/i);
+    assert.doesNotMatch(action,guide);
+    assert.doesNotMatch(action,pg);
+    assert.doesNotMatch(action,/[~%@|{}]|  /);
+  }
+  assert.equal(accomplished({story:'witness',mission:{}}),undefined);
+  assert.equal(accomplished({story:'loan'}),undefined);
 });
 
 test('the radio play establishes the job and mishap before the actor tries his line',()=>{

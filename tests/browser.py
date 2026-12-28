@@ -388,10 +388,16 @@ class Player(Explorer):
             self.check('ending',spoiler=False)
             reading=value['story']
             expect(p.locator('.ending .coda p')).to_have_text(reading['coda'])
+            expect(p.locator('.ending .enact')).to_have_count(int('action' in reading))
+            if 'action' in reading:
+                expect(p.locator('.ending .enact')).to_have_text(reading['action'])
+                stats['recovery actions']+=1
             self.press('.ending [data-do=story]')
             self.check('story-closed',spoiler=False)
             expect(p.locator('.chapter')).to_contain_text(self.reading.role)
             expect(p.locator('.chapter')).to_contain_text(reading['coda'])
+            if 'action' in reading:
+                expect(p.locator('.chapter')).to_contain_text(reading['action'])
             expect(p.locator('.chapter .passage')).to_have_count(len(reading['pages']))
             assert p.locator('.chapter .passage p').all_text_contents()==self.reading.text
             self.close()

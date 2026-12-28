@@ -10,6 +10,7 @@ import {counterView} from './fittings.js';
 import {conversation} from './conversation.js';
 import {occasion} from './occasions.js';
 import {rehearsal} from './rehearsals.js';
+import {accomplished} from './recovery.js';
 import {speak,testimony,excerpt,grain} from './voices.js';
 
 const house=new Map(restorations.map(r=>[r.id,r]));
@@ -82,7 +83,9 @@ export function published(s){
   const incident=situation(w,script.call);
   const pages=[...s.solved].map((id,i)=>page(s,id,i,script)).filter(Boolean);
   const recap=pages.length&&script.call.incident?rehearsal(w.setting)||w.setting.intro:null;
-  return {arrival,...(incident?{incident}:{}),...(recap?{recap}:{}),pages,...(s.closed?{coda}:{})};
+  const action=s.closed&&accomplished(w.setting);
+  return {arrival,...(incident?{incident}:{}),...(recap?{recap}:{}),pages,
+    ...(action?{action}:{}),...(s.closed?{coda}:{})};
 }
 
 // Only send the pages on entry, at a new discovery or when explicitly

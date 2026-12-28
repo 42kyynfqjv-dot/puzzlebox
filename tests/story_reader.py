@@ -51,7 +51,10 @@ class Reading:
             assert 'story' not in value
             return
         book = value['story']
-        assert set(book) <= {'arrival','incident','recap','pages','coda'}
+        assert set(book) <= {'arrival','incident','recap','pages','action','coda'}
+        if 'action' in book:
+            assert kind == 'recover' and game['config']['v'] == '3'
+            line(book['action'])
         assert book['arrival'] == self.role and book.get('incident') == self.start.get('incident')
         if 'recap' in book:
             assert book['pages'] and self.start.get('incident')

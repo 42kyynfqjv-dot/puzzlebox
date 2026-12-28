@@ -20,6 +20,8 @@ The sources in `engine/fiction/` contain original, finite building blocks. A sin
 | Rehearsal scenes | 10 | A short independent account for each performing-arts venue |
 | Paired conversations | 188 | One per venue, 40 tied to a kind of business and 48 tied to an interest |
 | Details of ordinary objects | 248 | Two per venue and 48 for everyday objects, shown on inspection |
+| Portable fixtures | 30 | Inspection shows why a particular object is in a working room, such as a wallet of staff meal tickets |
+| Closing actions | 108 | A specific use for each of the 100 workshop parts and each of eight visiting exhibits |
 
 The first four rows give 476 personal stories across all editions. Only a subset applies to any given case. The second edition draws from the first six roles in each of its eight kinds of business. Personal roles, exchanges, cases, mechanics and entire lines can recur. The counts measure the size of the written material.
 
@@ -29,7 +31,7 @@ The first four rows give 476 personal stories across all editions. Only a subset
 2. `repertoire.js` and `story.js` cast the player using separate deterministic draws. A typed seed is a single reproducible draw. Automatically generated seeds include a rotation position that spreads returning visitors across repeat plays. The game doesn’t need an account or a reading history.
 3. `occasions.js` chooses a scene using the actual public exhibit, occasion and, for a presentation, the person being thanked. Perishable displays that borrow only their stand keep that distinction. `voices.js` distinguishes carrying the parcel from carrying a claim ticket or a release order.
 4. A signed excerpt quotes the opening words of a record the player has just earned. A statement retains its real author and time even when two branches are explored in reverse order. The first edition keeps its original journal format. The player’s conversations unfold in discovery order. On longer visits the start and finish of an exchange always travel together.
-5. **Story** rereads the opening and the pages earned so far. **Journal** holds the dated records. A wrong answer, hint request or repeat inspection cannot advance the story. The personal ending is published only when the player finishes the case.
+5. **Story** rereads the opening and the pages earned so far. **Journal** holds the dated records. A wrong answer, hint request or repeat inspection cannot advance the story. The closing action and personal ending are published only when the player finishes the case. In a repair, the recovered part must match the job in that particular workshop.
 
 This is deterministic composition. No language model, remote call, user profiling or in-browser download of the script library is involved. The script uses its own random streams. Prose can improve across releases without changing a seed’s edition, objects, inputs or solution. A remembered game rebuilds its book from the existing solved-object order. There is no checkpoint migration.
 

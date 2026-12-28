@@ -267,7 +267,9 @@ export function finale(game){
     <section class="ending-file paper"><div class="centerpiece">${e.archive?.parcel?parcelArt(e.archive.parcel,e.archive.wrap):miniature(e.archive?{name:e.archive.exhibit,skin:'curio'}:{name:'Letter',skin:'paper'})}</div>
     <div class="eyebrow">${esc(v.venue)} · ${esc(v.date)}</div>
     <h1 tabindex="-1">${esc(e.headline)}</h1>${ornament}
-    <p class="gap">${esc(e.explanation)}</p><blockquote>${esc(e.returnText)}</blockquote>
+    <p class="gap">${esc(e.explanation)}</p>
+    ${game.story?.action?`<p class="scene-copy enact">${esc(game.story.action)}</p>`:''}
+    <blockquote>${esc(e.returnText)}</blockquote>
     ${afterword(game)}${e.archive?ledger(e.archive):''}
     <div class="ending-controls">${btn('share',icon('share',17)+' Share','outline')}${btn('again','New case '+icon('arrow',18),'primary')}</div>
     <div class="ending-controls">${btn('music',icon('music',18)+' Music','link')}${btn('home','Back to cover','link')}

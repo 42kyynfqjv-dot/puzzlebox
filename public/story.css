@@ -17,6 +17,7 @@
 .voice figcaption{font:700 11px var(--body);color:#844025;letter-spacing:.11em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
 .voice blockquote{font:600 22px/1.13 var(--pen);color:#174b49;margin:5px 0 0}
 .voice figcaption span{font-size:13px}
+.ending-file .enact{max-width:420px;margin:10px auto 14px;text-wrap:pretty}
 .coda{margin:0 auto 12px;max-width:420px}
 .coda .flourish{color:#966125;margin:0 auto 11px}
 .coda .story-link{margin:2px 0 0}

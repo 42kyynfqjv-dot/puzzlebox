@@ -55,7 +55,7 @@ export function story(game){
     <div class="chapter-view">${plate(f.family,'story',f.site)}</div>
     ${date(f)}<h3>${esc(f.venue)}</h3>${lead(s.arrival)}${reading(s.incident||f.intro)}
     ${s.pages.map(fragment).join('')}
-    ${s.coda&&e?ornament+reading(e.explanation)+reading(e.returnText)+reading(s.coda):''}
+    ${s.coda&&e?ornament+reading(e.explanation)+(s.action?reading(s.action):'')+reading(e.returnText)+reading(s.coda):''}
   </article>`;
   return frame(esc(f.title),body,{style:'chapter-sheet'});
 }
