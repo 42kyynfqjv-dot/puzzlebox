@@ -113,7 +113,22 @@ const counters=instruments({ink,dark,gold,glint,red,paper,wood,metal,jade,sky,cr
     p,l,c,e,r,g,n,two,cog,tray,clock,stamp,spool});
 const hat=p('M26 56L32 29Q60 19 82 32L91 54Q63 64 26 56Z','#4b4b49')+
   l('M31 47Q60 54 86 47',dark,6)+e(57,60,46,7,'#48483f')+l('M30 57Q65 62 89 55',metal,2);
+// A working scale model sits beside the varnish in the third edition.
+// The miniature has plain planks. The playable route is on the actual board.
+const floorModel=p('M14 48L85 38L113 64L111 71L37 83L9 59V54Z',dark)+
+  p('M10 52L86 40L113 65L37 78Z',glint)+
+  l('M16 58L92 46M24 65L99 53M31 72L106 60',wood,2)+
+  n(2,i=>c(30+i*37,52,6,metal,2)+c(30+i*37,52,2,glint,1))+
+  r(18,13,60,37,jade,3)+r(15,10,66,7,wood)+r(22,20,52,12,paper,1)+r(22,34,52,12,paper,1)+
+  l('M42 25h12M42 39h12',dark,3)+g('translate(61 21) scale(.49)',jar(wood));
+const tags=g('rotate(-16 60 44)',p('M28 22H95L105 32V57H28L16 45V34Z',wood)+c(30,39,5,dark))+
+  g('rotate(12 60 44)',p('M33 32H104V69H33L18 56V46Z',gold)+c(34,51,6,dark)+l('M49 41H96M49 60H96',glint,3))+
+  l('M31 45C15 43 4 15 23 16C37 17 42 28 39 33',navy,4);
+const waxBlock=r(10,19,100,55,paper,5)+r(15,14,90,50,wood,8)+r(20,19,80,40,red,6)+
+  l('M26 43V28Q26 24 30 24H84','#fdaf73',3)+l('M93 34V50Q93 54 88 54H41',dark,2);
 const byName={
+  'Brass tags':tags,'Wax impression':waxBlock,'Soft impression':waxBlock,
+  'Tube end':tube,'Entry print':deskPad,'Exit print':deskPad,'Contact prints':deskPad,
   'Brass housing':r(12,24,96,47,jade,6)+r(10,66,100,10,wood)+cog(38,37,1.12,gold)+cog(76,36,.97,metal)+
     r(78,55,20,4,gold)+c(76,36,9,glint)+c(76,36,6,dark)+l('M74 36h4',gold,1.7),
   'Shutters':r(11,12,98,64,wood)+two(()=>r(15,16,43,55,dark)+n(6,i=>r(18,19+8*i,37,7,jade,1,1)))+r(44,46,32,7,gold)+c(59,49,3,ink),
@@ -161,7 +176,8 @@ function drawerBank(size){
     r(0,0,step-1,22/size-1,wood,.4,1)+l(`M${step*.28} ${10/size}h${step*.36}`,glint,1))))+
       n(size,i=>c(19+i*(76/(size-1)),68,2,gold,1));
 }
-function drawing({name,skin,drawers}){
+function drawing({name,skin,drawers,model}){
+  if(model)return floorModel;
   if(drawers)return drawerBank(drawers);
   if(Object.hasOwn(exhibits,name))return exhibits[name];
   if(Object.hasOwn(counters,name))return counters[name];

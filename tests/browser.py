@@ -243,9 +243,28 @@ class Player(Explorer):
         if cmd=='read':
             press(prefix+'[data-do=bag]')
             self.check('bag')
+            held=self.game['inventory']
+            if len({q['name'] for q in held})<len(held):
+                rows=p.locator('dialog [data-do=read]').all_inner_texts()
+                assert len(rows)==len(set(rows))==len(held),rows
+                stats['distinguished duplicates']+=1
+                if any('Brass tags' in x for x in rows):
+                    self.check('bag-tags')
             value=self.exchange('dialog [data-do=read]'+ident,cmd)
             self.check('paper')
-            if value['event']['paper'].get('returnNote') and self.game['config']['seed']=='9055C704B6':
+            active=value['game'].get('focus',{})
+            assert not p.locator('dialog .beside[open]').count()
+            if active.get('cut'):
+                if not getattr(self,'recalled',False):
+                    press('dialog .beside > summary')
+                    expect(p.locator('dialog .beside[open]')).to_contain_text(active['name'])
+                    self.check('work-surface')
+                    stats['bench views']+=1
+                    press('dialog .beside > summary')
+                    self.recalled=True
+            else:
+                assert not p.locator('dialog .beside').count()
+            if value['event']['paper'].get('returnNote') and self.game['config']['v']=='2' and self.game['config']['seed']=='9055C704B6':
                 p.locator('dialog .receipt summary').click()
                 self.check('paper-back')
                 expect(p.locator('dialog .receipt[open]')).to_contain_text('signed loan agreement')
@@ -295,7 +314,7 @@ class Player(Explorer):
                     assert self.calls['sample']>=len(b['options'])
                 if mode in ('alley','drains','awning','banquette','compass'):
                     expect(p.locator('dialog .working-map')).to_have_count(1)
-            if self.game['config']['seed']=='9055C704B6':
+            if self.game['config']['v']=='2' and self.game['config']['seed']=='9055C704B6':
                 visible=p.locator('.prop-'+mode)
                 expect(visible.locator('.inscription')).to_be_visible()
                 if mode=='docket':
@@ -581,6 +600,8 @@ def route():
         cfg=dict(v='3',seed=seed,kinds=kinds,level=level,length=length)
         if place:cfg['venue']=place
         yield SIZES[[0,3,1,0,2,3][j]],j==5,cfg
+    yield (SIZES[0],False,dict(v='3',seed='9055C704B6',kinds=['keys','maps','order'],
+            level='classic',length='regular',venue='mill'))
 
 def main():
     with TemporaryDirectory() as directory:

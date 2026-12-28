@@ -23,6 +23,13 @@
 .spot-row .tail{flex:0 0 auto;color:var(--teal);font-size:14px}
 .game .location-line .outline{min-height:44px}
 .stack{display:grid;gap:9px}
+.spot-row small.bag-position{display:block;color:#66573f;font-size:12px;line-height:1.1;margin-top:3px}
+.beside{max-width:260px;margin:0 auto 8px;border-bottom:1px solid var(--line);text-align:center;font-weight:650;font-size:14px;color:#1e524b}
+.beside>summary{padding:12px;min-height:44px}
+.beside[open]{border-radius:9px;background:#154039;color:var(--paper);box-shadow:inset 0 0 0 3px #214b45,inset 0 0 0 4px #debb7480}
+.beside>div:first-of-type{margin:0 9px 6px;font:600 16px/1.2 var(--serif)}
+.beside .cutout.clip{width:100%;margin:0 auto;padding-bottom:3px;font-weight:400}
+.beside .material[open]{padding:0 9px 9px}
 .felt{display:flex;align-items:center;justify-content:center;gap:6px;min-height:150px;padding:14px 10px;
   box-shadow:inset 0 0 0 4px #214b45,inset 0 0 0 5px #debb7480,inset 0 0 40px #071a2091;
   background:repeating-linear-gradient(50deg,#d3ebc306,#d3ebc306 1px,transparent 1px,transparent 3px),radial-gradient(ellipse,#40736a,#133937);

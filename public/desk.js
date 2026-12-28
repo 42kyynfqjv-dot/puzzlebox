@@ -10,10 +10,11 @@ const tool=(cmd,i,text)=>btn(cmd,icon(i,21)+`<span>${text}</span>`,'ghost',`aria
 const nav=(cmd,i,text)=>btn(cmd,icon(i,22)+text,'nav-item');
 const travel=(r,here)=>btn('go',icon(here?'pin':'next',17)+`<span>${esc(r.name)}</span>`,'room-row'+(here?' here':''),
   `data-id="${r.id}" ${here?'aria-current="location"':''}`);
-const prop=(x,cmd,prompt='')=>btn(cmd,miniature(x)+`<span><strong>${esc(x.name)}</strong></span>${prompt?`<span class="tail">${prompt}</span>`:icon('next',16)}`,
+const prop=(x,cmd,prompt='',mark='')=>btn(cmd,miniature(x)+`<span><strong>${esc(x.name)}</strong>${mark?`<small class="bag-position">${mark}</small>`:''}</span>${prompt?`<span class="tail">${prompt}</span>`:icon('next',16)}`,
   'spot-row',`data-id="${x.id}"`);
 // The miniature's number of drawers follows the scale of the illustration.
-const asDrawn=(game,x)=>x.name==='Flat archive'?{...x,drawers:{gentle:3,classic:4,expert:5}[game.config.level]}:x;
+const asDrawn=(game,x)=>x.name==='Floor polish'&&game.config.v==='3'?{...x,model:true}:
+  x.name==='Flat archive'?{...x,drawers:{gentle:3,classic:4,expert:5}[game.config.level]}:x;
 export function desk(game) {
   const {case:file,rooms,location}=game;
   const room=rooms[location];
@@ -153,14 +154,26 @@ function tear(cut,stub=false){
 function packet(a){
   return `<article class="packet">${a.cut?binding(a.cut):''}${a.text?`<p>${esc(a.text)}</p>`:evidence(a)}${docket(a)}</article>`;
 }
+// Count just the things in front of this player. A matching item still
+// in a closed drawer must have no effect on this label or illustration.
+function position(items,x){
+  const copies=items.filter(q=>q.name===x.name);
+  const i=copies.findIndex(q=>q.id===x.id);
+  return copies.length>1&&i>=0?(i+1)+' of '+copies.length+' in bag':'';
+}
 export function bag(game){
   return frame('Bag',game.inventory.length?
-    `<div class="stack">${game.inventory.map(a=>prop(a,'read')).join('')}</div>`:
+    `<div class="stack">${game.inventory.map(a=>prop(a,'read','',position(game.inventory,a))).join('')}</div>`:
     `<div class="empty">${icon('bag',35)}<p>Your bag is empty.</p></div>`);
 }
 export function read(a,game){
-  return frame(esc(a.name),packet(a)+`<div class="inline-actions">${btn('back-bag',icon('left',16)+' Bag','outline')}
-    ${game.focus?btn('place','Try here','primary',`data-id="${a.id}"`):''}</div>`);
+  // Place the same two pieces in view only on request. There is no fit
+  // test here. The open fixture is identical for every item in the bag.
+  const desk=game.focus?.cut?`<details class="beside"><summary>Work surface</summary>
+    <div>${esc(game.focus.name)}</div>${binding(game.focus.cut,true)}</details>`:'';
+  const tag=position(game.inventory,a);
+  return frame(esc(a.name),desk+packet(a)+`<div class="inline-actions">${btn('back-bag',icon('left',16)+' Bag','outline')}
+    ${game.focus?btn('place','Try here','primary',`data-id="${a.id}"`):''}</div>`,{tag});
 }
 export function examine(game){
   const a=game.focus;
