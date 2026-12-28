@@ -39,7 +39,10 @@ export function compose(w){
   const r=random('visitor/'+c.v+'/'+s.venue.id+'/'+c.seed+'/'+s.story);
   const call=cast(w,r);
   if(!call)throw Error('Missing local story');
-  const companyVoice=r.pick(company.get(call.theme));
+  // A casting draw must not narrow the range of conversations. The
+  // visitor and the recurring messenger each have a separate stream.
+  const dialogue=random('dialogue/'+c.v+'/'+s.venue.id+'/'+c.seed+'/'+s.story+'/'+call.id);
+  const companyVoice=dialogue.pick(company.get(call.theme));
   const n=puzzles.length,sequence=new Map();
   const {incident,round,speaker}=testimony(w);
   // The last fitting has its own short physical reveal. Leave the

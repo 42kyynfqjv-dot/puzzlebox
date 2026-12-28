@@ -194,6 +194,41 @@ test('a repeated venue gets compatible recurring visitors without changing the o
   assert.deepEqual(held,new Set(routes.map(row=>row.id)));
 });
 
+test('the radio play establishes the job and mishap before the actor tries his line',()=>{
+  const s=begin(generate({...base,venue:'radio'})),g=view(s),book=published(s);
+  assert.equal(g.case.title,'A Very Short Shower');
+  const opening=brief({...g,story:book});
+  assert.match(opening,/first shift doing sound effects.*play goes out live.*picnic.*rehearsal.*rain drum/s);
+  assert.doesNotMatch(opening,/speaker wrong|stay fine|herd of cows|baffle/i);
+  let n=0;
+  replay(g,data=>illustrate(s,play(s,data)),(_,response)=>{
+    if(response.event?.type!=='opened')return;
+    const pages=response.story.pages;
+    const incident=pages.at(-1)?.prose||'';
+    if(incident.includes('stay fine')){
+      assert.match(incident,/actor with the picnic basket/);
+      assert.equal(n,3);
+    }
+    n++;
+  });
+  const end=published(s);
+  assert.equal(end.pages.filter(q=>q.prose?.includes('stay fine')).length,1);
+  assert.match(end.coda,/After the broadcast.*herd of cows/);
+});
+
+test('the same typed local role can hear every exchange in its repertoire',()=>{
+  const versions=new Map();
+  for(let i=0;i<1200;i++){
+    const {call,companyVoice}=compose({config:{...base,seed:'REGIONAL-'+i},
+       setting:{venue:venues.find(t=>t.id==='radio'),story:'repair',courier:'Rae',
+                incident:{id:'cargo-cleaning'}},history:{cargo:{method:'carry'}},puzzles:Array(6)});
+    if(!versions.has(call.id))versions.set(call.id,new Set());
+    versions.get(call.id).add(companyVoice.start);
+  }
+  assert.equal(versions.size,5);
+  for(const variants of versions.values())assert.equal(variants.size,6);
+});
+
 test('a wrong choice at the light table cannot move the story or surface the ending',()=>{
   const s=begin(generate({...base,seed:'DEW-SALT',length:'short',venue:undefined}));
   const opened=published(s);
