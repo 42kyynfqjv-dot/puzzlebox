@@ -51,12 +51,15 @@ function bolts(values,key=false){
 function labels(names,anchor,r,c=108){
   return group(names,(name,i)=>{
     const [x,y]=position(i,names.length,r,c,c);
-    return (name===anchor?dot(x,y,18,'#923e22'):'' )+print(x,y+4,name,11,name===anchor?'#fff9ec':'#403327');
+    const width=r>50?42:35;
+    // Keep the entire name on the dark enamel, including words like Garden.
+    const seat=name===anchor?box(x-width/2,y-10,width,20,'#923e22','#713019',8):'';
+    return seat+print(x,y+3.7,name,name.length>5?9.6:10.2,name===anchor?'#fff9ec':'#403327');
   });
 }
 function wheel(a,z,n=0){
   const inner=z&&shift(z.inner,n);
-  const outer=a?dot(108,108,106,'#e1b06a')+dot(108,108,102,'#f5d6a3')+labels(a.outer,a.peg,84):'';
+  const outer=a?dot(108,108,106,'#e1b06a')+dot(108,108,102,'#f5d6a3')+labels(a.outer,a.peg,82):'';
   return svg(216,216,outer+dot(108,108,64,'#325653')+dot(108,108,61,'#faedc9')+
     (z?labels(inner,z.anchor,42):'')+dot(108,108,12,brass)+path('M102 111L114 105'),
     (a?'Outer rim clockwise. '+a.outer.join(', ')+'. Mark at '+a.peg+'. ':'')+
@@ -101,7 +104,7 @@ export function lockBench(b,s,[a,z]){
     case 'keytrail':return desk('Locker run',a.start+' → '+z.finish,both(),x=>mark(x.label,false),'polished');
     case 'keywheel':{
       const t=b.back&&s.flipped?{...z,inner:flipped(z.inner,true)}:z;
-      return desk('Door · '+a.target,'Brass index · red marks together',
+      return desk('Key ticket · '+a.target+' door','Brass index · red marks together',
         card(b.back&&!s.flipped?'Loose disc · rear face':'Disc · front face',wheel(a,t,s.offset))+
         controls(...(b.back?[['flip','Flip disc']]:[]),['turn-disc','↶ Left',1],['turn-disc','Right ↷',-1]),x=>mark(x.label,false),'polished');
     }

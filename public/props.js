@@ -7,7 +7,7 @@ import {study,header,fittings,rubbing} from './fieldwork.js';
 import {legend} from './legends.js';
 const series=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const words=xs=>xs.map(esc).join(' or ');
-const alternatives=xs=>xs.map(esc).join(' and ');
+const alternatives=xs=>xs.length<3?xs.map(esc).join(' and '):xs.slice(0,-1).map(esc).join(', ')+', and '+esc(xs.at(-1));
 const dirs=['North','East','South','West'],rel=['Straight','Right','Turn back','Left'];
 const glyphs=['↑','→','↓','←'];
 const hues={Brass:'#d99c3a',Copper:'#c3714e',Steel:'#96a9aa',blue:'#2d6682',grey:'#607676',cream:'#f9daab',red:'#a94031',green:'#285741'};

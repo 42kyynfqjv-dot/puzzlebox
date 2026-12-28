@@ -5,6 +5,22 @@ import {generate} from '../engine/generate.js';
 import {desks} from '../engine/second/handling.js';
 import {counter,countersByName,bays,seat} from '../engine/third/service.js';
 
+import {fieldFace} from '../engine/third/tables.js';
+import {surfaceArt} from '../public/objects.js';
+
+test('each piece of field equipment has its own silhouette before inspection',()=>{
+  const paths=new Set();
+  for(const mode of countersByName.keys()){
+    const [skin,name]=fieldFace(mode);
+    const art=surfaceArt({skin,name});
+    assert.equal(art,surfaceArt({name}));
+    assert.doesNotMatch(art,/undefined|NaN|<text|<title|<script|href=/);
+    assert(!paths.has(art),name);
+    paths.add(art);
+  }
+  assert.equal(paths.size,59);
+});
+
 const rating=/\b(gore|corpse|murder\w*|dead|blood\w*|kill\w*|naked|nude|porn\w*|sexual\w*|gun|weapon\w*|stab\w*|shoot\w*|horror|violent|die[ds]?|knife|rifle|frighten\w*)\b/i;
 test('each counter has a reason to make a record and a physical return',()=>{
   const modes=[...desks.keys(),...countersByName.keys()],used=new Set();

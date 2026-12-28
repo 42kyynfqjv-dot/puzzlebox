@@ -11,7 +11,7 @@ floret|round lock|wax proof|I pressed a ring of warm wax round the key before cl
 ringline|key board|hook order|I took rubbings of the keys before taking them off the ring.|The full ring lifts a counterweight behind the board. A clip comes into view.|Several keys appear at the joins between the prints.
 boltbank|barred cabinet|bolt check|I tested the linked bolts before I signed.|The last bolt slides flush. The door drops down into a writing slope.|Someone rubbed a pencil along the ends of the bolt slides.
 keytrail|locker bank|locker issue form|I put the spare keys back in the little locker doors.|The last lock opens on a wire clip holding the signed return.|A key number has been crossed out and replaced with a painted mark.
-keywheel|key wheel|issue disc|I hung the keys up by the marks on the rotating rack.|The inner disc turns a little further and uncovers a clip.|The card has a hole where a small pivot went through.
+keywheel|key wheel|issue disc|I clipped each return under the key I’d issued.|A spring clip under the hook comes free with the key.|The card has a hole where a small pivot went through.
 lookingglass|mirrored tray|inlay drawing|I checked the pattern reflected in the silver before signing the tray back in.|The inlay tips forward. A paper edge protrudes from the rebate.|The silvered flecks are all on the same face.
 lining|stores drawers|drawer measure|I measured the depth of the wooden drawers for new liners.|A second bottom comes away with the wood lining.|A line of wood dust follows the edge of the measuring strip.
 powder|pair of volumes|cover proof|I pressed a seal across two covers to keep the return slips together.|The books come out together, still joined by a folded paper band.|The wax stops abruptly where the covers met.

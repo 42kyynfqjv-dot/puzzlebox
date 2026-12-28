@@ -1,3 +1,4 @@
+import {instruments} from './instruments.js';
 import {curios} from './curios.js';
 // Illustrations share a 120 by 88 coordinate system. They are used both
 // in the room and on the felt work surface. No state or purpose badges.
@@ -108,6 +109,8 @@ const exhibits=curios({ink,dark,gold,glint,red,paper,wood,metal,jade,sky,cream,n
     p,l,c,e,r,g,n,two,cog,bell,spool,cup,tray,jar,basket,
     ball,pillow,disc,cloth,fan,mallet,ring,shade,pitcher,strap,tongs,cylinder,
     slab,float,deskPad});
+const counters=instruments({ink,dark,gold,glint,red,paper,wood,metal,jade,sky,cream,navy,
+    p,l,c,e,r,g,n,two,cog,tray,clock,stamp,spool});
 const hat=p('M26 56L32 29Q60 19 82 32L91 54Q63 64 26 56Z','#4b4b49')+
   l('M31 47Q60 54 86 47',dark,6)+e(57,60,46,7,'#48483f')+l('M30 57Q65 62 89 55',metal,2);
 const byName={
@@ -161,6 +164,7 @@ function drawerBank(size){
 function drawing({name,skin,drawers}){
   if(drawers)return drawerBank(drawers);
   if(Object.hasOwn(exhibits,name))return exhibits[name];
+  if(Object.hasOwn(counters,name))return counters[name];
   if(Object.hasOwn(byName,name))return byName[name];
   return forms.find(([match])=>match.test(name))?.[1]||tools[skin]||sheet;
 }
