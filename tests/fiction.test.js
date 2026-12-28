@@ -1,0 +1,212 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {readFileSync} from 'node:fs';
+import {generate} from '../engine/generate.js';
+import {begin,play,view} from '../engine/quiet.js';
+import {first} from '../engine/fiction/first.js';
+import {guests} from '../engine/fiction/guests.js';
+import {papers} from '../engine/fiction/papers.js';
+import {legends} from '../engine/fiction/legends.js';
+import {restorations} from '../engine/fiction/restorations.js';
+import {routes} from '../engine/fiction/routes.js';
+import {keeps,everyday} from '../engine/fiction/objects.js';
+import {regionalCall} from '../engine/fiction/repertoire.js';
+import {company} from '../engine/fiction/company.js';
+import {commissions} from '../engine/fiction/casting.js';
+import {compose,published,illustrate} from '../engine/fiction/story.js';
+import {KINDS} from '../engine/settings.js';
+import {venues as old} from '../engine/catalog.js';
+import {venues} from '../engine/second/catalog.js';
+import {brief,story} from '../public/chapters.js';
+import {examine,finale} from '../public/desk.js';
+import {replay} from './explorer.js';
+
+// No internal identifier, walkthrough, or active scene from another case.
+const guide=/look around|crank pin|go to the|where to look|you need to|ready to solve|next room|(?:remaining|next) puzzles?|use this (?:key|code)|follow the labels|needs evidence|\bundefined\b|\bNaN\b|\[object Object\]/i;
+const pg=/\b(?:gore|corpse|murder\w*|dead|blood\w*|kill\w*|naked|nude|porn\w*|sexual\w*|gun|weapon\w*|stab(?:s|bed|bing)?|horror|violent|explosives?|vicious|wounded|assault)\b/i;
+const all=[...legends,...restorations,...routes,...first,...papers,...guests];
+const roll=t=>t.toString(36).padStart(3,'0').toUpperCase();
+const base={seed:'9055C704B6',v:'3',venue:'mill',kinds:['keys','maps','order'],level:'classic',length:'regular'};
+const act=(s,cmd,more={})=>illustrate(s,play(s,{cmd,revision:s.revision,...more}));
+const matches=(s,t)=>s.toLowerCase().includes(t.toLowerCase());
+
+test('every commission includes the player and keeps its own turning point and afterword',()=>{
+  for(const key of ['arrival','turn','coda'])assert.equal(new Set(all.map(q=>q[key])).size,476);
+  assert.deepEqual(new Set(first.filter(x=>x.id.includes(' ')).map(q=>q.id)),
+    new Set(old.flatMap(x=>x.treasures.map(t=>t[1]))));
+  const local=new Set(venues.map(v=>v.id));
+  for(const pack of [legends,restorations]){
+    assert.deepEqual(new Set(pack.map(c=>c.id)),local);
+    assert.equal(new Set(pack.map(c=>c.incident)).size,local.size);
+  }
+  assert.deepEqual(new Set(keeps.keys()),local);
+  const details=[...keeps.values(),...everyday.values()].flat();
+  assert.equal(new Set(details).size,248);
+  for(const t of details){assert.doesNotMatch(t,guide);assert.doesNotMatch(t,pg);}
+  for(const call of all){
+    assert.match(call.arrival,/\byou(?:rs?)?\b/i);
+    for(const t of [call.arrival,call.turn,call.coda,call.incident].filter(Boolean)){
+      assert.doesNotMatch(t,pg);
+      assert.doesNotMatch(t,guide);
+      assert.doesNotMatch(t,/[\x00-\x1f@|{}<%>~]|  /);
+      assert.equal(t.split('“').length,t.split('”').length,t);
+    }
+    assert.equal(company.get(call.theme).length,6);
+  }
+  for(const file of ['voices','company']){
+    const prose=readFileSync(new URL('../engine/fiction/'+file+'.js',import.meta.url),'utf8');
+    assert.doesNotMatch(prose,pg);
+    assert.doesNotMatch(prose,guide);
+  }
+  assert.throws(()=>commissions('a|trade|An abandoned parcel.|B|C'));
+  assert.throws(()=>commissions('a|trade|You came.|B|C\na|home|You stayed.|D|E'));
+  assert.throws(()=>commissions('a|madeup|Your case.|B|C'));
+});
+
+test('each local episode and guest is cast with the right public problem, never the private exhibit',()=>{
+  const titles=new Set(),arrivals=new Set();
+  const names=Object.keys(KINDS);
+  for(const [j,venue] of venues.entries()){
+    const jobs=new Set();
+    // The first cycle of a pinned house presents the two original local
+    // episodes and all eight visiting events, whichever categories are used.
+    for(let i=0;i<12;i++){
+      const seed='F123456ABCD-'+(j%36).toString(36).toUpperCase()+roll(i);
+      const s=begin(generate({...base,seed,venue:venue.id,kinds:[names[(i+j)%names.length]],
+        length:['short','regular','long'][i%3],level:['classic','gentle','expert'][(i+j)%3]}));
+      const w=s.world,{call}=compose(w),a=published(s),g=view(s),question=a.incident||g.case.intro;
+      const opening=a.arrival+' '+question;
+      const p=w.setting.story;
+      jobs.add(p);titles.add(g.case.title);arrivals.add(a.arrival);
+      assert.equal(g.case.site,venue.id);
+      assert.deepEqual(a.pages,[]);
+      assert.equal(a.arrival,call.arrival);
+      if(p==='witness'||p==='repair'){
+        assert.equal(call.id,venue.id);
+        assert.equal(a.incident,call.incident);
+      }
+      assert(opening.split(' ').length<=88);
+      assert(!opening.includes(call.turn)&&!opening.includes(call.coda));
+      assert.doesNotMatch(opening,guide);
+      const hidden=w.setting.mission?.object;
+      if(hidden)assert(!matches(opening+' '+call.turn,hidden),venue.id+' '+hidden);
+    }
+    assert.equal([...jobs].filter(t=>['repair','witness','camera','capsule','lantern','medal','pressing','miniature','curtain','photograph'].includes(t)).length,10);
+  }
+  assert(titles.size>=208&&arrivals.size>=280);
+});
+
+test('each observation is earned, has the right signature and belongs to this particular case',()=>{
+  const kinds=Object.keys(KINDS),cols=new Set(),methods=new Set(),privateWords=new Set();
+  let sideFirst=0,asides=0;
+  for(let i=0;i<190;i++){
+    const s=begin(generate({v:['1','2','3','3','3'][i%5],seed:'PAGES-'+i,level:['gentle','classic','expert'][i%3],
+      length:['short','regular','long'][(i>>1)%3],kinds:i%7?[kinds[i%8]]:kinds}));
+    const other=begin(generate(s.world.config)),initial=published(s),{call}=compose(s.world),seen=[];
+    cols.add(s.world.config.v);
+    if(s.world.history.cargo)methods.add(s.world.history.cargo.method);
+    assert.deepEqual(initial,published(other));
+    const check=(input,res)=>{
+      if(res.error)return;
+      const {event,game,story:book,aside}=res;
+      if(aside){
+        assert.equal(s.focus,'prop'+game.location);
+        assert.equal(game.focus.name,s.display.listing.get(s.focus).name);
+        assert(examine({...game,aside}).includes('glimpse'));
+        asides++;
+      }
+      if(!['recover','opened'].includes(event.type))return assert.equal(book,undefined);
+      if(event.type==='opened'){
+        const idx=s.world.puzzles.findIndex(p=>p.id===s.focus);
+        if(!seen.length&&idx)sideFirst++;
+        seen.push(game.focus.id);
+      }
+      assert.deepEqual(published(s),book);
+      assert.equal(book.arrival,initial.arrival);
+      const copy=JSON.stringify(book),end=event.type==='recover';
+      assert.doesNotMatch(copy,guide);
+      assert.doesNotMatch(copy,pg);
+      assert.doesNotMatch(copy,/~|"expected":|"answers?":|"instructions":|"solution":|"fromRoom":|"nextRoom":|"hints":/);
+      assert.equal('coda'in book,end);
+      if(!end){
+        assert(!copy.includes(call.coda));
+        if(s.world.setting.mission)assert(!matches(copy,s.world.setting.mission.object));
+        assert.equal(copy.includes(call.turn),seen.length>Math.floor(s.world.puzzles.length/2));
+      }else{
+        assert.equal(book.coda,call.coda);
+        assert(finale({...game,story:book}).includes('coda'));
+        assert(story({...game,story:book}).includes('chapter'));
+        privateWords.add(book.coda);
+      }
+      let last=-1;
+      for(const {note,id} of book.pages){
+        assert(seen.indexOf(id)>last);last=seen.indexOf(id);
+        if(!note)continue;
+        const k=s.display.internal.get(id),ix=s.world.puzzles.findIndex(q=>q.id===k),e=s.world.history.events[ix];
+        assert.equal(e.actor,note.by);assert.equal(e.summary.time,note.at);
+        assert(e.summary.quote.startsWith(note.words));
+      }
+    };
+    replay(view(s),data=>illustrate(s,play(s,data)),check);
+    assert.deepEqual(published(other),initial);
+  }
+  assert.equal(cols.size,3);assert.equal(methods.size,3);assert(sideFirst>0);assert(asides>120);assert(privateWords.size>80);
+});
+
+test('the mill and cloakroom regressions give a purpose without giving a route, even after a failed attempt',()=>{
+  for(const cfg of [base,{...base,v:'2',venue:undefined},{v:'1',seed:'CLOAK-59',level:'expert',length:'regular',kinds:['order']}]){
+    const s=begin(generate(cfg)),g=view(s),initial=published(s);
+    const title=brief({...g,story:initial});
+    assert.doesNotMatch(title,guide);
+    if(cfg.v==='2')assert.match(title,/secretary’s new assistant.*seal/s);
+    if(cfg.v==='3')assert.match(title,/retirement book.*first paying customer/s);
+    const visible=act(s,'journal',{coda:true,page:42});
+    assert.deepEqual(visible.story,initial);
+    assert.throws(()=>act(s,'recover'));
+    assert.throws(()=>act(s,'story',{page:42}));
+    assert.throws(()=>act(s,'journal',{revision:-1}));
+    const failed=act(s,'resume',{ending:true,pages:['made up']});
+    assert.deepEqual(failed.story,initial);
+    assert.doesNotMatch(JSON.stringify(failed.story),/Cloakroom|Crank pin|wire fern|bent leaf/i);
+  }
+});
+
+test('a repeated venue gets compatible recurring visitors without changing the original local story',()=>{
+  const held=new Set();
+  for(const [j,region] of [...new Set(venues.map(t=>t.family))].entries()){
+    const venue=venues.find(v=>v.family===region);
+    for(const kind of ['repair','witness']){
+      // Check the cast separately from world synthesis. The five pinned
+      // cycles must cover one original and four matching regional visits.
+      const calls=new Set();
+      for(let turn=0;turn<60;turn+=12){
+        const config={...base,seed:'F123456ABCD-'+roll(j).at(-1)+roll(turn),venue:venue.id};
+        const row=regionalCall({setting:{story:kind,venue},config},{id:venue.id});
+        calls.add(row.id);
+        if(row.id!==venue.id){
+          assert(row.id.startsWith(region+(kind==='repair'?'R':'W')));
+          held.add(row.id);
+        }
+      }
+      assert.equal(calls.size,5);
+    }
+  }
+  assert.deepEqual(held,new Set(routes.map(row=>row.id)));
+});
+
+test('a wrong choice at the light table cannot move the story or surface the ending',()=>{
+  const s=begin(generate({...base,seed:'DEW-SALT',length:'short',venue:undefined}));
+  const opened=published(s);
+  const id=view(s).spots.find(x=>x.name==='Light table').id;
+  act(s,'inspect',{id});
+  const retry=act(s,'try',{id,choice:[0]});
+  assert.equal(retry.event.type,'retry');
+  assert(!retry.story);
+  assert.deepEqual(act(s,'resume').story,opened);
+  const first=act(s,'try',{id,choice:[2]});
+  assert.equal(first.event.type,'opened');
+  assert.equal(first.story.pages.length,1);
+  assert.throws(()=>act(s,'try',{id,choice:[2]}));
+  assert.deepEqual(act(s,'journal').story,first.story);
+  assert(!first.story.coda);
+});
