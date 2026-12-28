@@ -68,7 +68,7 @@ test('every commission includes the player and keeps its own turning point and a
       assert.equal(line.split('“').length,line.split('”').length);
     }
   }
-  for(const file of ['voices','company','conversation']){
+  for(const file of ['voices','company','conversation','rounds']){
     const prose=readFileSync(new URL('../engine/fiction/'+file+'.js',import.meta.url),'utf8');
     assert.doesNotMatch(prose,pg);
     assert.doesNotMatch(prose,guide);
@@ -259,6 +259,36 @@ test('a repeated venue gets compatible recurring visitors without changing the o
     }
   }
   assert.deepEqual(held,new Set(routes.map(row=>row.id)));
+});
+
+test('the first witness varies by incident, parcel route and occasion even with names removed',()=>{
+  let seen=0,adjacent=0,previous;
+  const quotes=new Set(),groups={},samples={};
+  for(let i=0;i<1000;i++){
+    const w=generate({...base,venue:undefined,kinds:['keys','objects','paper','logic','maps','order'],seed:'ROOM-TONE-'+i});
+    const first=compose(w).sequence.get(0);
+    assert(first.includes(w.setting.courier));
+    const line=first.replaceAll(w.setting.courier,'~');
+    if(previous===line)adjacent++;
+    previous=line;
+    quotes.add(line);
+    const cargo=w.history.cargo;
+    if(!cargo)continue;
+    samples[cargo.method]=(samples[cargo.method]||0)+1;
+    (groups[cargo.method]??=new Set()).add(line);
+    seen++;
+    if(cargo.method!=='carry')assert.doesNotMatch(line,/I (?:carried the (?:goods|parcel)|took the parcel)|holding it/i);
+    if(cargo.method!=='deposit')assert.doesNotMatch(line,/claim ticket|already in store/i);
+    if(cargo.method!=='reserve')assert.doesNotMatch(line,/permission|evening (crew|shift)|stocktake/i);
+  }
+  assert(seen>750);
+  assert(quotes.size>=400,'Only '+quotes.size+' different first remarks');
+  assert(adjacent<15,'Found '+adjacent+' adjacent repeats');
+  assert.deepEqual(new Set(Object.keys(groups)),new Set(['carry','deposit','reserve']));
+  for(const [method,group] of Object.entries(groups)){
+    assert(samples[method]>=16);
+    assert(group.size/samples[method]>.75,method+' first witnesses recur too often');
+  }
 });
 
 test('rehearsal notices are standalone for every stage and travelling role',()=>{

@@ -1,50 +1,7 @@
 import {random} from '../random.js';
 
-// The cause and the route are separate. A filed order may have travelled
-// while a bulky exhibit stayed put. The runner can describe the disruption
-// without volunteering the contents, destination or location of any object.
-// This is the reason the messenger had to make a round. A person
-// carrying a piece of paper cannot describe handling the goods.
-const handling={
-  cleaning:[
-    '“We cleared the shelves for the cleaners,” says ~. “I carried the parcels round while they scrubbed. You can still smell the soap on them.”',
-    '“The cleaners wanted bare shelves,” ~ says. “We put everything in store. By the time I came on duty I could have fitted the lot in my pocket. All paper.”'],
-  rain:[
-    '“Rain came straight in at the window,” ~ says. “I had a parcel under each arm and somebody holding the door with a foot.”',
-    '“The window let the rain in,” says ~. “Everything went into dry storage while I fetched a bucket. When I got back there were only receipts.”'],
-  sun:[
-    '“The display was baking in that window,” ~ says. “We carried everything away. You could feel the heat through the wrapping.”',
-    '“The sun came straight through the glass,” says ~. “They put everything in store. I came in for a parcel and came away with a bit of paper.”'],
-  paint:[
-    '“The painters were early,” ~ says, examining a fresh streak of cream on a sleeve. “Everybody with a free hand had something to carry.”',
-    '“The painters were early,” says ~. “We put everything into store. I spent the rest of the morning collecting signatures to get it back.”'],
-  crowd:[
-    '“The first visitors arrived while we were still setting up,” says ~. “I had to carry things over my head. Everybody wanted a look.”',
-    '“The crowd came in half an hour early,” says ~. “The staff put everything away. There was a queue for things I could barely get a receipt for.”'],
-  measure:[
-    '“We had to clear the shelves for measuring,” says ~. “I was going round with my arms full and the carpenter was still asking me to hold one end.”',
-    '“They put everything in store while the carpenter measured up,” says ~. “The carpenter finished in ten minutes. We’re still getting signatures.”'],
-  repair:[
-    '“First the board moved. Then everything on top moved.” ~ spreads both hands. “Caught most of it. Spent the morning carrying it round.”',
-    '“A loose board,” says ~. “Everything went into store while they fixed the shelf. All I had to carry was the paperwork.”'],
-  packing:[
-    '“Two deliveries came on one cart,” ~ says. “I had an armful for each. Then somebody asked me to sign for them.”',
-    '“Two deliveries on one cart,” says ~. “They put everything away to keep the orders separate. Somebody sat me down with a stack of receipts.”']
-};
-const reserves=new Map([
-  ['The evening team had put the display stock under cover for the night.',[
-    '“The evening shift put the whole display away,” ~ says. “I’ve been signing things out since breakfast.”',
-    '~ shakes an ink-stained hand. “The evening shift puts everything away. Guess who has to get permission to bring it out again.”']],
-  ['Two shifts had used the same shelves. The late team signed everything into store.',[
-    '“Both shifts wanted the same shelves,” ~ explains. “In the end the late shift sent everything back to stores.”',
-    '~ sighs. “Two shifts. One set of shelves. I got a whole book of receipts out of it.”']],
-  ['The labels were taken off for cleaning at closing time.',[
-    '“They took the labels off for cleaning last night,” says ~. “Getting them back on the right parcels has taken all day.”',
-    '~ lets out a sigh. “They took the labels off for cleaning. Now I need permission in writing before a single thing comes out.”']],
-  ['Everything from the display had to be signed out again after the stocktake.',[
-    '~ flexes an ink-stained hand. “Stocktake last night. Everything has to be signed out again. I can write my name with my eyes shut.”',
-    '“We counted the display stock last night,” ~ says. “We’ve spent today getting permission to take it all out again.”']]
-]);
+import {round} from './rounds.js';
+
 // These lines accompany a signed copy and can only describe
 // public stakes. No names of candidates, destinations or actual answers.
 const requests={
@@ -72,17 +29,6 @@ const complications={
   mix:'~ holds two hands up side by side. “You could have swapped those covers under my nose. I’d never have known.”',
   thread:'“The old tie went all at once,” ~ says. “We were still picking up papers when the next lot came in.”',
   wax:'“The seal split clean in two,” ~ says. “I didn’t know wax could make a noise like that.”'
-};
-const customs={
-  carry:[
-    '“I carried it myself,” says ~. “At each stop somebody wanted to keep a record of the handover. I was running out of hands.”',
-    '“The package came with me on my rounds,” says ~. “I had to hold it under one arm while people signed.”'],
-  deposit:[
-    '“They put the goods away before my round,” says ~. “I only had a claim ticket to carry. A peculiar thing to be so careful of.”',
-    '~ describes the morning round. “It was already in store. All that business of signing for a piece of paper.”'],
-  reserve:[
-    '“It was put away last night,” says ~. “I took the release order round myself. We have rules about taking things out again.”',
-    '~ shakes an ink bottle. “Every drop of this went on permission to bring out something we already had.”']
 };
 const practice=[
   '“I take the papers round,” ~ explains. “On the way back I leave people a copy. They like to have their own account of things.”',
@@ -151,10 +97,8 @@ export function testimony(w){
     return testimony(line,s.story==='delivery'?r.pick(practice):'');
   }
   if(h.cargo){
-    const m=h.cargo.method;
-    const move=m==='reserve'?r.pick(reserves.get(i.cause)):handling[i.id.slice(6)]?.[m==='carry'?0:1];
-    if(!move)throw Error('No account of the move');
-    return testimony(move,r.pick(customs[m]));
+    const account=round(w);
+    return testimony(account.voice,account.extra);
   }
   const line=i.id.startsWith('local-')||r.chance(.72)?r.pick(requests[s.story]):complications[i.id];
   return testimony(line||r.pick(errands),r.pick(practice));
