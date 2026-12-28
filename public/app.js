@@ -77,18 +77,24 @@ function home(reset=true,again=null){
   count();window.scrollTo(0,0);
   document.title='The Puzzle Machine';
 }
+// Case pages arrive with discoveries. A fresh or resumed game always
+// starts with its own book, even if the previous one had the same seed.
+function presentation(result,book){
+  const story=result.story||book;
+  return story?{...result.game,story}:result.game;
+}
 async function enter(result,id,starting=false){
   const {playRoom}=await import('./playroom.js');
   controller?.stop();
   hide();
-  token=id;game=result.game;
+  token=id;game=presentation(result);
   const stored=saves.save(game,id,starting);
   history.replaceState(null,'',location.pathname);
   controller=playRoom({
     main,sheet,show,hide,announce,home,get:()=>game,
     send:async(cmd,data={})=>{
       const rsp=await api('play',{cmd,revision:game.revision,...data},token);
-      game=rsp.game;
+      game=presentation(rsp,game.story);
       return rsp.event;
     },
     forget:async()=>{await api('forget',{},token);saves.discard(token);home();},

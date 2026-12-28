@@ -5,6 +5,7 @@ import {isIP} from 'node:net';
 import {pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {generate} from './engine/generate.js';
+import {illustrate} from './engine/fiction/story.js';
 import {begin,play,view} from './engine/quiet.js';
 import {checkpoints,acceptsToken,copyProgress} from './engine/checkpoints.js';
 import {atlas} from './engine/second/catalog.js';
@@ -142,8 +143,9 @@ export function app({
         const state=begin(generate({...body,seed}));
         const token=randomBytes(24).toString('base64url');
         state.remember=body.remember===true;
+        const start=illustrate(state,{token,game:view(state)});
         commit(token,state,now);
-        return send(201,{token,game:view(state)});
+        return send(201,start);
       }
       const token=req.headers['x-case-token'];
       if(!acceptsToken(token))throw new UserError('No case on this device.',404);
@@ -161,7 +163,7 @@ export function app({
       }
       if(!entry)throw new UserError('This save has expired. You can replay the case.',404);
       const state=entry.state.remember?copyProgress(entry.state):entry.state;
-      const result=play(state,body);
+      const result=illustrate(state,play(state,body));
       if(body.cmd==='resume'){
         sessions.delete(token);
         if(sessions.size>=maxGames)sessions.delete(sessions.keys().next().value);
