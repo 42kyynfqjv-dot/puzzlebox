@@ -5,7 +5,7 @@ function values(c,goal,unit,near=[]){
   const n=c.d+4;
   const choices=[...new Set([...near,...c.r.shuffle(range(24).map(i=>i<12?goal-i-1:goal+i-11))])];
   return [goal,...choices.filter(v=>Number.isInteger(v)&&v>=1&&v!==goal).slice(0,n-1)]
-    .map(value=>({value,label:value+' '+unit}));
+    .map(value=>({value,label:value+' '+(value===1?unit.slice(0,-1):unit)}));
 }
 const clock=t=>String(Math.floor(t/60)).padStart(2,'0')+':'+String(t%60).padStart(2,'0');
 
@@ -14,8 +14,8 @@ function cordial(c){
   const batch=r.int(2,5),served=d?r.int(1,juice*batch-1):0,volume=(juice+water+syrup)*batch;
   const goal=juice*batch-served,items=values(c,goal,'cups',[juice*batch,water*batch,juice,volume-served,batch]);
   return craft(c,items,[items[0]],[{juice,water,syrup},{volume,served}],'Pour juice',[
-    'The lines on the jug measure the whole drink.',
-    'Total the cups in one batch, then find how many batches fit the jug. Only some of the juice has been poured already.'
+    'The fill line measures the whole drink.',
+    'Total the cups in one batch, then find how many batches fit the dispenser. Only some of the juice has been poured already.'
   ]);
 }
 
@@ -73,7 +73,7 @@ function ribboncut(c){
   const amount=flaw?cut(flaw)+cut(stock-flaw-1):cut(stock);
   const items=values(c,amount,'tabs',[cut(stock),Math.floor(stock/width),Math.floor(stock/(width+hem))]);
   return craft(c,items,[items[0]],[{width,hem},{stock,flaw}],'Cut sample',[
-    'Each finished tab is shorter than the piece it came from.',
+    hem?'Each finished tab is shorter than the piece it came from.':'The final offcut might be too short for a tab.',
     'Allow a hem on both ends. A worn centimetre splits the ribbon into separate usable lengths. No tab may include that centimetre.'
   ]);
 }
@@ -81,10 +81,16 @@ function ribboncut(c){
 function reminders(c){
   const {r,d}=c,n=4+d,pace=r.sample([3,4,5,6,7,8,9],2),start=r.int(93,140)*5;
   const target=r.int(10,45),offsets=pace.map(p=>target%p);
-  const gaps=range(70).filter(k=>k>0&&pace.every((p,i)=>k%p===offsets[i]));
-  const stamp=d?gaps[r.int(0,Math.min(gaps.length-1,2))]:gaps[0];
-  const from=d?stamp-r.int(1,4):0;
-  const values=r.sample(range(64).map(i=>i+1).filter(i=>i!==stamp&&pace.some((p,j)=>i%p===offsets[j])),n-1);
+  const from=d?r.int(1,28):0;
+  const later=range(144).map(j=>j+1+from);
+  const active=(t,i)=>t%pace[i]===offsets[i];
+  const gaps=later.filter(t=>active(t,0)&&active(t,1));
+  const stamp=gaps[0];
+  const near=later.filter(t=>active(t,0)!==active(t,1));
+  if(d&&near.filter(t=>t<stamp).length<2)return;
+  const fixed=near.slice(0,d?2:0);
+  if(d===2)fixed.push(gaps[1]);
+  const values=[...fixed,...r.sample(near.filter(t=>!fixed.includes(t)&&t<stamp+48),n-1-fixed.length)];
   if(values.length!==n-1)return;
   const items=[stamp,...values].map(t=>({minutes:start+t,label:clock(start+t)}));
   return craft(c,items,[items[0]],[{bells:pace.map((period,i)=>({period,first:start+offsets[i]}))},{after:start+from}],'Set reminder',[

@@ -160,6 +160,7 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
       case 'undo':if(b.mode==='trail'){
         state.trail.pop();state.choice=state.trail.slice(-1);
       }else state.choice.pop();break;
+      case 'strike':if(state.tapped.has(i))state.tapped.delete(i);else state.tapped.add(i);break;
       case 'turn-disc':state.offset+=i;break;
       case 'rotate':state.rotation=(state.rotation+1)%4;break;
       case 'describe':state.describe=!state.describe;break;

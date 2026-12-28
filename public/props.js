@@ -238,7 +238,7 @@ export function puzzle(game,spot,state) {
     `aria-pressed="${state.describe}"`):'';
   const tools=`<div class="work-top">${describe}
     <span>${(trail||b.mode==='sweep'||b.mode==='trail')?btn('undo',icon('undo',15)+' Undo','link',choice.length?'':'disabled'):''}
-    ${b.selection!=='one'||b.mode==='trail'?btn('reset',icon('restart',15)+' Reset','link'):''}</span></div>`;
+    ${b.selection!=='one'||b.mode==='trail'||form?.reset?btn('reset',icon('restart',15)+' Reset','link'):''}</span></div>`;
   const input=form?.noSlots?'':b.mode==='postcard'?postcard(b,choice):
     seriesOn&&!['panorama','sweep','braid'].includes(b.mode)?arrangement(b,state):'';
   const work=`<div class="work">${tools}${input}

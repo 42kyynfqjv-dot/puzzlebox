@@ -173,3 +173,46 @@
 .car-stop .device{background:#fff4ce;border:1px solid #966947;border-radius:5px;width:100%;padding:4px 1px}
 .car-stop .device+.device{background:#ead3a0}
 @media(max-width:360px){.loose-rail,.car-stop .device{font-size:10px}.fan-lights.change i{font-size:12px}}
+
+.prop-carriage .keycaps{display:flex;flex-wrap:nowrap}
+.prop-carriage .keycaps i{font-size:13px;min-width:0;padding:5px 0;background:#fcf3d7;border-radius:7px;flex:0 1 29px}
+.proof-lines{font:700 18px/1.8 ui-monospace,monospace;text-align:center;letter-spacing:.08em;border-bottom:1px solid #ab9468}
+.signal-book,.hole-book{display:grid;gap:3px;grid-template-columns:repeat(5,minmax(0,1fr))}
+.signal-book>span,.hole-book>span{background:#ffefce;border-radius:4px;padding:1px;min-width:0}
+.signal-book .ink-figure{max-height:75px;margin:0}
+.signal-line{display:flex;align-items:center}
+.signal-line .ink-figure{max-height:57px;min-width:0}
+.signal-line:has(.shape-description){display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+.signal-line .shape-description{grid-row:2;overflow-wrap:anywhere}
+.hole-book{grid-template-columns:repeat(2,minmax(0,1fr))}
+.hole-book>span{display:flex;padding:1px 3px;flex-wrap:wrap;gap:4px;align-items:center;justify-content:center;font-size:14px}
+.hole-book .ink-figure{margin:0;max-height:33px;flex:1 1 0;min-width:0}
+.hole-book .shape-description{flex:1 1 100%}
+.ink-figure.reader-roll{max-height:177px}
+.ribbon-roll,.label-ends{display:flex;gap:5px;align-items:center;justify-content:space-evenly}
+.ribbon-roll>b{width:55px}
+.ribbon-roll>span:last-child{font-size:23px;font-weight:750}
+.label-ends{width:100%;gap:0}
+.label-ends b{font-size:13px;letter-spacing:0;padding-block:5px}
+.label-ends:before{order:1;content:"";height:25px;width:1px;background:#ad8d64}
+.label-ends b:last-child{order:2}
+.ink-board .ink-options.glued .opt{padding:5px 3px;background:#fff4d5;border:1px dashed #856c50;border-radius:4px}
+.type-tray{display:grid;gap:4px;grid-template-columns:repeat(6,minmax(0,1fr))}
+.type-tray .type-piece{display:grid;place-items:center;background:#5d4531;border:1px solid #543821;box-shadow:inset 0 0 0 2px #826147,0 2px 1px #452f1f;font:700 19px var(--serif);border-radius:3px;min-width:0;min-height:40px;color:#fff4cd;padding:0}
+.type-piece.set-aside{background:transparent;box-shadow:none;text-decoration:line-through;color:#634832}
+.ink-figure.tile-plan{max-height:190px}
+.ink-figure.account-clock,.ink-figure.coin-pair{max-height:95px}
+.ink-figure.tooth-chart{max-height:116px}
+.ink-figure.stock-roll{max-height:52px}
+.ink-figure.recipe-cups{max-height:29px}
+@media(max-width:365px){
+ .type-tray{grid-template-columns:repeat(5,minmax(0,1fr))}
+ .label-ends b{font-size:11px}
+ .proof-lines{font-size:16px}
+ .signal-book{grid-template-columns:repeat(4,minmax(0,1fr))}
+}
+
+.litho-row i{text-align:center}
+.litho-row.loom-feed{flex-wrap:nowrap}
+.litho-row.loom-feed i{min-width:0;padding:5px 1px;font-size:clamp(11px,3.5vw,14px);flex:1 1 49px}
+@media(max-width:365px){.litho-row.loom-feed i{font-size:10px}}

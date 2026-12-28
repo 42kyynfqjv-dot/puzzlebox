@@ -4,9 +4,13 @@ import {range} from '../random.js';
 const stock='CANDLE MARKET BADGER KETTLE BRIDGE ANCHOR BUTTON ORCHID GARDEN WINDOW BASKET PENCIL BRANCH TICKET RIBBON PILLOW NEEDLE PEPPER BUCKET POTATO COPPER PEBBLE CORNER WOODEN KITTEN PUFFIN SAILOR RABBIT CHERRY FLOWER POCKET CAMERA MARBLE CARPET CIRCLE SQUARE SILVER VIOLET BOTTLE STREAM ROCKET PLANET SUMMER WINTER AUTUMN SPRING PARCEL MUSEUM COTTON'.split(' ');
 const short='LOOM REED CASE LAMP HOOK BELL ROSE STAG DEER PLUM LEAF SEED LACE COAT RAIN BOOK DIAL TIME DESK POOL WAVE BARN BIRD SWAN WOOL PEAR TILE DOVE PINE MINT MILL TIDE RAIL PIER BOAT SAIL BOLT KITE BLUE SILK GATE WOOD LION LAMB MOON STAR'.split(' ');
 function bank(r,list,d){
-  const length=4+d,word=r.pick(list),rest=list.filter(x=>x!==word);
+  // An initial (or final) alone must not give away the word on the two harder settings.
+  const words=d?list.filter(w=>[0,w.length-1].every(i=>list.some(x=>x!==w&&x[i]===w[i]))):list;
+  const word=r.pick(words),rest=list.filter(x=>x!==word);
   const score=s=>[...s].reduce((n,v,i)=>n+Number(v===word[i])*(i===0?3:2)+Number(word.includes(v)),0);
-  const close=r.shuffle(rest).sort((a,b)=>score(b)-score(a)).slice(0,2+d);
+  const fits=r.shuffle(rest).sort((a,b)=>score(b)-score(a));
+  const ends=d?[0,word.length-1].map(i=>fits.find(x=>x[i]===word[i])):[];
+  const close=[...new Set([...ends,...fits])].slice(0,2+d);
   return cards([word,...close,r.pick(rest.filter(x=>!close.includes(x)))]);
 }
 

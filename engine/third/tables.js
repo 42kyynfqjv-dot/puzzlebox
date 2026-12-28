@@ -53,7 +53,7 @@ weave|rail|Label loom|Letters are embroidered on thin bands of coloured silk.|Sp
 carriage|case|Portable typewriter|The keys sit a little to one side.|Test sheet|Back copy
 compounds|book|Folding index|The glue is brittle along the folds.|Label strips|Trade index
 punchcard|case|Paper reader|Spring teeth project from a narrow groove.|Punch samples|Paper roll
-cordial|tray|Glass jug|A narrow line of juice clings to the glass.|Recipe card|Jug label
+cordial|tray|Drinks dispenser|Juice clings to the glass above a little tap.|Recipe card|Fill mark
 connections|book|Travel wallet|A paper return is tucked under the flap.|Timetable|Appointment card
 gearing|case|Counter drum|Small circles are traced in machine oil.|Tooth rubbing|Counter plate
 tesserae|tray|Tile sample|The tiles sit neatly around the edge of a plinth.|Floor sketch|Packing label

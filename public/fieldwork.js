@@ -9,6 +9,8 @@ import {paperSlip,paperBench} from './paperworks.js';
 import {returnSlip,returnBench} from './returns.js';
 import {mapSlip,mapBench} from './survey.js';
 import {driveSlip,driveBench} from './drives.js';
+import {codeSlip,codeBench} from './codes.js';
+import {amountSlip,amountBench} from './accounts.js';
 const art=new Map();
 function register(family,slip,bench){
   for(const mode of family.split(' '))art.set(mode,{slip,bench});
@@ -22,6 +24,9 @@ register('photoqueue badges shifts crews routing counterfoils testimony parcels'
 register('skyline mirrors compassrose alley drains awning banquette crossing',mapSlip,mapBench);
 
 register('pulleys barrel hoppers rails paddles grilles carousel interchange',driveSlip,driveBench);
+
+register('proof cancellation flags weave carriage compounds punchcard',codeSlip,codeBench);
+register('cordial connections gearing tesserae till ribboncut reminders',amountSlip,amountBench);
 
 export function rubbing(q,measure){
   return art.get(q.art)?.slip(q,measure);
