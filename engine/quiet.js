@@ -77,12 +77,22 @@ function outside(q){
     default:return exposed(q);
   }
 }
+// Plate dimensions and viewpoint are measurable even while the sheet is
+// loose. A closed bag never gets options, labels or an anticipated location.
+function loosePlate(s,x){
+  if(x.facts[0]?.t!=='field')return {};
+  const board=s.world.puzzles[x.to].board,measure={};
+  for(const key of ['w','h','rear','reversed','reverse','back','mirror','vertical','dyes']){
+    if(Object.hasOwn(board,key))measure[key]=board[key];
+  }
+  return {measure};
+}
 function openPaper(s,x){
   const packet=portable(s,x);
   if(x.type==='pass')return {...packet,text:'Staff entrance · '+s.world.setting.venue.name};
   const stub=x.impression;
   const returnNote=stub?{mark:stub.mark,observation:stub.observation,...(stub.enclosure?{enclosure:stub.enclosure}:{}),returned:stub.time===null?null:markTime(stub.time)}:null;
-  return {...packet,...imprint(s,x),...(stub?{returnNote}:{}),cut:s.display.cuts[x.to],facts:x.facts.map(s.laid.has(x.id)?exposed:outside)};
+  return {...packet,...loosePlate(s,x),...imprint(s,x),...(stub?{returnNote}:{}),cut:s.display.cuts[x.to],facts:x.facts.map(s.laid.has(x.id)?exposed:outside)};
 }
 function record(s,p){
   const e=s.world.history.events[s.world.puzzles.indexOf(p)];

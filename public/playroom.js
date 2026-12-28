@@ -144,7 +144,8 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
       case 'sample':await send('sample',{id:key,index:-1,side:i});state.side=i;break;
       case 'pick':{
         const q=b.options[i];
-        if((b.mode==='dust'&&!q.details)||(b.mode==='hollow'&&!q.sound)){
+        if((b.mode==='dust'&&!q.details)||(b.mode==='hollow'&&!q.sound)||
+          (b.mode==='lining'&&!q.inside)||(b.mode==='powder'&&!q.print)){
           await send('sample',{id:key,index:i});
           state.tapped.add(i);break;
         }
@@ -159,6 +160,7 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
       case 'undo':if(b.mode==='trail'){
         state.trail.pop();state.choice=state.trail.slice(-1);
       }else state.choice.pop();break;
+      case 'turn-disc':state.offset+=i;break;
       case 'rotate':state.rotation=(state.rotation+1)%4;break;
       case 'describe':state.describe=!state.describe;break;
       case 'crank':state.dial=(state.dial+i+26)%26;break;
