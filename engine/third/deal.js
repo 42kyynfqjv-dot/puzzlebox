@@ -46,6 +46,86 @@ export function episode(config){
   return specials[feature];
 }
 
+// A row indexes a shuffled pack of thirteen different rules. Read a row a
+// turn, then advance every index one place and read the rows again. Adjacent
+// sets are disjoint, including the last row against the shifted first row.
+// Every singleton and pair occurs, and larger deals cycle through 130 unique
+// sets instead of repeating the same group of rules after thirteen plays.
+// These are slot numbers only. No puzzles, clue data or outcomes live here.
+const rotations=[
+  null,
+  [[0]],
+  [[1,11],
+   [0,4],
+   [7,9],
+   [3,4],
+   [2,8],
+   [6,11]],
+  [[0,8,12],
+   [3,4,5],
+   [1,7,12],
+   [2,4,11],
+   [6,8,10],
+   [1,5,9],
+   [8,11,12],
+   [2,7,10],
+   [0,4,11],
+   [3,6,12]],
+  [[4,5,10,12],
+   [0,1,8,11],
+   [2,4,5,7],
+   [6,8,9,12],
+   [0,3,7,11],
+   [1,4,5,10],
+   [3,8,9,12],
+   [1,2,4,6],
+   [0,7,8,11],
+   [3,4,9,10]],
+  [[1,2,4,11,12],
+   [3,7,8,9,10],
+   [0,2,5,6,12],
+   [3,4,7,8,11],
+   [1,2,6,9,10],
+   [0,7,8,11,12],
+   [1,3,4,5,6],
+   [2,7,9,10,12],
+   [0,1,5,6,11],
+   [4,7,8,9,10]],
+  [[0,2,7,9,11,12],
+   [1,3,4,5,6,10],
+   [0,2,7,8,9,12],
+   [1,3,4,6,10,11],
+   [0,5,7,8,9,12],
+   [1,2,4,6,10,11],
+   [0,3,5,7,8,12],
+   [2,4,6,9,10,11],
+   [0,1,3,7,8,12],
+   [2,4,5,6,9,11]]
+];
+// A second category must not always meet the same partner every 13th
+// draw. The smaller hands use different phase offsets. The offsets leave
+// both neighbours clear at each transition, including the 3900-turn seam.
+const singleSteps=[0,1,2,4,5,6,7,8],pairSteps=[0,3,2,5,8,10,11,0];
+export function slots(width,turn,lane=0){
+  const rows=rotations[width];
+  const extra=width===1?singleSteps[lane]*(Math.floor(turn/13)%10):
+    width===2?pairSteps[lane]*(Math.floor(turn/78)%2):0;
+  return rows[turn%rows.length].map(i=>(i+extra+Math.floor(turn/rows.length))%13);
+}
+
+const auto=/^[FA][A-F0-9]{10}-[A-Z0-9]{4}$/;
+export const rotating=config=>auto.test(config.seed);
+function freshHand(pack,width,size,turn,lane,r){
+  if(size<=6)return r.shuffle(slots(width,turn,lane).map(i=>pack[i])).slice(0,size);
+  // For ten of thirteen, exclude a different triple each time. Every one
+  // of the three omitted last time can then serve as a genuinely fresh lead.
+  const prior=slots(3,(turn+3899)%3900),omit=slots(3,turn);
+  const lead=r.pick(prior);
+  const rest=r.shuffle(pack.filter((_,i)=>!omit.includes(i)&&i!==lead));
+  return [...rest,pack[lead]];
+}
+
+// Keep the original random-access deal for typed seeds.
 // Deal consecutive windows from a circular pack. A given category can
 // occupy at most ceil(case size / selection size) places. With 13 rules
 // even the last window wraps cleanly. Shuffle the actual order per world.
@@ -57,6 +137,10 @@ export function deal(config,sequence,workshops,randomizer){
     const size=sequence.filter(k=>k===kind).length;
     const pack=random('rules/'+deck+'/'+kind).shuffle(Object.keys(workshops[kind]));
     if(pack.length!==13||size>pack.length)throw Error('Incomplete workshop '+kind);
+    if(rotating(config)){
+      piles.set(kind,freshHand(pack,stride,size,turn,config.kinds.indexOf(kind),randomizer));
+      continue;
+    }
     const start=(turn*stride)%pack.length;
     const selected=[...pack,...pack].slice(start,start+size);
     // Make the first rule different on successive long single-family runs

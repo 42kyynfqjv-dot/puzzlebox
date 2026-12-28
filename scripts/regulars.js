@@ -31,7 +31,7 @@ const rows=[];
 for(const [j,kinds] of mixes.entries()){
   for(const [k,length] of ['short','regular','long'].entries()){
     const env=profile(3*j+k),layouts=new Set(),modes=new Set(),places=new Set(),objectives=new Set();
-    const common={},openers=new Set();
+    const common={},openers=new Set(),packs=new Set();
     let puzzles=0,previous=[],sameFirst=0,identical=0,adjacent=0,redraws=0;
     for(let i=0;i<100;i++){
       const seed=nextRoll(false,env);
@@ -51,6 +51,7 @@ for(const [j,kinds] of mixes.entries()){
         identical+=+hand.every(x=>previous.includes(x));
         adjacent++;
       }
+      packs.add(hand.slice().sort().join('+'));
       openers.add(hand[0]);
       previous=hand;
       for(const mode of hand)modes.add(mode);
@@ -61,12 +62,16 @@ for(const [j,kinds] of mixes.entries()){
     }
     assert.equal(places.size,100);
     assert.equal(identical,0);
-    if(length!=='long'||kinds.length>1)assert.equal(sameFirst,0,kinds.join('+')+' '+length);
+    assert.equal(sameFirst,0,kinds.join('+')+' '+length);
     assert.equal(adjacent,99);
-    // Report collisions even when very short cases have few layouts.
+    // A story-specific final deduction may replace a dealt rule. This
+    // changes the set count. Keep it in the measurement and check the
+    // complete physical graph separately from the unordered set.
+    if(kinds.length===1&&!kinds.includes('logic'))assert.equal(packs.size,100);
+    if(kinds.length===1)assert.equal(layouts.size,100);
     if(kinds.length===1)assert(modes.size>=13);
     rows.push({kinds,length,cases:100,puzzles,uniquePlaces:places.size,distinctOpenings:objectives.size,
-      combinedGraphs:layouts.size,ruleCount:modes.size,openingRules:openers.size,redraws,
+      distinctHands:packs.size,combinedGraphs:layouts.size,ruleCount:modes.size,openingRules:openers.size,redraws,
       adjacentPairs:adjacent,sameFirst,sameHand:identical,overlap:common});
   }
 }

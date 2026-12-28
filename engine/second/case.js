@@ -1,6 +1,7 @@
 import {handling,returnSlips} from './handling.js';
 import {prepare,passage} from '../third/journey.js';
 import {seat} from '../third/service.js';
+import {rotating} from '../third/deal.js';
 import {assortment} from '../third/stock.js';
 import {packet} from '../third/tables.js';
 import {random,range} from '../random.js';
@@ -168,7 +169,7 @@ export function second(config,key,base){
   const assignments=third?assortment(spread,config,kinds,workshops(base)):rack(spread,workshops(base),setting,kinds,plan);
   if(third&&last!==-1&&!setting.mission)
     assignments[n-1]={mode:setting.story,make:finales[setting.story],variant:0};
-  if(third)seat(assignments,kinds,plan,setting);
+  if(third)seat(assignments,kinds,plan,setting,rotating(config)&&n===10&&config.kinds.length===1);
   handling(setting,history,plan,assignments,kinds,third);
   const world=furnishCase(random(key+'/props'),setting,history,plan,graph,kinds,assignments,d,key);
   const result={config,setting,history,...world,goal:n-1};

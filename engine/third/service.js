@@ -156,7 +156,7 @@ const rooms=Object.fromEntries(Object.entries(studios).map(([k,line])=>[k,new Se
 // Deal the same hand, then seat the jobs. A bounded assignment over
 // at most ten counters avoids sacrificing the one good fit to a greedy
 // choice. Only predicates on the room, fixture and case are used.
-export function seat(orders,kinds,plan,s){
+export function seat(orders,kinds,plan,s,keepLead=false){
   const n=orders.length,final=n-1;
   const pinned=!s.mission&&kinds[final]==='logic',limit=pinned?final:n;
   const scores=plan.positions.slice(0,limit).map((id,i)=>{
@@ -174,6 +174,7 @@ export function seat(orders,kinds,plan,s){
     if(memo[left])return memo[left];
     let top={total:-1};
     for(let j=0;j<limit;j++){
+      if(keepLead&&i===0&&j!==0)continue;
       const bit=1<<j;
       if(!(left&bit))continue;
       const tail=best(i+1,left^bit);

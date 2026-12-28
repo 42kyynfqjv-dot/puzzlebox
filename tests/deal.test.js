@@ -1,7 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import {nextRoll} from '../public/shuffle.js';
-import {venueFor,episode,deal,rotation} from '../engine/third/deal.js';
+import {slots,venueFor,episode,deal,rotation} from '../engine/third/deal.js';
 import {random,range} from '../engine/random.js';
 import {KINDS} from '../engine/settings.js';
 import {categories} from '../engine/layout.js';
@@ -43,6 +43,39 @@ test('all 36 rotations visit 100 sites before repeating and change the returning
       assert.notEqual(episode({seed:roll(i,j)}),episode({seed:roll(i+100,j)}));
     }
     assert.equal(new Set(range(12).map(i=>episode({seed:roll(i,j,true)}))).size,12);
+  }
+});
+
+test('slot rotations are balanced, disjoint between draws and close over the browser counter',()=>{
+  for(let width=1;width<=6;width++){
+    const period=width===1?13:width===2?78:130;
+    const visits=Array(13).fill(0),hands=new Set();
+    for(let turn=0;turn<3900;turn++){
+      const row=slots(width,turn),next=slots(width,(turn+1)%3900);
+      assert.equal(row.length,width);assert.equal(new Set(row).size,width);
+      assert(!row.some(x=>next.includes(x)));
+      assert.deepEqual(row,slots(width,turn%period));
+      row.forEach(i=>visits[i]++);
+      hands.add(row.slice().sort().join('+'));
+    }
+    assert.equal(hands.size,period);
+    assert(visits.every(n=>n===300*width));
+  }
+});
+
+test('small selections rotate partners across categories without repeating an adjacent rule',()=>{
+  for(const width of [1,2]){
+    const period=width===1?130:156,visited=new Set();
+    for(let turn=0;turn<3900;turn++){
+      const pair=[];
+      for(let lane=0;lane<8;lane++){
+        const group=slots(width,turn,lane);
+        assert(!group.some(x=>slots(width,(turn+1)%3900,lane).includes(x)));
+        if(lane<2)pair.push(group.sort().join(','));
+      }
+      visited.add(pair.join('/'));
+    }
+    assert.equal(visited.size,period);
   }
 });
 
