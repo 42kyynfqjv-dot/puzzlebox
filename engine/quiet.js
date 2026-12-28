@@ -134,7 +134,8 @@ function closeup(s){
   if(!p)return {...shell,detail:face(s,id).detail};
   const job=s.world.history.events[s.world.puzzles.indexOf(p)].work;
   if(s.solved.has(id))return {...shell,leaf:true,...(job?{detail:job.opened}:{}),inside:unclaimed(s,p).map(k=>portable(s,item(s,k))),
-    ...(p===goal(s)?{sealed:true,...(s.world.config.v!=='1'?{release:closeLabel(s.world.setting)}:{})}:{})};
+    ...(p===goal(s)?{sealed:true,...(s.world.config.v!=='1'?{release:closeLabel(s.world.setting),
+        ...(s.world.history.cargo?{parcel:s.world.setting.object,wrap:s.world.setting.incident.wrap}:{})}:{})}:{})};
   if(mounted(s,p))return {...shell,board:surface(s,p)};
   return {...shell,detail:job?(job.appearance||desks.get(job.mode).appearance):face(s,id).detail,cut:profile(s,p),
     ...(!attached(s,p).length?{}:{papers:attached(s,p).map(k=>openPaper(s,item(s,k)))})};

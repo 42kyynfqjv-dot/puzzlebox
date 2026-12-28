@@ -34,7 +34,7 @@ export function poster(place,classic=false){
 }
 export function cover(shared,saved,venues=[],canSave=false){
   const place=venues.find(v=>v.id===shared?.venue);
-  const version=shared?.v||'2';
+  const version=shared?.v||'3';
   return `<div class="front">
   <header class="headband"><div class="imprint"><span class="bookplate">${icon('key',18)}</span><span>Escape room mysteries</span></div>
   <nav>${saved?btn('resume',icon('restart',17)+' Resume','ghost'):''}${btn('help',icon('help',17)+' How to play','ghost')}</nav></header>
@@ -97,10 +97,10 @@ export function sharedCase(venues=[]){
   const q=new URLSearchParams(location.search);
   if(!q.has('seed'))return null;
   const c={seed:q.get('seed'),kinds:(q.get('kinds')||'').split('.'),level:q.get('level'),length:q.get('length'),v:q.get('v')||'1'};
-  if(!['1','2'].includes(c.v)||!Object.hasOwn(levels,c.level)||!Object.hasOwn(lengths,c.length)||!c.kinds.length||
+  if(!['1','2','3'].includes(c.v)||!Object.hasOwn(levels,c.level)||!Object.hasOwn(lengths,c.length)||!c.kinds.length||
     !c.kinds.every(k=>Object.hasOwn(kinds,k))||new Set(c.kinds).size!==c.kinds.length||!/^[a-z0-9_-]{1,32}$/i.test(c.seed))return null;
   if(q.has('venue')){
-    if(c.v!=='2'||!venues.some(x=>x.id===q.get('venue')))return null;
+    if(c.v==='1'||!venues.some(x=>x.id===q.get('venue')))return null;
     c.venue=q.get('venue');
   }
   return c;

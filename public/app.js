@@ -1,6 +1,8 @@
 import {cover,help,places,sharedCase,poster,sizes,plural} from './ui.js';
 
 
+import {nextRoll} from './shuffle.js';
+
 const el=q=>document.querySelector(q),main=el('#app'),sheet=el('#sheet'),toast=el('#toast');
 const sessionKey='puzzle:tab',bookKey='puzzle:bookmark';
 let tab='',book='',token='',game=null,busy=false,controller=null,returnTo=null,timer,atlas,shared;
@@ -115,6 +117,7 @@ async function enter(result,id){
 }
 async function start(settings=inputs()){
   if(!settings.kinds.length)return;
+  if(settings.v==='3'&&!settings.seed)settings={...settings,seed:nextRoll(Boolean(settings.venue))};
   const result=await api('start',settings);
   await enter(result,result.token);
 }
@@ -168,7 +171,21 @@ async function action(cmd,b){
     else el('[name="seed"]').value='';
   }
 }
-sheet.addEventListener('cancel',e=>{e.preventDefault();guard(()=>action('close'));});
+// Repeated native dismissals can be non-cancelable. One Escape should go back
+// exactly one layer, even after checking several pieces of evidence in a row.
+sheet.addEventListener('keydown',e=>{
+  if(e.key!=='Escape'||e.isComposing||e.defaultPrevented)return;
+  e.preventDefault();
+  if(!e.repeat)guard(()=>action('close'));
+});
+sheet.addEventListener('cancel',e=>{
+  if(e.cancelable){e.preventDefault();guard(()=>action('close'));}
+});
+sheet.addEventListener('close',()=>{
+  if(sheet.open||!sheet.hasChildNodes())return; // hide() has already tidied up
+  sheet.showModal();
+  guard(()=>action('close'));
+});
 document.addEventListener('click',e=>{
   if(e.target===sheet){
     const b=sheet.getBoundingClientRect();

@@ -140,6 +140,11 @@
 .tested svg{width:30px}
 .keepsake footer{display:flex;justify-content:space-between;align-items:center;gap:6px;margin-top:10px;padding:8px 4px 0;border-top:1.5px dashed #907351;font:700 14px var(--body)}
 .keepsake footer strong{border:2px solid #a04628;border-radius:5px;color:#93391d;font:800 12px/1.15 var(--body);padding:5px 10px;letter-spacing:.09em;text-transform:uppercase;transform:rotate(-3deg)}
+.parcel-art{width:100%;max-width:205px;height:auto;filter:drop-shadow(0 3px 2px #411c151f)}
+.ending-file .centerpiece:has(.parcel-art){width:140px;height:140px;margin-top:-93px;background:radial-gradient(ellipse,#fff9de 42%,#ecd3a4)}
+.archive-work{font-size:14px;color:#414239;margin:6px 0}
+.archive-note{font:580 18px/1.35 var(--serif);padding:10px 0}
+.courier b:first-letter{text-transform:uppercase}
 .archive{margin:12px 0 16px;text-align:left}
 .archive summary{display:flex;align-items:center;justify-content:space-between;font:600 18px/1.2 var(--serif);min-height:48px;border-block:1px solid var(--line)}
 .archive summary::after{content:'+';font:400 24px var(--body);color:#754e1d}
