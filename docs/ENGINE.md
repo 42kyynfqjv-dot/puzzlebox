@@ -1,6 +1,17 @@
 # How a case is made
 
-## From choices to a history
+## The current edition
+
+Edition 2 uses `engine/second/case.js`, the 100 buildings in the catalog and an optional location in the share link. Each building has local rooms, occupations, display, material, mishap and occasion. Four paperwork stories can end with the last selected mechanism. With Deduction selected, four other stories end by resolving who or what belongs on a record.
+
+1. `building.js` places the rooms with connected doors, accessible stairs and real delivery paths. `history.js` runs the staff roster, walks, deliveries and the filing round. Only one route carries the original. Other branches carry copies or independent checking slips.
+2. `handling.js` assigns a physical function to each fitting before the puzzle is furnished. The mechanism, the part kept by the sender, the receiving clerk’s entry and the opened contents share a description of the fitting. After the workshop builds the evidence, the receiver signs a return for each incoming delivery. Its reverse shows the dispatch and filing times. The name of the receiving room stays off the carried side. Separate original and checking copies can converge at a single desk.
+3. `inspect-transfers.js` reconstructs custody using the trips, checks the time and kind of every return and verifies the document is at the last fitting. For mailbag pockets the old collection round follows the actual doors. The audit walks the recorded route forward, independently of its construction. The mailbag tag and the current courier's delivery record describe different journeys.
+4. `quiet.js` projects only what the player can examine. Together `solve.js` and `second/read.js` independently derive legal solutions from the mechanics and evidence. The Python browser player uses separately implemented readers. Only after recovery can a player unfold the complete file with the route, times and signatures.
+
+The checking rules detect mismatched records and impossible travel. They cannot prove that a line of dialogue sounds natural. Each station uses an authored physical recipe. The generator varies the cast, incident, layout, itinerary, mechanism, evidence, objects and combination of receipts. Players can meet familiar equipment again. No model runs during play.
+
+## The first edition and shared rules
 
 A share link contains the edition, seed, difficulty, length and selected category IDs. The server validates the settings, uppercases the seed and orders category IDs consistently. A blank seed causes the server to choose five random bytes and print them as ten hex characters. The deterministic 32-bit simulation stream is separate from the operating system randomness used for session credentials. Two different seeds can in principle lead to the same world.
 
@@ -32,7 +43,7 @@ Numbers and Ciphers are opt-in. A room coordinate, date, time stamp, key shape o
 
 ## Independent checks
 
-The constructor stores a proposed answer on the server. `engine/solve.js` has no imports. It receives just a public board, including its options and visible evidence. It never sees the seed, proposed answer, state, story trace, generator random stream or hints. It derives valid interpretations and stops at the second. An ambiguous interpretation is rejected even if the ambiguity would yield the same person in a roster.
+The constructor stores a proposed answer on the server. The readers in `engine/solve.js` and `engine/second/read.js` are separate from the builders. The solver receives just a public board, including its options and visible evidence. It never sees the seed, proposed answer, state, story trace, generator random stream or hints. It derives valid interpretations and stops at the second. An ambiguous interpretation is rejected even if the ambiguity would yield the same person in a roster.
 
 - The solver tests physical fits, permutations, subsets, occupancy intervals, reversed ledger operations and route continuity. It searches for shorter drawer and unstacking paths. A tube board needs matching ports on both sides of every joint, a continuous path and no loose ends or disconnected loops.
 - `engine/validate.js` separately checks chronology, custody, reachable paths, staff identities, exhibits, reconstructions, category equality, required items, grants, location, gate, input type and final outcome. An answer must be unique and agree with the server grader.
@@ -59,6 +70,7 @@ The proof assumes non-consumable items and reversible travel. If a future mechan
 | JSON input | 2,048 bytes, POST only with JSON content type |
 | HTTP server | 128 simultaneous connections, 256 requests per socket, 16 KiB headers, 8 s header and 12 s request limits |
 | In-memory state | 512 games by default, 24 hours idle, oldest accessed evicted first |
+| Persistent state | Opt-in, one process, 256 encrypted checkpoints, seven days since last write, 8 KiB each |
 | Rate state | Up to 4,096 token buckets |
 | All POSTs | 100 burst and 300 per minute per visitor, 450 burst and 3,600 per minute across the service |
 | New games | Additional limit of 12 burst and 30/min per visitor, 36 burst and 180/min across the service |

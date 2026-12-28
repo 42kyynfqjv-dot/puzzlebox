@@ -121,7 +121,7 @@ export function exhibits(w){
     ids.forEach(id=>{
       const p=w.puzzles.find(x=>x.id===id);
       const [skin,root,detail]=p?objects[p.board.mode]||fieldFace(p.board.mode):props.pop()||r.pick(loose);
-      let name=root;
+      let name=w.config.v==='2'&&p?.board.mode==='sight'?'Flat archive':root;
       if(names.has(name))name=root+' on the left';
       if(names.has(name))name=root+' on the right';
       names.add(name);insert(id,{name,skin,detail});

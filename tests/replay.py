@@ -29,7 +29,25 @@ def cases(edition, quick):
     # The CSV is a list of settings. Do not use its measurements as evidence.
     seen = set()
     path = 'fingerprints' + ('' if edition == '1' else '-v'+edition)
-    for source in sorted(DATA.glob(path+'-*.csv')) if edition!='1' else [DATA/(path+'.csv')]:
+    files=sorted(DATA.glob(path+'-*.csv')) if edition!='1' else [DATA/(path+'.csv')]
+    if quick and not files:
+        # Use the first member of each full stratum, independent of
+        # whether an operator keeps multi-megabyte measurements locally.
+        keys = 'keys objects paper logic maps order words numbers'.split()
+        mixes = [['keys','objects'],['logic','paper'],['maps','order'],['words','numbers'],
+                 ['logic','numbers','order'],['words','paper','keys'],keys[:6],keys]
+        prefix='ARCHIVE-' if edition=='1' else 'ANNUAL-' if edition=='3' else 'ALMANAC-'
+        n=1
+        for level in ('gentle','classic','expert'):
+            for length in LENGTHS:
+                for labels in [[k] for k in keys]+mixes:
+                    yield dict(v=edition,kinds=labels,seed=prefix+str(n).zfill(5),length=length,level=level)
+                    n+=20
+                n+=255
+        return
+    if not files:
+        raise SystemExit('First run node scripts/audit.js'+(' --v2' if edition=='2' else ''))
+    for source in files:
       with source.open(newline='') as f:
         for row in csv.DictReader(f):
             label = row['level'], row['length'], row['categories']

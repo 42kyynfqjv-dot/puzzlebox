@@ -2,6 +2,7 @@ import {basePlate,postcardOption,postcard,tubeBoard,clockFace,floorTabs,letterWh
 import {icon} from './art.js';
 import {btn,esc,cap,frame} from './ui.js';
 import {piece,machinery,canMove} from './bench.js';
+import {contactPrint,cast} from './workprints.js';
 import {legend} from './legends.js';
 const series=(n,f)=>Array.from({length:n},(_,i)=>f(i)).join('');
 const words=xs=>xs.map(esc).join(' or ');
@@ -25,11 +26,12 @@ function keyShape(cut,rev=false,metal='Brass',bow='Round',ribbon='') {
   return `<svg viewBox="0 0 ${tip+6} 53" class="key-shape" aria-hidden="true">
     <g transform="${rev?'translate('+(tip+5)+' 0) scale(-1 1)':''}" fill="${fill}" stroke="#51321f" stroke-width="1.55" stroke-linejoin="round">
     <rect x="25" y="17" height="8" width="${tip-25}" rx="2"/>
-    <path d="${head}"/><circle cx="21" cy="21" r="7" fill="#fff4d5"/>
+    ${metal?`<path d="${head}"/><circle cx="21" cy="21" r="7" fill="#fff4d5"/>`:
+      '<path d="M27 17l-3 2 3 3-2 3" fill="#f2ecd6"/><path d="M19 21H3l6-6M3 21l6 6" fill="none" stroke-width="2.4"/>'}
     <path d="M36 19H${tip-2}" stroke="#ffe6ae" stroke-width="1"/>
     ${teeth.map((z,i)=>z===null?`<rect x="${43+i*14}" y="26" width="10" height="25" fill="none" stroke-dasharray="2 2"/>`:`<path d="M${43+i*14} 24v${z*8}h10v-${z*8}"/>`).join('')}
     ${ribbon?`<path d="M16 18Q3 12 7 2L21 9L17 19" fill="${hues[ribbon]}"/>`:''}
-    </g></svg>${desc((rev?'Handle right. ':'Handle left. ')+'From the handle, '+labelOf(teeth))}`;
+    </g></svg>${metal?'':`<span class="cast-side">${rev?'Tip · Handle →':'← Handle · tip'}</span>`}${desc((rev?'Handle right. ':'Handle left. ')+'From the handle, '+labelOf(teeth))}`;
 }
 function torn(top,bottom,text,label='') {
   function edge(arr,base) {
@@ -84,7 +86,7 @@ function prettyFact(q,state,b) {
     }
     case 'landmarks':return '';
     case 'steps':return item('Walking note',`<div class="directions">${q.dirs.map((x,i)=>`<span class="${state.trail.length>i+1?'walked':''}">${x.relative?rel[x.dir]:dirs[x.dir]}</span>`).join('')}</div>`);
-    case 'view':return item('View from the '+q.side,`<div class="landmarks">${q.line.map(mark=>`<b>${esc(mark)}</b>`).join('')}</div>
+    case 'view':return b?.inscription?contactPrint(q):item('View from the '+q.side,`<div class="landmarks">${q.line.map(mark=>`<b>${esc(mark)}</b>`).join('')}</div>
       <div>${q.offset?'One place to the '+(q.offset===1?'right':'left')+' of':'Directly in front of'} the <b>${esc(q.landmark)}</b>.</div>`);
     case 'before':return row(`“${esc(q.a)}” comes ${q.together?'immediately ':''}<b>${q.after?'after':'before'}</b> “${esc(q.b)}”.`);
     case 'between':return row(`“${esc(q.middle)}” fits <b>directly between</b> “${esc(q.start)}” and “${esc(q.end)}”, in that order.`);
@@ -196,7 +198,8 @@ function arrangement(b,state) {
   return `<div class="sequence">
     ${series(b.count,j=>{
       const selected=choice[j]!==undefined;
-      const label=b.slots?esc(b.slots[j]):j+1;
+      const part=selected&&b.mode==='relay'?b.options[choice[j]]:null;
+      const label=part?`<span class="joint-pair">${joint(part.input)}${joint(part.output,true)}</span>`:b.slots?esc(b.slots[j]):j+1;
       return `<div class="slot ${selected?'filled':''}"><small>${label}</small>${selected?btn('remove',esc(b.options[choice[j]].label)+icon('close',13),'remove',`data-index="${j}" aria-label="Remove ${esc(b.options[choice[j]].label)}"`):'—'}</div>`;
     })}
     </div>`;
@@ -219,13 +222,13 @@ function boardOptions(b,state){
 export function puzzle(game,spot,state) {
   const b=spot.board,{choice}=state,seriesOn=b.selection==='series',trail=b.selection==='trail';
   const separate=b.facts.every(q=>q.time&&q.place);
-  const printed=separate?[...b.facts].sort((a,b)=>a.time.localeCompare(b.time)).map(q=>exhibitCard(q)).join(''):
+  const printed=b.mode==='split'?cast(b,state):separate?[...b.facts].sort((a,b)=>a.time.localeCompare(b.time)).map(q=>exhibitCard(q)).join(''):
     b.mode==='wheel'?letterWheel(b,state.dial):b.mode==='stencil'?stencil(b,state):b.facts.map(q=>prettyFact(q,state,b)).join('');
   const hook=b.mode==='alibi'?'<div class="visits"><b>Earlier</b> '+b.signals.map(esc).join(' → ')+' <b>Later</b></div>':
     b.hooks?`<div class="hook-row">${b.hooks.map(x=>`<span>${esc(x)}</span>`).join('')}</div>`:'';
-  const facts=`<div class="evidence">${legend(b)}${hook}<div class="facts">${printed}</div>
+  const facts=`<div class="evidence">${legend(b)}${b.inscription?`<p class="inscription">${esc(b.inscription)}</p>`:''}${hook}<div class="facts">${printed}</div>
     ${['roster','dispute','hooks'].includes(b.mode)?scratchpad(b,state):''}</div>`;
-  const ready=b.mode==='dust'?choice.length===2:b.mode==='rake'?choice.length&&b.options[choice[0]].cuts.some(Boolean):
+  const ready=['split','dust'].includes(b.mode)?choice.length===2:b.mode==='rake'?choice.length&&b.options[choice[0]].cuts.some(Boolean):
     b.selection==='set'||trail?choice.length>0:choice.length===b.count;
   const options=boardOptions(b,state);
   const visuals=b.mode==='rake'||(facts+options).includes('shape-description');
@@ -276,6 +279,7 @@ export function choose(b,state,i) {
   }
   if(choice.includes(i))choice.splice(choice.indexOf(i),1);
   else if(b.selection==='one')state.choice=[i];
+  else if(b.mode==='split'&&choice.length===2)state.feedback='Both slots are full.';
   else if(b.mode==='dust'&&choice.length===2)state.feedback='There is room for two bookends.';
   else if(b.selection==='set'||choice.length<b.count)choice.push(i);
   else state.feedback='All the slots are full.';
@@ -321,7 +325,10 @@ function bundledPaper(q) {
 // These views use exactly the facts held in the bag, never an unopened board.
 export function evidence(itemData) {
   const state=fresh();
+  const both=itemData.facts.filter(q=>q.t==='comb').length===2;
   const rows=itemData.facts.map(q=>{
+    if(q.t==='comb'&&both)return q.end==='bow'?cast(itemData,state,true):'';
+    if(q.t==='view'&&itemData.returnNote)return contactPrint(q);
     if(q.t==='bundle')return bundledPaper(q);
     if(q.t==='stub')return row('A row of perforations runs through the edge of the stamp.');
     if(q.t==='initials')return item('Signed on the fold',esc(q.person));

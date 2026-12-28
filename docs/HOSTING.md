@@ -106,7 +106,7 @@ On a phone off your home Wi-Fi, open the HTTPS root. Confirm all puzzle categori
 
 ## Maintenance, upgrades and rollback
 
-- The process holds up to 512 active games, evicting idle entries after 24 hours. A restart loses unsaved sessions. The supplied unit enables optional encrypted saves for up to seven days and 256 files under `/var/lib/puzzle-machine`. Preserve the private directory across releases. A seed link starts at the beginning of its original edition.
+- The process holds up to 512 active games, evicting idle entries after 24 hours. A restart loses unsaved sessions. With the default unchecked **Remember on this device**, the game stays in memory. The supplied unit enables optional encrypted saves for up to seven days and 256 files under `/var/lib/puzzle-machine`. Preserve the private directory across releases. A seed link starts at the beginning of its original edition.
 - For updates, run tests and repeat the release-copy commands above up to `chmod`. Keep the previous target returned by `readlink /opt/puzzle-machine/current`. Replace the symlink with the new release and restart. Use the previous path as `release` to roll back. See the [release card](DEBIAN.md) for preflight and automatic rollback. Only opted-in progress can survive a restart.
 
 ```sh
@@ -120,4 +120,4 @@ curl -fsS http://127.0.0.1:3000/healthz
 - For a 502, check the local health endpoint, service binding, route URL and unit logs. For a disconnected tunnel, check outbound connectivity and the protected credential. For a 403 during play, check `PUBLIC_ORIGIN`, HTTPS and any Access policy. For repeated 429s, check visitor-IP forwarding before altering the limits.
 - To take the site offline, remove the public route in Cloudflare, check the related DNS record, then run `sudo systemctl disable --now puzzle-tunnel puzzle-machine`. Retire or rotate the tunnel token if the connector will no longer be used.
 
-The [verification notes](VERIFICATION.md) detail the local checks of the release command, connector flags and unit syntax. The service definitions still need full system-manager verification and a live routing check on the target host.
+Follow [the current release checks](VERIFY-V2.md) on staging and verify the system-manager configuration and public routing on the target host.

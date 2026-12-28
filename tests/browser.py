@@ -171,7 +171,7 @@ class Player(Explorer):
         expect(p.locator('[name=kinds]:checked')).to_have_count(0)
         expect(p.locator('.generate')).to_be_disabled()
         self.check('home')
-        if config['v']=='1':
+        if config['v']=='1' or config.get('seed')=='9055C704B6':
             q={**config,'kinds':'.'.join(config['kinds'])}
             p.goto(self.url+'/?'+urlencode(q))
             p.wait_for_selector('.pick')
@@ -243,6 +243,13 @@ class Player(Explorer):
             self.check('bag')
             value=self.exchange('dialog [data-do=read]'+ident,cmd)
             self.check('paper')
+            if value['event']['paper'].get('returnNote') and self.game['config']['seed']=='9055C704B6':
+                p.locator('dialog .receipt summary').click()
+                self.check('paper-back')
+                expect(p.locator('dialog .receipt[open]')).to_contain_text('signed loan agreement')
+                assert not any(room['name'] in p.locator('dialog .receipt[open]').inner_text()
+                               for room in self.game['rooms'])
+                p.locator('dialog .receipt summary').click()
             if not self.keep_open:
                 self.close()
             return value
@@ -264,6 +271,25 @@ class Player(Explorer):
             mode=b['mode']
             assert p.locator('.prop-'+mode).count()
             self.check(mode)
+            if self.game['config']['seed']=='9055C704B6':
+                visible=p.locator('.prop-'+mode)
+                expect(visible.locator('.inscription')).to_be_visible()
+                if mode=='docket':
+                    expect(visible).to_contain_text('Facing at start')
+                    expect(visible).to_contain_text('Turn around')
+                if mode=='split':
+                    expect(visible.locator('.key-cast')).to_be_visible()
+                    expect(visible.locator('.blades span')).to_have_count(2)
+                if mode=='sight':
+                    expect(visible.locator('.contact-print')).to_have_count(2)
+                    expect(visible.locator('.stamps b')).to_have_count(8)
+                    expect(visible.locator('.square-cell')).to_have_count(16)
+                    expect(p.locator('dialog [data-do=submit]')).to_contain_text('Open drawer')
+                    assert not re.search(r'floor plate|lift tile',visible.inner_text(),re.I)
+                if mode=='imprint':
+                    expect(visible.locator('.cast-side')).to_have_count(2)
+                    expect(visible.locator('.print svg circle')).to_have_count(0)
+                snap(p,self.device+'-mill-'+mode)
             if p.locator('dialog [data-do=describe]').count():
                 press('dialog [data-do=describe]')
                 self.check(mode+'-details',access=False)
@@ -489,6 +515,9 @@ def route():
     yield (SIZES[3],False,dict(v='2',seed='DOLPHIN',kinds=['objects','maps','logic'],venue='birds',
                   level='classic',length='short'))
 
+    for size,seed in [(SIZES[0],'9055C704B6'),(SIZES[3],'9055C704B6'),(SIZES[2],'9055C704B7'),(SIZES[1],'JETTY')]:
+        yield (size,False,dict(v='2',seed=seed,kinds=['keys','maps','order'],level='classic',length='regular'))
+
 
 def main():
     with TemporaryDirectory() as directory:
@@ -506,7 +535,7 @@ def main():
                 verify_entry(b,url)
                 jobs=list(route())
                 if QUICK:
-                    jobs=[jobs[i] for i in [1,8,11,-1]]
+                    jobs=[jobs[i] for i in [1,8,11,15,16]]
                 # Individual reruns keep the same device and seed as a full check.
                 only=os.getenv('ONLY')
                 if only:

@@ -104,9 +104,9 @@ export function piece(q,b){
     case 'punch':return tag('Through all layers',grid(q.width,Array.from({length:q.width*q.height},(_,j)=>
       q.holes.includes(j)?'<span role="img" aria-label="Hole">●</span>':'<span role="img" aria-label="Plain">·</span>'),'punch'));
     case 'stepsIn':case 'stepsOut':return tag(q.t==='stepsIn'?'First print':'Last print',`<b>${esc(q.tile)}</b>`,'attr');
-    case 'walk':return tag('Runner’s slip',
-      (q.first?row('Departure bearing',q.first):'')+`<div class="directions">${q.steps.map(x=>`<span>${esc(cap(x))}${['up','down'].includes(x)?' stairs':''}</span>`).join('')}</div>`+
-      (q.last?row('Arrival bearing',q.last):'')+(q.steps.some(x=>['up','down'].includes(x))?'<small>Straight flights · bearing unchanged</small>':''));
+    case 'walk':return tag('Mail round · one door per step',
+      (q.first?row('Facing at start',q.first):'')+`<div class="directions">${q.steps.map(x=>`<span>${x==='back'?'Turn around':esc(cap(x))}${['up','down'].includes(x)?' stairs':''}</span>`).join('')}</div>`+
+      (q.last?row('Facing at finish',q.last):'')+(q.steps.some(x=>['up','down'].includes(x))?'<small>Straight flights · bearing unchanged</small>':''));
     case 'arrival':return tag('Arrival',esc(q.at));
     case 'warp':case 'weft':return tag(q.t==='warp'?'Frame · top row':'Hem · bottom row',beads(q.threads));
     case 'chute':return b?'':tag('Intake',beads(q.queue));
@@ -244,7 +244,7 @@ function pane(b,o,s){
     }
     case 'panorama':return horizon(pieces(b).find(x=>x.label===o.label))+`<b>${esc(o.label)}</b>`;
     case 'postage':return `<span class="stamp">${icon('star',15)}${esc(o.label)}</span>`;
-    case 'braid':return `<b>${esc(o.label)}</b><span>${o.slot+1} ↔ ${o.slot+2}</span>${mark(o.peg)}`;
+    case 'braid':return `<b>${esc(o.label)} comb</b><span>${o.slot+1} ↔ ${o.slot+2}</span>${mark(o.peg)}`;
     case 'circuit':return mark(o.label);
     case 'chain':case 'credit':case 'relief':return `<b>${esc(o.label)}</b><small>${esc(o.job)}</small>${o.seal?mark(o.seal):''}`;
     default:return `<b>${esc(o.label)}</b>`;

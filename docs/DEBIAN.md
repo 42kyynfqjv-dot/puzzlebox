@@ -20,6 +20,10 @@ ss -lnt | grep ':3000'
 
 Expect `{"ok":true}` and only a loopback listener on this port. The health response checks the process. The entry page and game tests check additional behavior.
 
+## Save compatibility
+
+**Remember on this device** is unchecked on a new case. A normal session is held in memory. A process change ends it. If the player opts in, keep `SAVE_DIR` and the same browser origin across releases. Before promotion, verify one such saved game in both directions with [the staging test](VERIFY-V2.md). It uses a temporary directory, a different local port and the previous and proposed applications. The production process stays running throughout this test.
+
 ## Edge
 
 Keep inbound web ports closed. Configure an outbound [Cloudflare named tunnel](https://developers.cloudflare.com/cloudflare-one/networks/connectors/cloudflare-tunnel/get-started/create-remote-tunnel/) on the host. For the published hostname use the apex domain and `http://127.0.0.1:3000`. Configure the HTTPS redirect at the edge. Keep tunnel credentials in the separate connector service. Enable visitor IP forwarding only on a trusted host where loopback is private. Keep default no-store on `/api/*` and bypass shared caching of HTML, scripts and styles. Avoid script injection or rewriting. After DNS and TLS are active check `https://mysteriesahead.com/healthz` and open the game in a fresh browser. See [Hosting](HOSTING.md) for tunnel setup and optional Access controls.
