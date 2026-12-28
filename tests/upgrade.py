@@ -196,9 +196,9 @@ def verify(previous):
                 # An already open candidate tab can continue against the
                 # prior process. Verify its write again in a fresh old tab.
                 assert {f.name:f.read_bytes() for f in storage.glob('*.pm2')}==archived
-                saved=press(active,'dialog [data-do=journal]','journal')
-                check_book(saved,previous,'You teach model building',1)
-                assert len(saved['event']['leaves'])==1
+                press(active,'dialog [data-do=bag]')
+                saved=press(active,'[data-do=read][data-id="x596"]','read')
+                assert 'story' not in saved and saved['event']['paper']['id']=='x596'
                 frozen['revision']+=1
                 assert saved['game']==frozen
                 active.close()
