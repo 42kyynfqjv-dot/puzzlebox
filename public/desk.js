@@ -128,6 +128,7 @@ function docket(a){
       <span>Sent ${esc(o.at)} · filed ${esc(slip.returned)}</span>
       <small>${esc(o.ink)} ink on ${esc(o.paper)}</small>`:'';
     return `<details class="receipt"><summary>Reverse</summary><div class="slip-back">${slip.returned?'<small>Return receipt</small>':''}<strong>${esc(slip.mark)}</strong>
+      ${slip.enclosure?`<b>Enclosure · ${esc(slip.enclosure)}</b>`:''}
       <span>${esc(slip.observation)}</span>${office}</div></details>`;
   }
   if(!o)return '';

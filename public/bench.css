@@ -162,5 +162,6 @@
 @media(max-width:400px){.stamps b{font-size:11px}.stamps svg{height:25px}.key-cast>svg{height:100px}}
 .fact.key-cast.wax-only{background:linear-gradient(150deg,#f9e7b5,#e9c088)}
 .wax-only>svg{height:70px}
-.prop-relay .opt .rank{right:-4px;top:-8px}
+.prop-relay .opt{padding-top:17px}
+.prop-relay .opt .rank{right:2px;top:1px;line-height:17px;min-width:17px;font-size:11px}
 .receipt .slip-back small:first-child{letter-spacing:.12em;text-transform:uppercase;color:#754a21}

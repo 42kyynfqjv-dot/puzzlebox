@@ -80,7 +80,7 @@ function openPaper(s,x){
   const packet=portable(s,x);
   if(x.type==='pass')return {...packet,text:'Staff entrance · '+s.world.setting.venue.name};
   const stub=x.impression;
-  const returnNote=stub?{mark:stub.mark,observation:stub.observation,returned:stub.time===null?null:markTime(stub.time)}:null;
+  const returnNote=stub?{mark:stub.mark,observation:stub.observation,...(stub.enclosure?{enclosure:stub.enclosure}:{}),returned:stub.time===null?null:markTime(stub.time)}:null;
   return {...packet,...imprint(s,x),...(stub?{returnNote}:{}),cut:s.display.cuts[x.to],facts:x.facts.map(s.laid.has(x.id)?exposed:outside)};
 }
 function record(s,p){

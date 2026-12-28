@@ -244,7 +244,7 @@ function pane(b,o,s){
     }
     case 'panorama':return horizon(pieces(b).find(x=>x.label===o.label))+`<b>${esc(o.label)}</b>`;
     case 'postage':return `<span class="stamp">${icon('star',15)}${esc(o.label)}</span>`;
-    case 'braid':return `<b>${esc(o.label)}</b><span>${o.slot+1} ↔ ${o.slot+2}</span>${mark(o.peg)}`;
+    case 'braid':return `<b>${esc(o.label)} comb</b><span>${o.slot+1} ↔ ${o.slot+2}</span>${mark(o.peg)}`;
     case 'circuit':return mark(o.label);
     case 'chain':case 'credit':case 'relief':return `<b>${esc(o.label)}</b><small>${esc(o.job)}</small>${o.seal?mark(o.seal):''}`;
     default:return `<b>${esc(o.label)}</b>`;

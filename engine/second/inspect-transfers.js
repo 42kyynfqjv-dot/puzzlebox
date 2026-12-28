@@ -34,7 +34,7 @@ export function inspectTransfers(w){
   const {items,history:h,puzzles,rooms,goal,setting:s}=w;
   if(s.mission)return;
   let current=null;
-  const returns=new Set();
+  const returns=new Set(),prior=new Set(),issued=new Map();
   for(const [i,p] of puzzles.entries()){
     const e=h.events[i],j=e.work;
     check(j&&j.mode===p.board.mode&&j.kind===p.board.kind&&j.look===rooms[p.room].look&&
@@ -49,6 +49,15 @@ export function inspectTransfers(w){
     check(original.length<=1&&(!original.length||original[0].from===current),'multiple originals');
     if(!i||original.length)current=i;
     check(j.after===current&&e.master===(current===i)&&j.final===(i===goal),'holder');
+    const received=incoming.map(n=>issued.get(n));
+    check(same(received,j.receipts)&&Boolean(j.prior)===(!incoming.length&&i>0),'receipt source');
+    if(j.prior){
+      check(j.document&&!prior.has(j.document)&&j.entry.includes(j.document)&&
+        ![s.object,'check copy','comparison slip'].includes(j.document),'independent source');
+      prior.add(j.document);
+    }else if(e.master)check(j.document.includes(s.object),'missing original');
+    else check(j.document===(received.length===1?received[0]:'comparison slip'),'copy changed hands');
+    for(const n of outgoing)issued.set(n,e.master&&h.trips[n].kind!=='original'?'check copy':j.document);
     check(same(j.inbox,incoming)&&same(j.outbox,outgoing)&&same(j.contents,p.gives),'paper trail');
     check(j.pass===items.some(x=>x.from===i&&x.type==='pass'),'pass');
     check(j.storage===(i===goal?'original':j.vault?'tray':'sleeve'),'receptacle');
@@ -70,6 +79,8 @@ export function inspectTransfers(w){
       check(incoming.includes(leg)&&!returns.has(leg)&&trip.from===x.from&&trip.kind===sheet.kind&&
         delivery&&sheet.time===delivery.minute&&sheet.time>e.minute&&sheet.mark.includes(s.object)&&
         sheet.mark.startsWith(trip.kind==='original'?'Original · ':'Check copy · '),'misfiled receipt');
+      const actual=issued.get(leg);
+      check(sheet.enclosure===(trip.kind==='copy'&&actual!=='check copy'?actual:undefined),'wrong enclosure');
       returns.add(leg);
     }
   }

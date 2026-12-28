@@ -89,3 +89,29 @@ test('neighboring seeds, different buildings and each mechanism preserve the cha
   assert.equal(stories.size,8);
   assert.deepEqual([...seen].sort(),[...desks.keys()].sort());
 });
+
+test('independent records exist before the courier arrives and travel as enclosures',()=>{
+  for(const seed of ['9055C704B5','JETTY']){
+    const w=generate({...mill,seed}),s=begin(w);
+    const entries=w.history.events.filter(e=>e.i&&!e.incoming.length);
+    assert.equal(entries.length,2);
+    assert.equal(new Set(entries.map(e=>e.work.document)).size,2);
+    const sources=new Set();
+    const {game}=replay(view(s),a=>play(s,a),(a,r)=>{
+      const enclosure=r.event?.paper?.returnNote?.enclosure;
+      if(enclosure)sources.add(enclosure);
+    });
+    for(const event of entries){
+      const {document}=event.work;
+      assert(sources.has(document));
+      assert(game.ending.archive.timeline.some(t=>t.original&&t.quote.includes(document)));
+    }
+    for(const note of game.ending.archive.timeline){
+      assert.doesNotMatch(note.quote,/I made a check copy|undefined|@@/);
+    }
+    if(seed==='JETTY')assert.match(game.ending.archive.timeline.at(-1).quote,/jammed/);
+    const broken=structuredClone(w);
+    broken.items.find(x=>x.impression?.enclosure).impression.enclosure='Another document';
+    assert.throws(()=>validate(broken),/enclosure/);
+  }
+});
