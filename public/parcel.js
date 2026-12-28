@@ -1,3 +1,4 @@
+import {wrappings} from './wrappings.js';
 import {esc} from './ui.js';
 import {repeat,box,dot,path,turn} from './mount.js';
 
@@ -41,8 +42,9 @@ function travel(){
     [42,154].map(x=>box(x,29,14,94,'#573326')+dot(x+7,42,2,shine)+box(x-3,56,20,18,brass,dark)).join('')+
     tab(94,52)+tag(85,88,false);
 }
+const purpose=wrappings({box,dot,stroke,fill,repeat,tag,dark,ivory,shine,brass});
 export function parcelArt(outer,wrap){
-  const image=outer==='parcel'?parcel():outer==='linen bag'?sack('#ecce90','#4b8ab2'):
+  const image=Object.hasOwn(purpose,outer)?purpose[outer]:outer==='parcel'?parcel():outer==='linen bag'?sack('#ecce90','#4b8ab2'):
     outer==='canvas pouch'?sack('#d5af6b','#549065'):outer==='travel case'?travel():
     outer==='sample box'?crate('#e9b56b','#a85f3a','#a23d2c'):crate('#487a6a','#264f4c','#bb905d');
   return `<svg role="img" aria-label="${esc(outer+' with '+wrap)}" viewBox="0 0 210 150" class="parcel-art">

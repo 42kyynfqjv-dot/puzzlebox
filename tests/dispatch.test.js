@@ -102,3 +102,27 @@ test('a boilerplate confirmation cannot replace the local evidence',()=>{
   e.summary.quote=j.entry=j.entry.replace(old,j.seen);
   assert.throws(()=>validate(w),/observation/);
 });
+
+import {parcelArt} from '../public/parcel.js';
+test('a durable container travels with a matching illustration and unobtrusive fittings',()=>{
+  const examples=new Map(),images=new Set(),shelves=new Set(),objects=new Set();
+  let incidental=0;
+  for(let i=0;i<220;i++){
+    const seed='A1234567890-0'+i.toString(36).toUpperCase().padStart(3,'0');
+    const w=generate({v:'3',seed,kinds:['objects','keys','paper'],level:'classic',length:'short'});
+    const h=w.history,c=h.cargo;
+    if(!c)continue;
+    const x=parcelArt(c.outer,c.tag);
+    assert(x.includes(c.outer+' with '+c.tag));
+    assert(!x.includes(c.object));
+    const shape=x.slice(x.indexOf('<ellipse'));
+    assert(!shape.includes('undefined')&&!shape.includes('NaN'));
+    if(examples.has(c.outer))assert.equal(examples.get(c.outer),shape);
+    examples.set(c.outer,shape);images.add(shape);
+    if(c.store==='shelf')shelves.add(h.events.at(-1).work.appearance.split('. ').at(-1));
+    if(h.events.slice(0,-1).some(e=>e.work.appearance.includes('shelf')))incidental++;
+    objects.add(c.tag);
+  }
+  assert.equal(examples.size,11);assert.equal(images.size,11);assert.equal(objects.size,11);
+  assert(shelves.size>=8&&incidental>20);
+});

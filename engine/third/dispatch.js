@@ -95,6 +95,18 @@ function endorsement(s,h,e,job){
     job.seen=text;
   }
 }
+const shelves=[
+  'The shelf behind it is lined with brown paper.',
+  'A row of tags curls over the lip of a shelf.',
+  'A shelf behind the counter has a sliding grille.',
+  'A wooden shelf runs the length of the counter.',
+  'The shelf above is divided by thin wooden boards.',
+  'There is a shelf behind a little glass door.',
+  'A shelf on brass brackets stands against the wall.',
+  'One low shelf has a curtain across the front.'
+];
+const shelfAt=job=>job.fixture==='reading shelf'?'the reading shelf':'the shelf beside the '+job.fixture;
+
 export function assignStation(s,h,e,job,desks){
   const desk=counter(job.mode,desks),cargo=h.cargo;
   job.appearance=desk.appearance;
@@ -104,12 +116,14 @@ export function assignStation(s,h,e,job,desks){
     e.summary.text=e.actor+' · '+e.at+' · '+e.record;
   }
   if(!cargo)return;
+  const local=(e.minute+e.room+e.actor.length)%shelves.length;
+  if(!job.final&&local%4===0)job.appearance+=' '+shelves[local];
   if(job.final){
     const large=['print','cloth','stick','book','model','plate','view','glass'].includes(s.mission.shape);
     job.vault=bays.has(job.mode)&&(!large||['ward','aperture','split','latches','boltbank'].includes(job.mode));
     cargo.store=job.vault?'cabinet':'shelf';
     cargo.fixture=job.fixture;
-    if(!job.vault)job.appearance+=' A row of tags curls over the lip of a shelf.';
+    if(!job.vault)job.appearance+=' '+shelves[local];
   }
   endorsement(s,h,e,job);
   const paper=job.document,article='the '+paper,outer='the '+s.object;
@@ -123,16 +137,22 @@ export function assignStation(s,h,e,job,desks){
     const line=cargo.method==='reserve'?'I wrote out a release order for '+outer+' with '+why.wrap+'.':
       cargo.method==='deposit'?'They gave me a claim ticket for '+outer+' with '+why.wrap+'.':
         'I gave '+s.courier+' '+outer+', still fastened with '+why.wrap+'.';
-    job.entry=why.start+' '+line;
+    const label=s.object+' with '+why.wrap;
+    const variants=cargo.method==='carry'?
+      [line,s.courier+' collected the '+label+'.','I handed the '+label+' to '+s.courier+'.']:
+      cargo.method==='reserve'?[line,'My release order describes a '+label+'.','I signed a release order for the '+label+'.']:
+        [line,'I filed the claim ticket for the '+label+'.','I kept a claim ticket for the '+label+'.'];
+    job.entry=why.start+' '+variants[local%variants.length];
     return;
   }
   if(job.final){
-    const arriving=cargo.method==='carry'?from+' sent '+outer+'.':
-      'I signed for the '+ticket+'.';
-    const where=job.vault?'in the '+job.fixture:'on the shelf by the '+job.fixture;
-    const action=cargo.method==='carry'?'I put '+outer+' '+where+'.':
-      'The tag on '+outer+' '+where+' matches.';
-    job.entry=(joined?'I checked the '+side+'. ':'')+arriving+' '+action+' '+why.end;
+    const place=job.vault?'the '+job.fixture:shelfAt(job);
+    const where=(job.vault?'in ':'on ')+place;
+    const stored=place.charAt(0).toUpperCase()+place.slice(1)+' holds '+outer+'.';
+    const signed=['I signed the '+ticket+'.','My stamp is on the '+ticket+'.','The '+ticket+' bears my initials.'];
+    const action=cargo.method==='carry'?from+' sent '+outer+'. I put it '+where+'.':
+      signed[local%signed.length]+' '+stored;
+    job.entry=(joined?'I checked the '+side+'. ':'')+action+' '+why.end;
     return;
   }
   let line='';
@@ -170,6 +190,8 @@ export function assignStation(s,h,e,job,desks){
 
 export function recovery(s,cargo,job){
   if(!job.final)return '';
-  return job.vault?'Behind the returns sits the '+s.object+' with '+cargo.tag+'.':
-    'One shelf tag matches the signed entry. The '+s.object+' bears '+cargo.tag+'.';
+  const container='the '+s.object+' with '+cargo.tag;
+  if(job.vault)return 'Behind the returns sits '+container+'.';
+  const matching=cargo.method==='carry'?'receipt':cargo.method==='deposit'?'claim ticket':'release order';
+  return 'The signed '+matching+' matches the shelf tag on '+container+'.';
 }

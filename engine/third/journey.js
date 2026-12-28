@@ -14,7 +14,12 @@ const cases=[
   ['padded box','a broad felt strap','I can see the impression in the felt.'],
   ['travel case','a brass clasp','A bright little semicircle has rubbed off on the leather.'],
   ['canvas pouch','a loop of green braid','The braid is a little frayed on the inside.'],
-  ['sample box','a red paper band','The band has kept its colour under the fold.']
+  ['sample box','a red paper band','The band has kept its colour under the fold.'],
+  ['cork-lined tin','two copper clips','One clip has left a green fleck on the cork.'],
+  ['wicker carrier','a leather toggle','The leather is worn smooth against the wicker.'],
+  ['timber crate','a loop of hemp rope','I can feel loose fibres on the handle.'],
+  ['rigid folio','a wine-red ribbon','There is a crease in the ribbon where it turns the corner.'],
+  ['drawing tube','a green end cap','A line of green paint has rubbed off on the rim.']
 ];
 const transport=[
   ['cleaning','The shelves had to be cleared before the cleaners came.','A long duster lay across the empty shelf.'],
@@ -65,14 +70,15 @@ function specials(kind,s,r){
   const [id,title,scene,object,shape,trace,action,after]=common.find(row=>row[0]===kind);
   return {id,title,scene,object,shape,trace,action,after};
 }
+// Each packing has a real capacity. A flat work can travel under boards,
+// a model needs depth, and a loose piece of glass needs a rigid lining.
+const smallPack=[0,1,2,3,4,5,6];
 const selection={
-  glass:[2,3],view:[2,3],plate:[2,3],model:[2,3],book:[0,2,3],
-  cloth:[0,1,3],stick:[0,2,3],print:[0,3],photo:[0,3,5],piece:[0,2,5],coil:[2,5]
+  glass:[2,3,6],view:[2,3,6],plate:[2,3,8],model:[2,3,7,8],book:[0,2,3,7,8],
+  cloth:[0,1,3,7],stick:[0,2,3,8,10],print:[0,3,9,10],photo:[0,3,5,9],
+  piece:[0,2,5,6],coil:[2,5,6],hinge:smallPack,cap:smallPack,gear:smallPack,token:smallPack
 };
-const contain=(r,job)=>{
-  const valid=selection[job.shape]||[0,1,2,3,4,5];
-  return cases[r.pick(valid)];
-};
+const contain=(r,job)=>cases[r.pick(selection[job.shape])];
 
 export function prepare(config,key,d,logic){
   const r=random(key+'/cast'),v=venueFor(config);

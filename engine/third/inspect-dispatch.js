@@ -36,9 +36,13 @@ export function inspectDispatch(w){
   else verify(last.work.entry.includes('shelf')&&last.work.appearance.includes('shelf'),'no separate space');
   verify(first.work.entry.includes(c.tag)&&last.work.entry.includes(s.incident.end),'broken wrapping');
   if(['view','glass'].includes(s.mission.shape))
-    verify(['padded box','travel case'].includes(s.object),'unprotected glass');
+    verify(['padded box','travel case','cork-lined tin'].includes(s.object),'unprotected glass');
   if(['print','book','model','cloth','stick','plate'].includes(s.mission.shape))
-    verify(!['canvas pouch','sample box'].includes(s.object),'undersized outer case');
+    verify(!['canvas pouch','sample box','cork-lined tin'].includes(s.object),'undersized outer case');
+  if(s.object==='timber crate'||s.object==='wicker carrier')
+    verify(['plate','model','book','cloth','stick'].includes(s.mission.shape)&&c.method!=='carry','bulky packing');
+  if(s.object==='rigid folio'||s.object==='drawing tube')
+    verify((s.object==='rigid folio'?['photo','print']:['stick','print']).includes(s.mission.shape),'flat packing');
   if(c.method==='carry'){
     verify(c.label===s.object&&small.has(s.mission.shape)&&moves.length<=2&&same(moves,c.legs)&&
       !c.delivery&&!c.since,'carriage manifest');
