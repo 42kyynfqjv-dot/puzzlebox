@@ -1,11 +1,13 @@
 import {random} from '../random.js';
 import {restorations} from './restorations.js';
+import {legends} from './legends.js';
 import {guests} from './guests.js';
 import {papers} from './papers.js';
 import {company} from './company.js';
 import {speak,testimony,excerpt,grain} from './voices.js';
 
 const house=new Map(restorations.map(r=>[r.id,r]));
+const localTales=new Map(legends.map(r=>[r.id,r]));
 const visitors=new Map();
 for(const part of [...papers,...guests]){
   const name=part.id.replace(/[0-9]+$/,'');
@@ -19,6 +21,7 @@ function cast(w,r){
   const {setting:s,config:c}=w;
   if(c.v==='1')return;
   if(s.story==='repair')return house.get(s.venue.id);
+  if(s.story==='witness')return localTales.get(s.venue.id);
   const list=visitors.get(s.story);
   if(list)return r.pick(list);
 }
