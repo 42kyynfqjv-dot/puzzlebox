@@ -8,6 +8,7 @@ from collections import Counter
 from pathlib import Path
 from playwright.sync_api import sync_playwright, expect
 from replay import Explorer
+from story_reader import Reading
 from readers import TYPES as MODES
 from urllib.parse import urlencode
 from tempfile import TemporaryDirectory
@@ -189,11 +190,22 @@ class Player(Explorer):
                 self.press('[data-do=code]')
                 p.locator('[name=seed]').fill(config['seed'])
         self.check('chosen')
-        self.game=self.exchange('.generate','start')['game']
+        initial=self.exchange('.generate','start')
+        self.reading=Reading(initial)
+        self.game=initial['game']
         assert set(self.game['config']['kinds'])==set(config['kinds'])
         assert self.game['config']['v']==config['v']
         if config.get('seed'):assert self.game['config']['seed']==config['seed']
         self.check('room')
+        expect(p.locator('.brief .arrival')).to_have_text(self.reading.role)
+        expect(p.locator('.brief')).to_contain_text(self.reading.scene)
+        self.press('.brief [data-do=story]')
+        self.check('story')
+        expect(p.locator('.chapter')).to_contain_text(self.reading.role)
+        expect(p.locator('.chapter')).to_contain_text(self.reading.scene)
+        expect(p.locator('.chapter .passage')).to_have_count(0)
+        self.close()
+        stats['story openings']+=1
         assert not p.locator('dialog[open],.hot [title],.hot span,.progress-label').count()
         assert not p.locator('.hot[title]').count()
         stats['starts']+=1
@@ -232,7 +244,13 @@ class Player(Explorer):
         if cmd=='inspect':
             src='.scene .hot' if self.calls['inspect']%2==0 else '.objects [data-do=inspect]'
             value=self.exchange(src+ident,cmd)
-            self.check('object' if value['game']['focus'].get('cut') else 'item')
+            if value.get('aside'):
+                expect(p.locator('dialog .glimpse')).to_have_text(value['aside'])
+                self.check('local-detail')
+                stats['local details']+=1
+            else:
+                expect(p.locator('.glimpse')).to_have_count(0)
+                self.check('object' if value['game']['focus'].get('cut') else 'item')
             return value
         if cmd=='go':
             press('.dock [data-do=map]')
@@ -350,12 +368,34 @@ class Player(Explorer):
             value=self.exchange('dialog [data-do=submit]',cmd)
             if value['event']['type']=='opened':
                 self.check('opened')
+                expect(p.locator('.brief .arrival')).to_have_count(0)
+                current=value['game']['focus']['id']
+                moment=next((row for row in value['story']['pages'] if row['id']==current),None)
+                expect(p.locator('dialog .passage')).to_have_count(int(bool(moment)))
+                if moment and 'note' in moment:
+                    expect(p.locator('dialog .voice blockquote')).to_have_text(moment['note']['words'])
+                    stats['visible testimony']+=1
+                if moment and 'prose' in moment:
+                    expect(p.locator('dialog .passage p')).to_have_text(moment['prose'])
+                    stats['visible dialogue']+=1
+                if moment and 'prose' in moment and 'note' in moment:
+                    snap(p,self.device+'-signed-scene')
             return value
         if cmd=='recover':
             value=self.exchange('dialog [data-do=recover]',cmd)
             expect(p.locator('.ending')).to_be_visible()
             expect(p.locator('#toast')).to_have_text('')
             self.check('ending',spoiler=False)
+            reading=value['story']
+            expect(p.locator('.ending .coda p')).to_have_text(reading['coda'])
+            self.press('.ending [data-do=story]')
+            self.check('story-closed',spoiler=False)
+            expect(p.locator('.chapter')).to_contain_text(self.reading.role)
+            expect(p.locator('.chapter')).to_contain_text(reading['coda'])
+            expect(p.locator('.chapter .passage')).to_have_count(len(reading['pages']))
+            assert p.locator('.chapter .passage p').all_text_contents()==self.reading.text
+            self.close()
+            stats['story endings']+=1
             if value['game']['config']['v']!='1':
                 book=value['game']['ending']['archive']
                 assert len(book['timeline'])==self.count
@@ -386,11 +426,17 @@ class Player(Explorer):
         share=self.page.locator('#share-url').input_value()
         assert 'token' not in share and cfg['seed'] in share and 'v='+cfg['v'] in share
         self.close()
-        again=self.exchange('[data-do=again]','start')['game']
+        fresh=self.exchange('[data-do=again]','start')
+        Reading(fresh)
+        expect(self.page.locator('.brief .arrival')).to_have_text(fresh['story']['arrival'])
+        again=fresh['game']
         assert again['config']['seed']!=cfg['seed'] and not again['inventory'] and again['revision']==0
         assert again['config'].get('venue')==cfg.get('venue')
         self.page.goto(share)
-        replay=self.exchange('.generate','start')['game']
+        shared=self.exchange('.generate','start')
+        assert shared['story']==self.reading.start
+        expect(self.page.locator('.brief .arrival')).to_have_text(self.reading.role)
+        replay=shared['game']
         assert replay['case']==self.game['case'] and replay['config']==self.game['config']
         assert not replay['inventory'] and 'ending' not in replay and replay['revision']==0
         stats['new cases and links']+=1

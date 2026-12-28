@@ -16,6 +16,7 @@ from http.client import HTTPConnection
 from pathlib import Path
 
 from readers import TYPES, solve
+from story_reader import Reading
 
 ROOT = Path(__file__).resolve().parents[1]
 DATA = Path(os.getenv('REPORT_DIR',ROOT/'reports'))
@@ -89,6 +90,7 @@ class Explorer:
             assert cmd == 'go' and value['error']=='The door stays shut.', value
             self.calls['blocked'] += 1
             return {}
+        self.reading.see(value)
         self.game = value['game']
         assert self.game['revision']==before+1
         audit(self.game)
@@ -225,6 +227,7 @@ class Player(Explorer):
     def play(self,config):
         rsp=self.post(config)
         self.calls['start']+=1
+        self.reading=Reading(rsp)
         self.game,self.token=rsp['game'],rsp['token']
         self.visit(config)
 
@@ -232,6 +235,8 @@ class Player(Explorer):
 def run(args,edition,port):
     player=Player(port)
     seeds,settings=set(),Counter()
+    roles,stories,endings,asides=set(),set(),set(),set()
+    signed=0
     t0=time.monotonic()
     for config in cases(edition,args.quick):
         assert config['seed'] not in seeds
@@ -240,6 +245,13 @@ def run(args,edition,port):
         except Exception:
             print('Failed input',config, file=sys.stderr, flush=True)
             raise
+        book=player.reading
+        roles.add(book.role)
+        assert book.coda
+        endings.add(book.coda)
+        stories.add((book.role,book.scene,book.coda))
+        signed+=len(book.signed)
+        asides.update(book.objects.values())
         seeds.add(config['seed'])
         settings[(tuple(sorted(config['kinds'])),config['length'],config['level'])]+=1
         if len(seeds)%500==0:
@@ -259,6 +271,8 @@ def run(args,edition,port):
               category_sets=len({k[0] for k in settings}),settings_combinations=len(settings),
               single_category_completions=sum(n for (k,_,_),n in settings.items() if len(k)==1),
               venues=len(player.visits),requests=sum(player.calls.values())-player.calls['blocked'],
+              public_story_checks=dict(distinct_roles=len(roles),distinct_openings_and_endings=len(stories),
+                  distinct_personal_endings=len(endings),signed_excerpts=signed,observed_local_details=len(asides)),
               body_bytes=player.bytes,actions=dict(player.calls),accepted_first_attempts=player.calls['try'],
               hints=0,retries=0,mode_counts=dict(sorted(player.modes.items())))
     raw=json.dumps(data,indent=2)

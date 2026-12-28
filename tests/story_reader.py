@@ -1,0 +1,101 @@
+"""Observe the book independently of play. No generator or answer data.
+
+Every new excerpt must belong to a successful action in this game. Check
+the words against a separate journal request at the end. Neither the
+story nor the decorative object descriptions are input to the solver.
+"""
+import re
+
+DIRECTIVE = re.compile(
+    r'look around\s*·|crank pin|go to the|follow the (?:labels|records)|'
+    r'items? (?:are|is) still missing|ready to solve|where to look|next room|'
+    r'needs evidence|remaining puzzles|you need to|use (?:this|the) (?:key|code) (?:on|to)|'
+    r'\bundefined\b|\bNaN\b|\[object Object\]|[~@{}]', re.I)
+ROLE = re.compile(r'\byou(?:rs?)?\b', re.I)
+
+
+def line(words):
+    assert isinstance(words, str) and words.strip() and not DIRECTIVE.search(words), words
+
+
+class Reading:
+    def __init__(self, start):
+        self.start = start['story']
+        self.role = self.start['arrival']
+        self.scene = self.start.get('incident', start['game']['case']['intro'])
+        self.pages = []
+        self.signed = {}
+        self.opened = []
+        self.objects = {}
+        self.text = []
+        self.coda = None
+        assert self.start['pages'] == []
+        assert not set(self.start) - {'arrival', 'incident', 'pages'}
+        assert 'aside' not in start
+        for paragraph in (self.role, self.scene):
+            line(paragraph)
+        assert ROLE.search(self.role), self.role
+        assert len(self.role.split()) >= 9
+        assert len((self.role+' '+self.scene).split()) <= 88
+
+    def see(self, value):
+        game, event = value['game'], value['event']
+        obj = game.get('focus', {})
+        if 'aside' in value:
+            assert obj.get('detail') and not set(obj).intersection(('inside','cut','board','leaf'))
+            line(value['aside'])
+            assert self.objects.setdefault(obj['id'], value['aside']) == value['aside']
+        kind = event['type']
+        if kind not in ('opened', 'journal', 'recover'):
+            assert 'story' not in value
+            return
+        book = value['story']
+        assert set(book) <= {'arrival','incident','recap','pages','coda'}
+        assert book['arrival'] == self.role and book.get('incident') == self.start.get('incident')
+        if 'recap' in book:
+            assert book['recap'] == game['case']['intro']
+            line(book['recap'])
+        assert ('coda' in book) == ('ending' in game) == (kind == 'recover')
+        pages = book['pages']
+        assert pages[:len(self.pages)] == self.pages
+        new = pages[len(self.pages):]
+        assert len(new) <= int(kind=='opened')
+        if kind == 'opened':
+            assert obj['leaf'] and obj['id'] not in self.opened
+            self.opened.append(obj['id'])
+            if len(self.opened)==1:
+                assert new, 'No first scene'
+        for page in new:
+            assert page['id'] == obj['id']
+            assert set(page) <= {'prose','note','id'} and len(page) >= 2
+            if 'prose' in page:
+                line(page['prose'])
+                self.text.append(page['prose'])
+            if 'note' in page:
+                note=page['note']
+                assert set(note)=={'by','at','words'}
+                line(note['words'])
+                assert note['at'] not in self.signed
+                self.signed[note['at']] = (note['by'],note['words'],page['id'])
+        self.pages = pages
+        if kind=='journal':
+            assert len(event['leaves'])==len(self.opened)
+            accounts={q['time']:(q['author'],q['quote'],self.opened[i])
+                      for i,q in enumerate(event['leaves'])}
+            for when,(who,words,which) in self.signed.items():
+                author,quote,ident=accounts[when]
+                assert (who,which)==(author,ident) and quote.startswith(words)
+            self.journal_size=len(event['leaves'])
+        if kind=='recover':
+            assert self.journal_size==len(self.opened)
+            assert len(self.text)>=2 and self.coda is None
+            self.coda=book['coda']
+            line(self.coda)
+            assert self.coda not in [self.role,self.scene,*self.text]
+            # Compare the explicit names with the earlier public prose only
+            # after the game itself has revealed the object.
+            recovered=game['ending'].get('archive',{}).get('object')
+            if recovered:
+                prose=[self.role,self.scene,*self.text,*self.objects.values()]
+                prose.extend(w for _,w,_ in self.signed.values())
+                assert not any(recovered.casefold() in s.casefold() for s in prose), recovered

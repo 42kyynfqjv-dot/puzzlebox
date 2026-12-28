@@ -56,7 +56,7 @@ def run(port):
         group = groups.setdefault(label, dict(games=0, puzzles=0, adjacent=0, sameFirstSolved=0,
                                                sameRules=0, sameIntro=0, overlap=Counter()))
         previous = None
-        visited = set()
+        visited,roles,titles=set(),set(),set()
         for seed in row:
             cfg = dict(v='3', seed=seed, level='classic', length=length, kinds=kinds)
             if fixed:
@@ -68,6 +68,8 @@ def run(port):
                 raise
             case = player.game['case']
             visited.add(case['site'])
+            roles.add(player.reading.role)
+            titles.add(case['title'])
             rules = set(player.order)
             assert len(rules) == player.count
             group['games'] += 1
@@ -87,6 +89,9 @@ def run(port):
                     assert not common
             previous = (rules, case['intro'], player.order[0], case['family'])
         assert len(visited) == (1 if fixed else 100)
+        group['minDistinctTitles']=min(group.get('minDistinctTitles',100),len(titles))
+        group['minDistinctPlayerReasons']=min(group.get('minDistinctPlayerReasons',100),len(roles))
+        assert len(roles)==len(row), (i,len(roles))
         if (i+1)%12 == 0:
             print('Complete', player.calls['recover'], 'rolls', flush=True)
     player.http.close()
