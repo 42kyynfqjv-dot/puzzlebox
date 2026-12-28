@@ -1,4 +1,5 @@
 import {random} from '../random.js';
+import {regionalCall,visitingCall} from './repertoire.js';
 import {restorations} from './restorations.js';
 import {first} from './first.js';
 import {legends} from './legends.js';
@@ -22,11 +23,11 @@ for(const part of [...papers,...guests,...first.filter(part=>!deliveries.has(par
 function cast(w,r){
   const {setting:s,config:c}=w;
   if(c.v==='1'&&s.story==='delivery')return deliveries.get(s.object);
-  if(s.story==='repair')return house.get(s.venue.id);
-  if(s.story==='witness')return localTales.get(s.venue.id);
+  if(s.story==='repair')return regionalCall(w,house.get(s.venue.id));
+  if(s.story==='witness')return regionalCall(w,localTales.get(s.venue.id));
   const list=visitors.get(c.v==='1'&&s.story==='loan'?'borrowed':s.story);
   if(!list?.length)throw Error('No commission for this case');
-  return r.pick(list);
+  return visitingCall(w,list,r);
 }
 
 // In the chronological case file, the first two observations might be
@@ -62,11 +63,22 @@ function page(s,entry,order,script){
   return {id:s.display.listing.get(entry).id,...(note?{note}:{}),...(prose?{prose}:{})};
 }
 
+// Some early case introductions were written like an assignment.
+// Give the player the public problem in the voice of the event instead.
+function situation(w,call){
+  if(call.incident)return call.incident;
+  const s=w.setting;
+  if(s.story==='loan'&&w.config.v==='1')
+    return 'The '+s.object+' is due back today. The space for the lender’s name in the register is blank.';
+  if(s.story==='proof'&&s.intro.includes('Find the corrected copy'))
+    return s.intro.replace('Find the corrected copy before','The corrected edition is due before');
+  if(s.story==='relief'&&s.intro.includes('Find out who'))
+    return s.intro.replace('Find out who ended up on duty.','Nobody seems to know who finished the shift.');
+}
 export function published(s){
   const {world:w}=s,script=compose(w);
   const {arrival,coda}=script.call;
-  const incident=w.config.v==='1'&&w.setting.story==='loan'?
-    'The '+w.setting.object+' is due back today. The space for the lender’s name in the register is blank.':script.call.incident;
+  const incident=situation(w,script.call);
   const pages=[...s.solved].map((id,i)=>page(s,id,i,script)).filter(Boolean);
   return {arrival,...(incident?{incident}:{}),pages,...(s.closed?{coda}:{})};
 }
