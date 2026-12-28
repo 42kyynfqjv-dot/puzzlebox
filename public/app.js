@@ -81,7 +81,7 @@ function home(reset=true,again=null){
 // starts with its own book, even if the previous one had the same seed.
 function presentation(result,book){
   const story=result.story||book;
-  return story?{...result.game,story}:result.game;
+  return {...result.game,...(story?{story}:{}),...(result.aside?{aside:result.aside}:{})};
 }
 async function enter(result,id,starting=false){
   const {playRoom}=await import('./playroom.js');

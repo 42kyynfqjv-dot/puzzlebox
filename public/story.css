@@ -43,3 +43,5 @@
  .felt.with-scene>.prop-art{width:156px;max-height:106px}
  .passage{margin-bottom:20px}
 }
+.glimpse{max-width:29em;margin:1rem auto;padding:1rem 0 .25rem;border-top:1px solid #d9c89f;text-align:left}
+.glimpse p.scene-copy{font-size:17px;line-height:1.46}

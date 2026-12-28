@@ -175,10 +175,11 @@ export function read(a,game){
     ${game.focus?btn('place','Try here','primary',`data-id="${a.id}"`):''}</div>`,{tag});
 }
 export function examine(game){
-  const a=game.focus,scene=a.leaf?moment(game):"";
+  const a=game.focus,scene=a.leaf?moment(game):game.aside?
+    `<div class="glimpse"><p class="scene-copy">${esc(game.aside)}</p></div>`:'';
   const under=a.papers?.map(x=>`<details class="attached"><summary>${esc(x.name)}</summary>${packet(x)}</details>`).join('')||'';
   const items=a.inside?.map(q=>prop(q,'take','Take')).join('')||'';
-  return frame(esc(a.name),`<div class="felt${scene?' with-scene':''}">${a.parcel?parcelArt(a.parcel,a.wrap):miniature(asDrawn(game,a))}${a.cut?binding(a.cut,true):''}</div>
+  return frame(esc(a.name),`<div class="felt${scene&&a.leaf?' with-scene':''}">${a.parcel?parcelArt(a.parcel,a.wrap):miniature(asDrawn(game,a))}${a.cut?binding(a.cut,true):''}</div>
     ${a.detail?`<p class="observation">${esc(a.detail)}</p>`:''}
     ${scene}${under}<div class="stack">${items}</div>
     ${a.leaf?btn('journal',icon('book',18)+' Journal','link wide'):''}

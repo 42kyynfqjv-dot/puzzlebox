@@ -5,6 +5,7 @@ import {first} from './first.js';
 import {legends} from './legends.js';
 import {guests} from './guests.js';
 import {papers} from './papers.js';
+import {aside} from './objects.js';
 import {company} from './company.js';
 import {speak,testimony,excerpt,grain} from './voices.js';
 
@@ -87,7 +88,8 @@ export function published(s){
 // rereading. An older browser can ignore this sibling of game. A client
 // may not supply a page number, a voice or an ending to this projection.
 export function illustrate(s,response){
+  const detail=aside(s,response.game);
+  if(detail)response={...response,aside:detail};
   if(response.event&&!['resume','opened','journal','recover'].includes(response.event.type))return response;
-  const story=published(s);
-  return story?{...response,story}:response;
+  return {...response,story:published(s)};
 }
