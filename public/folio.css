@@ -1,14 +1,20 @@
 /* Cloth cover and removable ticket sheet. */
 [hidden]{display:none!important}
 .front{margin:auto;width:min(1180px,100% - 44px);padding-bottom:36px;min-height:100svh;display:flex;justify-content:center;flex-direction:column}
-body:has(.front):before{background:repeating-linear-gradient(115deg,#c7f2df05,#c7f2df05 1px,transparent 1px,transparent 4px),repeating-linear-gradient(18deg,#0116190d,#0116190d 1px,transparent 1px,transparent 4px),radial-gradient(ellipse at 40% 38%,#255555 0,#0b3235 58%,#051f22 100%)}
+/* Keep the weave on the cover itself. A fixed full-window gradient
+   forces a large repaint on every scroll in software-rendered WebKit. */
+body:has(.front):before{content:none}
+body:has(.front){background:
+  repeating-linear-gradient(to bottom right,#c7f2df05,#c7f2df05 1px,transparent 1px,transparent 50%) 0 0/4px 8px,
+  repeating-linear-gradient(to top right,#0116190d,#0116190d 1px,transparent 1px,transparent 50%) 0 0/12px 4px,
+  radial-gradient(ellipse at 40% 38%,#255555 0,#0b3235 58%,#051f22 100%)}
 .headband,.headband nav,.imprint,.wings,.place-button,.picks-head,.seed,.extra,.remember,.shared{display:flex;align-items:center}
 .headband{position:relative;justify-content:space-between;min-height:66px;padding:4px 2px 10px}
 .headband nav{gap:22px}
 .imprint{gap:14px;color:#f4cc85;line-height:1.2;font-size:11px;letter-spacing:.19em}
 .bookplate{width:27px;height:27px;display:grid;place-items:center;border:1px solid #f6bd67;transform:rotate(45deg);border-radius:4px}
 .bookplate svg{transform:rotate(-45deg)}
-.folio{display:grid;grid-template-columns:40% minmax(0,1fr);border-radius:24px;isolation:isolate;position:relative;background:#0b2527;box-shadow:0 28px 85px #02151570,0 0 0 1px #c48f55,0 0 0 7px #092529,0 0 0 8px #d2ad6338,0 6px 0 7px #051819}
+.folio{display:grid;grid-template-columns:40% minmax(0,1fr);border-radius:24px;isolation:isolate;position:relative;background:#0b2527;box-shadow:0 0 0 1px #c48f55,0 0 0 7px #092529,0 0 0 8px #d2ad6338,0 6px 0 7px #051819}
 #poster{position:relative;min-width:0}
 .postcard{position:absolute;inset:0;border-radius:24px 4px 4px 24px;isolation:isolate;overflow:hidden;background:#0b242a}
 .vista{display:block;width:100%;height:100%}
@@ -85,6 +91,19 @@ legend{padding:0;font-size:clamp(22px,2.15vw,32px);letter-spacing:-.034em;line-h
 .site{display:flex;justify-content:space-between;border-bottom:1px solid #d0b99070;padding:10px 5px;width:100%;text-align:left;font-size:16px}
 .site small{font-size:13px;font-weight:450;margin-top:3px}
 .site:hover,.site[aria-pressed=true]{background:#e0ebd9}
+/* Keep the small edition strip, the replay code and the action
+   together on a laptop. The controls retain their touch targets. */
+@media(min-width:876px) and (max-height:900px){
+ .front:has(.shared){padding-bottom:22px}
+ .front:has(.shared) .headband{min-height:62px}
+ #generator:has(.shared){padding-block:21px}
+ .shared~.settings{margin-top:20px;padding-top:14px}
+}
+@media(min-width:876px) and (max-height:810px){
+ .shared~.picks .face{min-height:107px}
+ .shared~.picks .vignette svg{height:54px}
+ .shared~.extra{margin-block:5px}
+}
 @media(max-width:1050px){
  .folio{grid-template-columns:37% minmax(0,1fr)}
  .pick-grid{gap:9px}.tick{width:15px;height:15px;right:6px;top:6px}

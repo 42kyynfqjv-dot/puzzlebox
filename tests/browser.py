@@ -190,6 +190,12 @@ class Player(Explorer):
                 self.press('[data-do=code]')
                 p.locator('[name=seed]').fill(config['seed'])
         self.check('chosen')
+        if config['v']!='3' and self.mouse:
+            # Check a shared cover before press() can scroll the action into view.
+            p.evaluate("document.fonts.ready")
+            bottom=p.locator('.generate').evaluate("button=>button.getBoundingClientRect().bottom")
+            assert 0 < bottom <= self.size[1], (bottom, self.size)
+            stats['shared starts in view']+=1
         initial=self.exchange('.generate','start')
         self.reading=Reading(initial)
         self.game=initial['game']
@@ -555,7 +561,7 @@ def verify_entry(browser,url):
     expect(p.locator('[data-do=resume]')).to_have_count(0)
     p.context.close()
 
-    for size in (SIZES[1],SIZES[3]):
+    for size in (SIZES[1],(1366,768)):
         player=Player(browser,url,size)
         p=player.page
         player.select(dict(v='1',seed='CLOAK-59',kinds=['order'],level='expert',length='regular'))
