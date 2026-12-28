@@ -67,6 +67,20 @@ def extract(result):
 
 
 def verify(previous):
+    supports_v3=(previous/'engine'/'third'/'deal.js').is_file()
+    def has_book(tree):
+        return (tree/'engine'/'fiction'/'story.js').is_file()
+
+    def check_book(value, tree, role, count):
+        if not has_book(tree):
+            assert 'story' not in value
+            return
+        book=value['story']
+        assert role in book['arrival'] and 'coda' not in book
+        assert len(book['pages'])==count
+        if count:
+            assert len({q['id'] for q in book['pages']})==count
+            assert book['pages'][0]['note']['words']
     with socket.socket() as probe:
         probe.bind(('127.0.0.1',0))
         port = probe.getsockname()[1]
@@ -116,6 +130,7 @@ def verify(previous):
                 assert p.evaluate("localStorage.getItem('puzzle:bookmark')")==started['token']
                 result=press(p,'[data-do=resume]','resume')
                 assert extract(result)==baseline
+                check_book(result,tree,'secretary’s new assistant',1)
                 board=result['game']['focus']['board']
                 if tree!=previous:
                     assert 'inscription' in board
@@ -126,6 +141,7 @@ def verify(previous):
                 # commits a new revision for the following executable to open.
                 history=press(p,'dialog [data-do=journal]','journal')
                 assert len(history['event']['leaves'])==1
+                assert history.get('story')==result.get('story')
                 assert history['event']['leaves'][0]['place']=='Sample Hall'
                 baseline['revision']+=1
                 assert extract(history)==baseline
@@ -139,11 +155,13 @@ def verify(previous):
         # Keep both generations on the same device. Use the actual entry
         # point and a second set of game actions, not a handcrafted save file.
         link='/?v=3&seed=DEW-SALT&kinds=keys.maps.order&level=classic&length=short'
-        with run(ROOT,port,storage):
+        source=previous if supports_v3 else ROOT
+        with run(source,port,storage):
             p=launch(link)
             expect(p.locator('input[name=remember]')).not_to_be_checked()
             press(p,'input[name=remember]')
             new=press(p,'.generate','start')
+            check_book(new,source,'You teach model building',0)
             assert new['game']['config']['v']=='3' and new['game']['remember']
             assert p.evaluate("localStorage.getItem('puzzle:bookmark:3')")==new['token']
             assert p.evaluate("localStorage.getItem('puzzle:bookmark')")==started['token']
@@ -160,33 +178,50 @@ def verify(previous):
             archived={f.name:f.read_bytes() for f in storage.glob('*.pm2')}
             assert len(archived)==2
             p.close()
-        def reopen():
+        def reopen(tree=ROOT):
             p=launch()
             press(p,'[data-do=resume]')
             expect(p.locator('dialog [data-do=continue-case]')).to_have_count(2)
             assert new['token'] not in p.content() and started['token'] not in p.content()
             restored=press(p,'[data-do=continue-case][data-index="0"]','resume')
             assert restored['game']==frozen
+            check_book(restored,tree,'You teach model building',1)
             expect(p.locator('#sheet-title')).to_have_text('Turning rack')
             return p
         with run(ROOT,port,storage):
             active=reopen()
             print('New v3 process restored an entire game including the solved light table and current inspection.')
         with run(previous,port,storage):
-            # A still-open tab can send its next move just as the service
-            # rolls back. An older server must not erase the newer bookmark.
-            with active.expect_response(lambda r:r.url.endswith('/api/play')) as event:
-                press(active,'dialog [data-do=close]')
-            assert event.value.status==404
-            expect(active.locator('dialog .notice')).to_contain_text('temporarily unavailable')
-            assert active.evaluate("localStorage.getItem('puzzle:bookmark:3')")==new['token']
-            active.close()
-            p=launch()
-            assert press(p,'[data-do=resume]','resume')['game']['config']==CONFIG
-            assert p.evaluate("localStorage.getItem('puzzle:bookmark:3')")==new['token']
-            assert {f.name:f.read_bytes() for f in storage.glob('*.pm2')}==archived
-            p.close()
-            print('Rollback read the earlier game. Both stored records and the v3 bookmark stayed intact.')
+            if supports_v3:
+                # An already open candidate tab can continue against the
+                # prior process. Verify its write again in a fresh old tab.
+                assert {f.name:f.read_bytes() for f in storage.glob('*.pm2')}==archived
+                saved=press(active,'dialog [data-do=journal]','journal')
+                check_book(saved,previous,'You teach model building',1)
+                assert len(saved['event']['leaves'])==1
+                frozen['revision']+=1
+                assert saved['game']==frozen
+                active.close()
+                p=reopen(previous)
+                assert p.evaluate("localStorage.getItem('puzzle:bookmark:3')")==new['token']
+                assert p.evaluate("localStorage.getItem('puzzle:bookmark')")==started['token']
+                p.close()
+                print('Earlier v3 server accepted a move from the open candidate tab and restored both bookmarks.')
+            else:
+                # A still-open tab can send its next move just as the service
+                # rolls back. An older server must not erase the newer bookmark.
+                with active.expect_response(lambda r:r.url.endswith('/api/play')) as event:
+                    press(active,'dialog [data-do=close]')
+                assert event.value.status==404
+                expect(active.locator('dialog .notice')).to_contain_text('temporarily unavailable')
+                assert active.evaluate("localStorage.getItem('puzzle:bookmark:3')")==new['token']
+                active.close()
+                p=launch()
+                assert press(p,'[data-do=resume]','resume')['game']['config']==CONFIG
+                assert p.evaluate("localStorage.getItem('puzzle:bookmark:3')")==new['token']
+                assert {f.name:f.read_bytes() for f in storage.glob('*.pm2')}==archived
+                p.close()
+                print('Rollback read the earlier game. Both stored records and the v3 bookmark stayed intact.')
         with run(ROOT,port,storage):
             p=reopen()
             press(p,'dialog [data-do=bag]')
@@ -196,6 +231,10 @@ def verify(previous):
             assert press(p,'[data-do=submit]','try')['event']['type']=='opened'
             history=press(p,'dialog [data-do=journal]','journal')
             assert len(history['event']['leaves'])==2
+            check_book(history,ROOT,'You teach model building',2)
+            assert all(leaf['quote'].startswith(page['note']['words'])
+                       for leaf,page in zip(history['event']['leaves'],history['story']['pages'])
+                       if 'note' in page)
             assert any('pencil dot' in leaf['quote'] for leaf in history['event']['leaves'])
             print('Re-upgrade restored v3 unchanged. Played a second puzzle and read both entries.')
             p.close()
