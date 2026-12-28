@@ -9,7 +9,7 @@ const reasons={
     'The shelves had their first proper wash in years','The cleaners came in with soap and two good scrubbing brushes'],
   rain:[
     'The rain came right in through the window','I watched a puddle form on the inside sill',
-    'We had a little rainstorm indoors this morning','I put my coat on the wet sill till somebody fetched a bucket'],
+    'We had a little rainstorm indoors this morning','I put my coat along the wet sill till somebody fetched a bucket'],
   sun:[
     'The glass caught the sun this morning','We had to get everything out of the sunlight',
     'I could feel the heat coming through that window','We’d have had a very pale display if we’d left it in the sun'],
@@ -63,7 +63,7 @@ export const methods={
     'I had the parcel in one hand and the receipts in the other. Try opening a door like that.',
     'I took the package round under my arm. It fitted much better than the book I had to sign.',
     'I took that parcel to so many people I began to think I should introduce it.',
-    'I turned my cap upside down to hold the receipts. I had both hands on the parcel.'],
+    'I carried the parcel under one arm. I turned my cap upside down to hold the receipts.'],
   deposit:[
     'They put the package away before my round. All I carried was the claim ticket.',
     'I could draw you that claim ticket from memory. The package was in store by then.',
@@ -73,8 +73,8 @@ export const methods={
     'The goods went into store. I spent the morning trying to get the ticket signed.',
     'I had the ticket in my pocket. They’d already taken the goods away.',
     'I was expecting a load to carry. I got a claim ticket small enough to lose in my cuff.',
-    'Someone else took the weight. I took a claim ticket and a very long walk.',
-    'The goods were safely put away. I had my new satchel all to myself and one claim ticket.',
+    'They put the package away for safekeeping. I got a claim ticket and a very long walk.',
+    'The goods were safely put away. The first thing I ever carried in my new satchel was a claim ticket.',
     'I carried the claim ticket. People kept asking me how much the package weighed. I couldn’t tell them.',
     'They put the package away for us. My first job today was finding a pen for the claim ticket.'],
   reserve:[
@@ -87,7 +87,7 @@ export const methods={
     'All I’ve carried today is permission to take out things we already had.',
     'We’ve used more ink signing things out of store this morning than we did putting them away.',
     'Today I’m delivering orders for things we had in our hands yesterday.',
-    'They gave me a sheet of paper to get the package out again. They’ve left very little room for names.',
+    'I took the release order round to get the package back. They’d left very little room for names.',
     'The package has spent a quiet night in store. I’ve spent a busy morning collecting signatures.',
     'I got handed a release order at breakfast. I’ve made my rounds with a cold piece of toast in my pocket.']
 };
@@ -106,7 +106,7 @@ export const remarks={
       'They put the package into store to keep it dry. I got the ticket.',
       'By the time I picked up the claim ticket you could see your face in the shelves.',
       'The goods were safely put away. Someone even offered to dust my claim ticket.',
-      'The package went into store before the first splash. The ticket came round with me.']},
+      'I took the ticket round while the package stayed dry in store.']},
   rain:{
     carry:[
       'I carried the parcel inside my coat. I’ll let you guess which of us stayed dry.',
@@ -164,19 +164,19 @@ export const remarks={
       'They’d put the goods in store. By the time I collected the ticket the carpenter was measuring everything again.']},
   repair:{
     carry:[
-      'I took the parcel on my rounds rather than trust that shelf.',
+      'I kept the parcel with me on my rounds. I wasn’t about to put it back up there.',
       'I remember carrying the package clear. Everybody stood back for me.',
       'I took the package round. I tried every surface with my elbow before I put it down.',
       'I took the parcel round myself before anybody could suggest trying the next shelf.'],
     deposit:[
       'They moved the package into store while the shelf was fixed. I went round with the claim ticket.',
       'The goods were already on a sound shelf by the time I picked up the claim ticket.',
-      'I could hear the hammer all the way round with the claim ticket.',
+      'I carried the claim ticket from desk to desk. I could hear them mending the shelf all the way.',
       'The goods went straight into store. It took longer to sign the ticket than to clear that shelf.']},
   packing:{
     carry:[
       'I took one parcel round. The driver asked if I’d like a job.',
-      'I remember the package I carried. It was the one that came off the cart first.',
+      'I took the package straight off the cart and set out on my rounds.',
       'The driver helped me down with the parcel. I did the rest of the journey on foot.',
       'The cart had gone by the time I finished my rounds with the package.'],
     deposit:[
@@ -196,7 +196,7 @@ export const remarks={
     'I got the release order at the change of shift. We passed each other in the doorway.']},
   labels:{reserve:[
     'They kept a record of every package. Now we have to sign them out by hand.',
-    'My release order has a description of the package in the nicest handwriting I’ve ever seen.',
+    'My release order describes the package in the nicest handwriting I’ve ever seen.',
     'I’ve been taking a release order round. The labels got their morning off.',
     'My morning has been one long round of getting people to sign for things they used to know by sight.']},
   count:{reserve:[

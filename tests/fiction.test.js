@@ -315,6 +315,10 @@ test('a first witness identifies the correct handover even after an unrelated su
   assert.match(remark,/shelf|shelves|display/);
   assert.match(remark,vocabulary.carry);
   assert.doesNotMatch(remark,/It went along|ninth bell|bicycle/i);
+  const radio=compose(generate({...base,venue:'radio'})).sequence.get(0);
+  assert.match(radio,/labels.*release order.*package/);
+  const paper=compose(generate(base)).sequence.get(0);
+  assert.match(paper,/painting.*package.*claim ticket/);
 });
 
 test('the first witness varies by incident, parcel route and occasion even with names removed',()=>{
