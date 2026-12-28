@@ -1,3 +1,4 @@
+import {handling,returnSlips} from './handling.js';
 import {random,range} from '../random.js';
 import {count,LEVELS} from '../settings.js';
 import {categories,dependencies} from '../layout.js';
@@ -158,6 +159,7 @@ export function second(config,key,base){
   const story=random(key+'/story'),setting=commission(story,siteFor(config),d,last!==-1);
   const history=simulate(story,setting,plan,graph);
   const assignments=rack(spread,workshops(base),setting,kinds,plan);
+  handling(setting,history,plan,assignments,kinds);
   const world=furnishCase(random(key+'/props'),setting,history,plan,graph,kinds,assignments,d,key);
-  return {config,setting,history,...world,goal:n-1};
+  return returnSlips({config,setting,history,...world,goal:n-1});
 }

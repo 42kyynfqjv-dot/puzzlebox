@@ -57,13 +57,20 @@ export function completedFile(w){
   const timeline=h.events.map(e=>({
     time:e.summary.time,place:e.at,who:e.actor,job:s.people.find(p=>p.name===e.actor).job,
     document:e.record,ink:e.ink,quote:e.summary.quote,original:e.master,
+    ...(e.work?{fixture:e.work.fixture,caption:e.work.caption}:{}),
     receipts:e.incoming.map(t=>{
       const leg=h.trips[t];
       return {author:h.events[leg.from].actor,carried:leg.runner,original:leg.kind==='original',
         left:time(leg.departure),arrived:time(leg.arrival),route:leg.path.map(room=>w.rooms[room].name)};
     })
   }));
-  return {headline:s.title,explanation,returnText:s.returnText,archive:{
+  const note=h.events.at(-1).work;
+  const why=s.incident.id==='mix'?'The two covers had been mixed up. ':
+    s.incident.id.startsWith('local-')?'':('The papers moved because of '+s.incident.cause+'. ');
+  const taken=note?.vault?'in the '+note.fixture:'with the '+(note?.fixture||'file');
+  const resolved=s.story==='loan'&&note?
+    why+'The signed agreement was '+taken+' in the '+h.events.at(-1).at+'. '+s.courier+' takes the lender a receipt.':explanation;
+  return {headline:s.title,explanation:resolved,returnText:s.returnText,archive:{
     paper,exhibit:s.venue.exhibit,timeline,stamp:time(h.closed),clerk:s.courier
   }};
 }

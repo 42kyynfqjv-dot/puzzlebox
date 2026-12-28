@@ -1,3 +1,4 @@
+import {inspectTransfers} from './inspect-transfers.js';
 import {count,normalize} from '../settings.js';
 import {solve} from '../solve.js';
 import {isTrail} from './read.js';
@@ -181,5 +182,6 @@ export function verifySecond(w,explore){
     verifyBoard(w,p,i,[...p.local,...sources.flatMap(x=>x.facts)]);
   }
   inspectHistory(w);
+  inspectTransfers(w);
   return explore(w);
 }

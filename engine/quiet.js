@@ -1,3 +1,4 @@
+import {desks,markTime} from './second/handling.js';
 import {UserError} from './settings.js';
 import {exhibits} from './surfaces.js';
 import {venueById} from './second/catalog.js';
@@ -43,7 +44,7 @@ const labels={
   firstKey:'Pressed key',claim:'Signed sheet',footsteps:'Memo',destination:'Receipt',maker:'Ink sketch'
 };
 function portable(s,x){
-  const name=x.type==='pass'?'Staff pass':s.world.config.v==='2'?x.label:labels[x.facts[0]?.t]||x.label;
+  const name=x.type==='pass'?'Staff pass':s.world.config.v==='2'?x.impression?.name||x.label:labels[x.facts[0]?.t]||x.label;
   return {id:face(s,x.id).id,name,skin:x.type==='pass'?'pass':x.facts[0]?.t==='socket'?'gear':'paper'};
 }
 // The diagrams name the physical ends, never an instruction to find a pin.
@@ -78,11 +79,14 @@ function outside(q){
 function openPaper(s,x){
   const packet=portable(s,x);
   if(x.type==='pass')return {...packet,text:'Staff entrance · '+s.world.setting.venue.name};
-  return {...packet,...imprint(s,x),cut:s.display.cuts[x.to],facts:x.facts.map(s.laid.has(x.id)?exposed:outside)};
+  const stub=x.impression;
+  const returnNote=stub?{mark:stub.mark,observation:stub.observation,returned:stub.time===null?null:markTime(stub.time)}:null;
+  return {...packet,...imprint(s,x),...(stub?{returnNote}:{}),cut:s.display.cuts[x.to],facts:x.facts.map(s.laid.has(x.id)?exposed:outside)};
 }
 function record(s,p){
   const e=s.world.history.events[s.world.puzzles.indexOf(p)];
   return {time:e.summary.time,place:e.at,author:e.actor,quote:e.summary.quote,paper:e.sheet||e.record,
+    ...(e.work?{caption:e.work.caption,fixture:e.work.fixture}:{}),
     ...(e.wear?{wear:e.wear,ink:e.ink}:{}),...(e.summary.exhibit?{exhibit:e.summary.exhibit}:{})};
 }
 function assembly(s,p){
@@ -97,6 +101,13 @@ function surface(s,p){
     if(['dust','hollow'].includes(work.mode)&&!masks[i])return {label:o.label};
     return o;
   });
+  const event=s.world.history.events[s.world.puzzles.indexOf(p)];
+  if(event.work){
+    work.inscription=desks.get(work.mode).appearance;
+    if(work.mode==='sight')work.action='Open drawer';
+    if(work.mode==='docket')work.action='Open pocket';
+    if(work.mode==='tubes')work.action='Run capsule';
+  }
   return work;
 }
 function spot(s,id){
@@ -108,10 +119,11 @@ function closeup(s){
   const shell=spot(s,id);
   if(x)return {...shell,detail:'The flap lifts easily.',inside:[portable(s,x)]};
   if(!p)return {...shell,detail:face(s,id).detail};
-  if(s.solved.has(id))return {...shell,leaf:true,inside:unclaimed(s,p).map(k=>portable(s,item(s,k))),
+  const job=s.world.history.events[s.world.puzzles.indexOf(p)].work;
+  if(s.solved.has(id))return {...shell,leaf:true,...(job?{detail:job.opened}:{}),inside:unclaimed(s,p).map(k=>portable(s,item(s,k))),
     ...(p===goal(s)?{sealed:true,...(s.world.config.v==='2'?{release:closeLabel(s.world.setting)}:{})}:{})};
   if(mounted(s,p))return {...shell,board:surface(s,p)};
-  return {...shell,detail:face(s,id).detail,cut:profile(s,p),
+  return {...shell,detail:job?desks.get(job.mode).appearance:face(s,id).detail,cut:profile(s,p),
     ...(!attached(s,p).length?{}:{papers:attached(s,p).map(k=>openPaper(s,item(s,k)))})};
 }
 
