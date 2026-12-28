@@ -13,7 +13,8 @@ import {keeps,everyday} from '../engine/fiction/objects.js';
 import {regionalCall} from '../engine/fiction/repertoire.js';
 import {company} from '../engine/fiction/company.js';
 import {local,business} from '../engine/fiction/conversation.js';
-import {speak} from '../engine/fiction/voices.js';
+import {speak,requests} from '../engine/fiction/voices.js';
+import {methods,remarks} from '../engine/fiction/rounds.js';
 import {scenes,sceneText} from '../engine/fiction/occasions.js';
 import {commissions} from '../engine/fiction/casting.js';
 import {compose,published,illustrate} from '../engine/fiction/story.js';
@@ -272,6 +273,50 @@ test('a repeated venue gets compatible recurring visitors without changing the o
   assert.deepEqual(held,new Set(routes.map(row=>row.id)));
 });
 
+test('a first witness identifies the correct handover even after an unrelated subject',()=>{
+  const vocabulary={
+    carry:/\b(parcel|package|goods)\b/,
+    deposit:/\bticket\b/,
+    reserve:/\b(permission|orders?|paper|paperwork|signatures?|sign|signed|signing|out)\b/
+  };
+  const allReplies=new Set();
+  for(const [incident,choices] of Object.entries(remarks)){
+    const held=['cover','shifts','labels','count'].includes(incident);
+    assert.deepEqual(Object.keys(choices),held?['reserve']:['carry','deposit']);
+    for(const [mode,lines] of Object.entries(choices)){
+      assert.equal(methods[mode].length,12);
+      assert.equal(lines.length,4);
+      for(const line of [...methods[mode],...lines]){
+        assert.match(line,vocabulary[mode]);
+        assert.doesNotMatch(line,/^(?:It\b|They put it\b)/i);
+        assert.doesNotMatch(line,guide);
+        assert.doesNotMatch(line,pg);
+        assert(line.split(' ').length<=24,line);
+        allReplies.add(line);
+      }
+    }
+  }
+  assert.equal(allReplies.size,116);
+  const business=Object.values(requests);
+  assert.equal(business.length,8);
+  assert.equal(new Set(business.flat()).size,64);
+  for(const lines of business){
+    assert.equal(lines.length,8);
+    for(const note of lines){
+      assert.equal(note.split('~').length,2);
+      assert.equal(note.split('“').length,note.split('”').length);
+      assert.doesNotMatch(note,guide);
+      assert.doesNotMatch(note,pg);
+    }
+  }
+  const trial=begin(generate({...base,venue:undefined,seed:'GREEN-TIN',length:'short',kinds:['logic','numbers','order']}));
+  const remark=compose(trial.world).sequence.get(0);
+  assert.equal(view(trial).case.title,'The Ninth Bell');
+  assert.match(remark,/shelf|shelves|display/);
+  assert.match(remark,vocabulary.carry);
+  assert.doesNotMatch(remark,/It went along|ninth bell|bicycle/i);
+});
+
 test('the first witness varies by incident, parcel route and occasion even with names removed',()=>{
   let seen=0,adjacent=0,previous;
   const quotes=new Set(),groups={},samples={};
@@ -288,6 +333,10 @@ test('the first witness varies by incident, parcel route and occasion even with 
     samples[cargo.method]=(samples[cargo.method]||0)+1;
     (groups[cargo.method]??=new Set()).add(line);
     seen++;
+    if(cargo.method==='carry')assert.match(line,/\b(parcel|package|goods)\b/);
+    if(cargo.method==='deposit')assert.match(line,/\bticket\b/);
+    if(cargo.method==='reserve')assert.match(line,/\b(permission|orders?|paper|paperwork|signatures?|sign|signed|signing|out)\b/);
+    assert(line.split(' ').length<=45,line);
     if(cargo.method!=='carry')assert.doesNotMatch(line,/I (?:carried the (?:goods|parcel)|took the parcel)|holding it/i);
     if(cargo.method!=='deposit')assert.doesNotMatch(line,/claim ticket|already in store/i);
     if(cargo.method!=='reserve')assert.doesNotMatch(line,/permission|evening (crew|shift)|stocktake/i);

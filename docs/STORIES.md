@@ -19,6 +19,8 @@ The sources in `engine/fiction/` contain original, finite building blocks. A sin
 | Recurring public scenes | 64 | Four ways of presenting each shared occasion. The cast and exhibit agree with the underlying case |
 | Rehearsal scenes | 10 | A short independent account for each performing-arts venue |
 | Paired conversations | 188 | One per venue, 40 tied to a kind of business and 48 tied to an interest |
+| Handover accounts | 116 | 36 accounts of what travelled and 80 specific to both an incident and its method of transport |
+| Staff business | 64 | Eight remarks per kind of business, grounded in the public problem |
 | Details of ordinary objects | 248 | Two per venue and 48 for everyday objects, shown on inspection |
 | Portable fixtures | 30 | Inspection shows why a particular object is in a working room, such as a wallet of staff meal tickets |
 | Closing actions | 108 | A specific use for each of the 100 workshop parts and each of eight visiting exhibits |
@@ -29,7 +31,7 @@ The first four rows give 476 personal stories across all editions. Only a subset
 
 1. The engine selects a compatible venue, episode, cast and physical incident. It simulates what travelled, who handled it, when each record was signed and what remains in each room. Its independent readers and validators check the case before play.
 2. `repertoire.js` and `story.js` cast the player using separate deterministic draws. A typed seed is a single reproducible draw. Automatically generated seeds include a rotation position that spreads returning visitors across repeat plays. The game doesn’t need an account or a reading history.
-3. `occasions.js` chooses a scene using the actual public exhibit, occasion and, for a presentation, the person being thanked. Perishable displays that borrow only their stand keep that distinction. `voices.js` distinguishes carrying the parcel from carrying a claim ticket or a release order.
+3. `occasions.js` chooses a scene using the actual public exhibit, occasion and, for a presentation, the person being thanked. Perishable displays that borrow only their stand keep that distinction. `voices.js` distinguishes carrying the parcel from carrying a claim ticket or a release order. An account of a leaking window or a loose shelf can only lead to a reply that identifies what travelled. A short visit still includes this link.
 4. A signed excerpt quotes the opening words of a record the player has just earned. A statement retains its real author and time even when two branches are explored in reverse order. The first edition keeps its original journal format. The player’s conversations unfold in discovery order. On longer visits the start and finish of an exchange always travel together.
 5. **Story** rereads the opening and the pages earned so far. **Journal** holds the dated records. A wrong answer, hint request or repeat inspection cannot advance the story. The closing action and personal ending are published only when the player finishes the case. In a repair, the recovered part must match the job in that particular workshop.
 

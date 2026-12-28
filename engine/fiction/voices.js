@@ -4,22 +4,78 @@ import {round} from './rounds.js';
 
 // These lines accompany a signed copy and can only describe
 // public stakes. No names of candidates, destinations or actual answers.
-const requests={
-  loan:['“The lender was promised a receipt,” says ~. “I’m meant to deliver it. So far all I’ve taken back is an apology.”',
+export const requests={
+  loan:[
+    '~ takes out an envelope. “I wrote the lender’s address first thing. I’m still waiting for something to put inside.”',
+    '“I’ve just met the lender again,” ~ says. “We’ve stopped saying good morning. We just raise our eyebrows.”',
+    '“The lender’s waiting for proof,” ~ tells you. “I tried offering my solemn word. Apparently I’d have to sign it.”',
+    '~ checks the time. “I told the lender a receipt was on its way. I’d like to make an honest person of myself.”',
+    '“I had room in my satchel for a whole book,” says ~. “The lender would settle for a single sheet.”',
+    '~ taps a pocket. “I kept a place for that receipt. Somebody’s put a biscuit in it.”',
+    '“The lender was promised a receipt,” says ~. “I’m meant to deliver it. So far all I’ve taken back is an apology.”',
     '“I’ll take the receipt back myself,” ~ says. “The lender’s asked twice. I’m getting rather good at promising.”'],
-  proof:['“The printer telephoned to ask for my best time,” says ~. “Six minutes there on the bicycle. Five if the wind’s right.”',
+  proof:[
+    '~ folds a sheet to the exact width of a pocket. “If I can get the programme to the printer, I can still save this afternoon’s run.”',
+    '“I’ve got a message from the printer,” says ~. “It’s very short. ‘Which one?’”',
+    '~ has a bicycle clip in each hand. “On my last visit the printer came all the way out to meet me. I’m hoping for better news this time.”',
+    '“They’ve kept the type standing,” ~ says. “They’re hoping to use those letters for something else today.”',
+    '“They set the whole page before breakfast,” says ~. “I’ve never seen so many people waiting for a word.”',
+    '~ measures a gap with two fingers. “This much of the programme holding up the whole press.”',
+    '“The printer telephoned to ask for my best time,” says ~. “Six minutes there on the bicycle. Five if the wind’s right.”',
     '“I’m meant to deliver the final copy,” ~ says. “They’ve kept my place in the queue. The queue is getting longer.”'],
-  voucher:['“They asked me to vouch for the order,” says ~. “I’ve been bringing messages about it all week. Apparently that doesn’t count.”',
+  voucher:[
+    '“I’ve been all the way to the counter and back,” ~ says. “If I could collect the order on footwork alone we’d have it by now.”',
+    '~ looks down at empty hands. “I got all the way to the counter before anybody mentioned a voucher.”',
+    '“There’s a space in the collection book,” says ~. “They’ve even lent me a pen. It took me a while to explain.”',
+    '~ turns a pocket inside out. “Every delivery I’ve ever made is in here somewhere. Just ask me about a different one.”',
+    '“I’ve done the trip twice now,” says ~. “On my second visit the clerk had got me a chair.”',
+    '~ counts on three fingers. “Right order. Right day. Right people. Apparently we’re one short.”',
+    '“They asked me to vouch for the order,” says ~. “I’ve been bringing messages about it all week. Apparently that doesn’t count.”',
     '“I take the orders out and bring the receipts back,” ~ says. “I’ve never had quite so much interest in the return journey.”'],
-  invitation:['~ takes a peep at the door. “We can’t keep the guests standing there. Someone’s offering to go straight home and fetch a chair.”',
+  invitation:[
+    '“Some of our guests arrived early to get a good seat,” ~ says. “Now they’ve had time to get to know each other.”',
+    '~ looks over a shoulder. “I’ve stopped asking people to form a line. They’ve arranged themselves by height.”',
+    '“I recognise every face,” says ~. “I even know who likes the end seat. Doesn’t help me at the door.”',
+    '~ has been outside with the guests. “Someone’s started a game of guessing how many chairs there are.”',
+    '“The first guest brought flowers,” ~ tells you. “We’ve had time to get a vase.”',
+    '~ tugs at a cuff. “I’m beginning to wish I hadn’t offered to show people to their seats.”',
+    '~ takes a peep at the door. “We can’t keep the guests standing there. Someone’s offering to go straight home and fetch a chair.”',
     '“I’ve been asking people to wait,” says ~. “If we keep this up we’ll have a full house on the doorstep.”'],
-  circuit:['“The electrician asked me to bring a list,” ~ says. “I’m a bit short of particulars.”',
+  circuit:[
+    '“The electrician keeps asking how many,” says ~. “I can do better than ‘some’, given a minute.”',
+    '~ sets a small carton down. “I’ve been sent back with the spares. Apparently ‘a few’ isn’t a quantity.”',
+    '“Someone just brought me a candle,” ~ says. “It was very kind. I didn’t have the heart to explain about the lamps.”',
+    '~ folds a note in half. “The electrician’s given me a space for every lamp. I’m meant to bring it back filled in.”',
+    '“First time anybody ever sent me out for light,” says ~. “I’m hoping it comes in a box.”',
+    '~ glances up. “The electrician’s waiting for my report. It’s a little thin on facts at the moment.”',
+    '“The electrician asked me to bring a list,” ~ says. “I’m a bit short of particulars.”',
     '“We’ve got spares,” says ~. “I think I’ve carried every size they make. We just need a proper report.”'],
-  credit:['“I asked who’d helped with the cost,” says ~. “Everybody’s suddenly very interested in the ceiling.”',
-    '“I was meant to deliver two thank-you notes,” ~ says. “What do you put on the outside? To whom it may concern?”'],
-  chain:['“Everybody remembers signing,” ~ tells you. “It’s remembering who was there before them that’s proving tricky.”',
+  credit:[
+    '“When I asked who put up the money,” ~ says, “everybody remembered an urgent appointment.”',
+    '~ holds up two blank cards. “They asked me to write the names beautifully. I’d be glad just to write them.”',
+    '“I’m inviting everyone to the presentation,” says ~. “I’ve had several offers to miss it.”',
+    '~ smooths out a crease. “The thank-you speech is ready. We’ve left two long pauses at the beginning.”',
+    '“I tried saying thank you to everybody,” ~ tells you. “They all said ‘what for?’ with exactly the same face.”',
+    '~ holds two envelopes together. “I’ve been practising my best handwriting. At present both names begin with a question mark.”',
+    '“I asked who’d helped with the cost,” says ~. “Everybody’s suddenly very interested in the ceiling.”',
+    '“I was meant to deliver two thank-you cards,” ~ says. “What do you put on the outside? To whom it may concern?”'],
+  chain:[
+    '~ looks back over the day. “I remember the last person perfectly. For once that isn’t what anybody wants to know.”',
+    '“The pen went round the room,” ~ says. “By the time it got back to me we’d all forgotten where it started.”',
+    '~ gives a little shrug. “I asked for the first signer and everybody stood back to let somebody through.”',
+    '“They’ve all been practising that little bow,” says ~. “In case it turns out to be them.”',
+    '~ raises a hand. “I was to give the first signer a signal. I’m still waiting for somebody to signal me.”',
+    '“I’ve taken messages to every one of them,” ~ says. “Every one remembers a different beginning.”',
+    '“Everybody remembers signing,” ~ tells you. “It’s remembering who was there before them that’s proving tricky.”',
     '“I brought the book in when it was empty,” ~ says. “By the time I got back everybody had signed.”'],
-  relief:['~ has been asking about the end of the shift. “They can tell me what time they went home down to the minute. I’m still short of a name.”',
+  relief:[
+    '~ counts off the changes on one hand. “I used to know the duty list by heart. Then people started doing each other favours.”',
+    '“I took a message round at the change of shift,” says ~. “It came back with the name crossed out.”',
+    '~ shakes out a folded note. “This is addressed to ‘the person taking over’. Somebody’s got a sense of humour.”',
+    '“We sent a cup of tea to the person on duty,” ~ says. “The cup came back. The name didn’t.”',
+    '~ looks at the clock. “I promised to pass a message on to the new keeper. I just wish I’d asked for a name.”',
+    '“I kept asking who had taken over,” says ~. “They all told me when. Very precisely, too.”',
+    '~ has been asking about the end of the shift. “They can tell me what time they went home down to the minute. I’m still short of a name.”',
     '“You wouldn’t believe how often they changed places,” says ~. “I’d go and fetch the tea and have to ask all over again.”']
 };
 const complications={
