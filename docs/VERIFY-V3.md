@@ -10,6 +10,8 @@ node scripts/audit.js --quick
 python3 -B tests/replay.py --edition 3 --quick
 ```
 
+Read the [story guide](STORIES.md) before editing the narrative. The Node suite checks the catalogue, the order of disclosures and the radio rehearsal. The Python player keeps a separate record of the pages it has earned and compares every quotation with the journal. The browser tests check the opening, a personal detail on an ordinary prop, signed pages, the ending and the illustrated book.
+
 ## Repeat visits
 
 ```sh
@@ -19,7 +21,7 @@ python3 -B tests/regulars.py --save
 
 The first command measures 36 profiles of 100 consecutive automatic rolls, then 12 games pinned to each of the 100 venues. It calls the same blank-roll picker as the browser with reproducible test bytes. These are construction measurements, separate from gameplay completions. It compares adjacent rule sets, opening rules, room and puzzle graphs and the options and facts displayed by each board. The graph calculation ignores names, locations’ proper names, dates, quantities and staff. A hundred different graphs can still share a familiar way of thinking.
 
-The second command plays the same 4,800 automatic and pinned games through an isolated local server. It uses the actual browser seed picker, the public atlas and a Python reader. The first puzzle a player solves can differ from the first one placed by the generator. `visitors-v3.json` reports the observed solving order and measures adjacent runs in the same profile.
+The second command plays the same 4,800 automatic and pinned games through an isolated local server. It uses the actual browser seed picker, the public atlas and a Python reader. The first puzzle a player solves can differ from the first one placed by the generator. `visitors-v3.json` reports the observed solving order and measures adjacent runs in the same profile. It also counts player roles separately from titles. The test requires 100 distinct player reasons in each automatic run and twelve in each pinned run in this cohort.
 
 ## Independent replay
 
@@ -62,16 +64,24 @@ The plates check renders every new workshop at multiple sizes and tests for over
 
 ## Existing games and rollback
 
-For this transition, extract the trusted [previous release](https://github.com/42kyynfqjv-dot/puzzlebox/commit/556b720f7bb18929a597c2fbc1c771ef31e3102d) to `../previous`. The first command requires a complete edition 2 audit. The second runs the actual old and candidate servers using fresh temporary state and an isolated Chromium profile on the same loopback port.
+For the story update use the [preceding third-edition server](https://github.com/42kyynfqjv-dot/puzzlebox/commit/2c7dafb32fce050b82211cecfeb061e1c7566675) and the current candidate. Start in a full checkout. Use fresh directories for the previous trees. Run the three full audits above before the comparisons.
 
 ```sh
-node scripts/compat.js ../previous
-python3 -B tests/upgrade.py ../previous
+mkdir ../previous ../second-edition
+git archive 2c7dafb32fce050b82211cecfeb061e1c7566675 | tar -x -C ../previous
+git archive 556b720f7bb18929a597c2fbc1c771ef31e3102d | tar -x -C ../second-edition
+node scripts/compat.js ../previous 1 --exact
+node scripts/compat.js ../previous 2 --exact
+node scripts/compat.js ../previous 3 --exact
+python3 -Bu tests/upgrade.py ../previous
+python3 -Bu tests/upgrade.py ../second-edition
 ```
 
-The comparison includes the reported Whitebrook seed and 14,275 second-edition configurations. It checks introduction, venue, navigation, evidence, stations, input positions, aliases, accepted answers and physical marks. The staged test solves the first fitting, collects two items, changes rooms, mounts one item and checks the remaining bag, open work and journal through upgrade, rollback and re-upgrade. The older game must accept another solution. A game started without consent to save must expire when the process stops.
+The comparisons check the three matrices plus specific shared links. They check room layout, puzzle inputs, aliases, accepted answers, physical marks and every JSON-serialisable field of the generated worlds. Story text is composed separately from a world when an occasion or a new discovery becomes visible.
 
-The second part of the staging test keeps a third-edition game in the same profile. It verifies a complete state restore after restart, makes one move from an open tab while the older application runs, checks that neither checkpoint changes and resumes the newer case after re-upgrade. A later move must succeed. The old application cannot play the newer edition. Save the correct reader and restore the compatible release before trying again. Future transitions need a test for the actual version pair being promoted.
+The staging test launches the production entry points on a temporary loopback port with a private save directory and a fresh Chromium profile. It solves a fitting at Whitebrook, collects two items, changes rooms and mounts an item. It verifies the open board, bag, room, revision, journal and newly available story through upgrade, rollback and re-upgrade. A second move must succeed. An ordinary unsaved session must expire when the process stops.
+
+The same browser keeps a third-edition game open at a second venue. The previous third-edition server must read a move from the candidate tab and restore it again in an older client. Re-upgrading must retain the original seed, allow further play and rebuild the correct pages from the saved order. The additional rollback test with an edition 2 server verifies the temporary unavailability notice and preserves the newer bookmark and checkpoint until re-upgrade. These checks never touch a production save directory or restart the live service.
 
 ## Interpreting a release
 

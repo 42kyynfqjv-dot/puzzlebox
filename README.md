@@ -1,6 +1,6 @@
 # The Puzzle Machine
 
-Pick the kinds of puzzles you enjoy and generate a family mystery. Search the staff lockers of a seaside theatre, mend torn postcards in a prop store or follow a trail through a station. The generator builds a case from local stories, a simulated working day and physical evidence. Play at your own pace or share a fresh copy of the investigation.
+Pick the kinds of puzzles you enjoy and generate a family mystery. Search the staff lockers of a seaside theatre, mend torn postcards in a prop store or follow a trail through a station. The generator builds a case from local stories, a simulated working day and physical evidence. Every visit opens with a reason you came and a problem to untangle. Your story unfolds as you make discoveries. Play at your own pace or share a fresh copy of the investigation.
 
 ## Run it locally
 
@@ -17,11 +17,11 @@ Open [the game](http://127.0.0.1:3000/) in a current browser with JavaScript ena
 
 1. The home screen starts with **no categories selected**. Pick at least one of Keys & locks, Hidden objects, Torn papers, Deduction, Floor plans, Mechanisms, Ciphers and Numbers. Only selected categories appear. Ciphers and arithmetic are optional.
 2. Choose Gentle, Classic or Expert. Short, Standard and Long start at 3, 6 and 10 puzzles. A shorter case grows to fit all your choices. Leave the seed blank for a fresh case. The seed picks from 100 places. You can also pin a location and leave the seed blank. Click **Generate mystery**.
-3. Tap an object in the room or select it from the list. Use **Rooms**, **Bag** and **Journal** to explore, inspect your finds and reread dated entries. A loose find can be examined again. There is no timer.
+3. Tap an object in the room or select it from the list. Use **Rooms**, **Bag** and **Journal** to explore, inspect your finds and reread dated entries. **Story** brings back the opening and the scenes you’ve uncovered. A loose find can be examined again. There is no timer.
 4. Ask for a **Hint** only when you want one. Each nudge is optional, and the final reveal needs confirmation. Tap a choice again to remove it. Music starts only when you press Play.
 5. Use **Share** to copy a fresh-start link. **Resume** on this browser opens the current game or a choice of available saves.
 
-For a short local case, open [What Held Up the Ship](http://127.0.0.1:3000/?v=3&seed=DEW-SALT&kinds=keys.maps.order&level=classic&length=short) or [The Clover Bell](http://127.0.0.1:3000/?v=3&seed=RUSTIC-BAY&kinds=objects.paper.logic&level=classic&length=short) and press **Generate mystery**. Earlier links keep their original editions. Try [On Loan](http://127.0.0.1:3000/?v=2&seed=9055C704B6&kinds=keys.maps.order&level=classic&length=regular) or [The Little Brass Bird](http://127.0.0.1:3000/?v=1&seed=JUNE&kinds=keys.objects.paper.logic.maps.order&level=classic&length=regular).
+For a radio play on your first shift doing sound effects, try [A Very Short Shower](http://127.0.0.1:3000/?v=3&seed=9055C704B6&venue=radio&kinds=keys.maps.order&level=classic&length=regular). For a short local case, open [What Held Up the Ship](http://127.0.0.1:3000/?v=3&seed=DEW-SALT&kinds=keys.maps.order&level=classic&length=short) or [The Clover Bell](http://127.0.0.1:3000/?v=3&seed=RUSTIC-BAY&kinds=objects.paper.logic&level=classic&length=short) and press **Generate mystery**. Earlier links keep their original editions. Try [On Loan](http://127.0.0.1:3000/?v=2&seed=9055C704B6&kinds=keys.maps.order&level=classic&length=regular) or [The Little Brass Bird](http://127.0.0.1:3000/?v=1&seed=JUNE&kinds=keys.objects.paper.logic.maps.order&level=classic&length=regular).
 
 Use touch, a mouse or the keyboard. Tab and Shift+Tab move focus. Space and Enter activate controls. Arrow keys change radio choices. Escape dismisses a dialog. In a room, **M** opens the map, **B** the bag and **J** the journal. Shape descriptions are available on illustrated key and paper puzzles. Motion respects the browser’s reduced-motion setting.
 
@@ -39,7 +39,7 @@ Use touch, a mouse or the keyboard. Tab and Shift+Tab move focus. Space and Ente
 
 Read the [Debian host runbook](docs/DEBIAN.md) and [Cloudflare Tunnel guide](docs/HOSTING.md) for loopback binding, a non-root service, HTTPS, production upgrades and rollback. Only tested commits on the public `release` branch go to the serving host. The default local command binds to loopback.
 
-[How the engine works](docs/ENGINE.md) covers the current 100-venue edition, its 108 mechanisms and earlier seed formats. See [release checks](docs/VERIFY-V3.md) for the browser, custody, replay and restart checks.
+[How a story is made](docs/STORIES.md) explains the writing, the seed and what players can discover on each visit. [How the engine works](docs/ENGINE.md) covers the current 100-venue edition, its 108 mechanisms and earlier seed formats. See [release checks](docs/VERIFY-V3.md) for the browser, custody, replay and restart checks.
 
 ```sh
 node --test tests/*.test.js
