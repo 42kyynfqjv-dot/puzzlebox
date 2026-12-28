@@ -85,19 +85,56 @@ const paperDetail={
   'heavy white':'There’s a very light pencil line in the margin. Halfway down it wanders off to avoid a blot.',
   'deckle edged':'The edge is soft as felt. One long fibre clings to your sleeve.'
 };
-export const speak=(line,s)=>line.replaceAll('~',s.courier);
+const originals={
+  delivery:{
+    rain:'“The rain came right across the table,” ~ remembers. “We held our coats up at the window.”',
+    move:'~ examines a spot of cream on a sleeve. “The painters were down for tomorrow. Tomorrow would have been lovely.”',
+    parcel:'“Two deliveries, same writing, same address,” says ~. “The driver thought I’d handed the first one back.”',
+    repair:'“One minute I was sorting the post,” says ~. “Next thing I knew I was holding up the shelf.”',
+    rush:'~ whistles softly. “We’ve never had a crowd right up against the sorting table before.”'
+  },
+  loan:{
+    'loan-sheet':'“There’s one thing we’ve learnt today,” ~ says. “Never stand in the rain holding a list of names.”',
+    'loan-copy':'~ sighs. “The book fell apart as I was turning the page. First time I’ve seen anybody try to catch an entire exhibition.”',
+    'loan-receipt':'“The clip came off,” says ~. “One of the slips landed right in the middle of somebody’s hat.”'
+  },
+  replica:{
+    'replica-window':'~ shades the display with a hand. “You should see how pale the curtains get here in a single summer.”',
+    'replica-pane':'“The glass was rattling so loud,” says ~, “we could hear it with the door shut.”',
+    'replica-exhibition':'“We promised the owner it would stay here,” ~ says. “Then the requests to borrow it started coming in.”'
+  },
+  keepsake:{
+    'keepsake-shelving':'~ recalls what the carpenters used to say about that job. “You were lucky to have a wall to lean on while the wing was being rebuilt.”',
+    'keepsake-arrived':'~ has been reading about the day the collection came indoors. “They invited the whole town to admire the new cabinets.”',
+    'keepsake-brushes':'“They repainted the whole place the year it was put away,” says ~. “My father came to watch the paint dry.”'
+  }
+};
+export const speak=(line,speaker)=>line.replaceAll('~',speaker);
+function introduce(line,name,job){
+  // Two different constructions, ‘says Jo.’ and ‘Jo says’.
+  return line.replace(/~([.?!,]?)/,(m,end)=>name+', the '+job+(end||','));
+}
 export function testimony(w){
   const {setting:s,history:h}=w,i=s.incident;
   const r=random('rounds/'+w.config.seed+'/'+s.venue.id);
-  const introduce=()=>speak(r.pick(errands),s);
-  if(w.config.v==='1')return {incident:'',round:''};
+  const first=w.config.v==='1';
+  // The original courier was on duty decades ago in the time capsule story.
+  // A present-day visitor hears about that shift from a separate guide.
+  const old=first&&s.story==='keepsake',speaker=old?r.pick(['Lou','Meg','Vic','Jean']):s.courier;
+  const testimony=(line,extra)=>({incident:introduce(line,speaker,old?'guide':'messenger'),
+    round:extra?speak(extra,speaker):'',speaker});
+  if(first){
+    const line=originals[s.story][i.id];
+    if(!line)throw Error('Missing first edition account');
+    return testimony(line,s.story==='delivery'?r.pick(practice):'');
+  }
   if(h.cargo){
     const m=h.cargo.method;
     const pool=m==='reserve'?reserves.get(i.cause):causes[i.id.slice(6)];
     if(!pool)throw Error('No account of the move');
-    return {incident:speak(r.pick(pool),s),round:speak(r.pick(customs[m]),s)};
+    return testimony(r.pick(pool),r.pick(customs[m]));
   }
-  return {incident:complications[i.id]?speak(complications[i.id],s):introduce(),round:speak(r.pick(practice),s)};
+  return testimony(complications[i.id]||r.pick(errands),r.pick(practice));
 }
 
 // Never make a witness statement out of an unpublished or future note.

@@ -6,14 +6,14 @@ import {themes} from './casting.js';
 const pairs=`
 ink|“Would you mind writing my name?” asks ~. “I only ever see it in my own handwriting.”|~ has been collecting signatures all day. All the same name, all different. Yours is the only one with a flourish.
 ink|~ produces a wonderful pen. “Watch this. It can write with either end.” The first end makes a fine black line.|You ask about the other end. ~ turns the pen over. There’s a tiny pencil tucked inside the cap.
-ink|Somebody has been leaving commas in the margin of your work. “You’re meant to breathe occasionally,” says ~.|~ tries reading a sentence aloud without stopping. You agree to put a comma back in, for the good of the staff.
-ink|~ catches you measuring a length with the span of your fingers. “How old were you when somebody taught you that?”|~ comes back with a rule. Your hand has grown since you last checked. You agree to keep this between you.
-ink|“I used to be a printer’s devil,” says ~, turning both palms up. “Guess which hand I fed the ink with.”|There’s a smudge on each thumb. “Neither,” ~ says. “I used a spoon.”
+ink|“When I was little I used to think I could fold a whole tree back into a sheet of paper,” says ~. A pair of practised fingers sets to work.|~ opens a palm. A paper tree, no taller than your thumb, is in full leaf. “Took me a few years.”
+ink|~ catches you measuring a length with the span of your fingers. “How old were you when somebody taught you that?”|~ comes back with a rule. You have been allowing a little too much for your thumb. You agree to keep this between you.
+ink|“I used to deliver the evening paper,” says ~. “Had it all read before I got to the end of my round.”|You ask ~ how. “One line from each copy. It was a very long street.”
 ink|A pen rolls towards the edge. You catch it. “You can keep that one if you can get it to write,” says ~.|On a scrap you make a promising little loop. ~ has already addressed an envelope to the makers.
 trade|~ watches you turning your wrist. “My first master made me learn to do everything left-handed. He was a very particular man.”|“He had one bench,” ~ explains at last. “I sat on the other side.”
 trade|~ keeps a minute pencil tucked behind one ear. The other ear has a pencil of exactly the same length.|You ask ~ why. “One’s mine. The other’s the one I lend people. I used to have two long ones.”
 trade|“I can always tell a working pair of hands,” says ~. You turn yours over. It’s the backs that seem to be of interest.|~ points out a clean stripe beside your thumbnail. “You wash as far as that. Then somebody calls you.”
-trade|~ has brought a tin of things that are too good to throw away. You recognise a bit of something you once threw away yourself.|The lid no longer fits over the contents. You offer to mend it. “Then where would I keep the lid?” asks ~.
+trade|~ carries a pocketful of offcuts. “Where I grew up there was a man who could mend anything. Used to save these for him.”|You ask ~ what the man did with the scraps. “He taught me.” There’s a neat new clasp on your bag.
 trade|“Would you like a hand?” ~ asks. Before you can answer, a pair of cuffs is rolled up very deliberately.|You ask ~ to keep you company while you work. The cuffs stay rolled up. “In case.”
 trade|The pads of your fingers leave a tidy row of marks in the dust. ~ presses a little finger next to them.|~ comes by again and draws a tail on each print. A family of mice now runs along the edge.
 stage|“Are you ever nervous in front of people?” asks ~. You admit that it depends very much on the people.|~ offers to sit near the front and look delighted. The rehearsal goes so well you burst out laughing.
@@ -45,7 +45,7 @@ trust|“They’ve put me in charge of refreshments,” confides ~. “I’ve ne
 trust|~ hands you a tiny rosette. “Someone ought to be wearing it. We haven’t worked out who.”|You fasten it to the back of a chair. ~ declares the chair unanimously elected.
 trust|~ produces a clean sheet of foolscap. “If you’re proposing anything, I’m to take it down word for word.”|“A short rest,” you propose. ~ underlines “short” and sits down beside you.
 trust|~ is making a list of everything that’s gone well today. So far the heading is very handsome.|You suggest adding the heading itself. ~ writes it in a second time, even more handsomely.
-trust|A message from the committee arrives by hand. ~ waits while you unfold it. “Is there anything we can do?”|You write back asking for an opinion on the biscuits. A plate returns from the committee room without a single dissenting crumb.
+trust|A message from the committee arrives by hand. ~ waits while you unfold it. “Is there anything we can do?”|You write back asking for an opinion on the biscuits. A plate returns from the committee without a single dissenting crumb.
 voice|~ asks you to remember the sound of this place. You both stand perfectly still for a minute.|“Well?” ~ asks. What you’ll remember, you decide, is the effort it took the two of you to be quiet.
 voice|A story about ~ has gone round the building so many times that it now involves a bicycle and a very grand hotel.|“There was a bicycle,” ~ admits. “The rest depends on what you call grand.”
 voice|~ leans in. “Would you say I have an accent?” You ask which answer would be preferable.|“A good strong one,” ~ says. “I’ve been away. I was worried it might have worn off.”
