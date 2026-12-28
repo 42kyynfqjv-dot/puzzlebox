@@ -57,13 +57,13 @@ export function sources(s){
 // opening a counter, never a list of objectives for the player.
 const reasons={
   repair:[
-    ['Fault report','I checked the fault again before I signed.'],
+    ['Fault report'],
     ['Parts list','The stores book shows one matching item still here.'],
     ['Workshop check','My tracing fits the outline on the repair sheet.'],
     ['Trial run','I kept the earlier report to compare with the next trial.']
   ],
   witness:[
-    ['Witness note','I remember the same detail in the first account.'],
+    ['Witness note'],
     ['Archive check','The date matches the entry in our oldest catalogue.'],
     ['Display consent','I signed the loan book for a single showing.'],
     ['Attribution','I recognised the hand on the old label.']
@@ -79,7 +79,15 @@ const reasons={
 };
 function endorsement(s,h,e,job){
   if(!e.i||job.final)return;
-  const stage=h.master.indexOf(e.i);
+  // The first colleague may be annotating a separate comparison sheet.
+  // Later signatures belong to the chain of custody of the original.
+  const first=s.mission.observation;
+  if(first&&e.i===1){
+    job.caption=reasons[s.story][0][0];
+    job.seen=first;
+    return;
+  }
+  const stage=h.master.indexOf(e.i)+(first&&h.master[1]>1&&e.master?1:0);
   const notes=reasons[s.story];
   if(stage>0&&stage<=notes.length){
     const [caption,text]=notes[stage-1];

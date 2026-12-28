@@ -75,3 +75,30 @@ test('independent dispatch audit refuses physical contradictions',()=>{
   alter('deposit',(c,w)=>w.history.events[0].work.appearance=c.object);
   alter('reserve',(c,w)=>w.history.events[1].work.transaction=w.history.events[0].work.transaction);
 });
+
+test('every venue has two independent observations kept off the opening screen',()=>{
+  const notes=new Set(),stories=new Set();
+  for(const venue of venues)for(const seed of ['A0000000000-0001','A0000000000-0002']){
+    const w=generate(cfg(seed,venue.id)),{mission,story}=w.setting;
+    stories.add(story);
+    const {observation}=mission;
+    assert(observation&&!notes.has(observation));notes.add(observation);
+    const opening=view(begin(w));
+    assert(!JSON.stringify(opening).includes(observation));
+    const rows=w.history.events.filter(e=>e.summary.quote.includes(observation));
+    assert.equal(rows.length,1);
+    assert.equal(rows[0].i,1);
+    assert.equal(w.redraws,0);
+  }
+  assert.deepEqual([...stories].sort(),['repair','witness']);
+  assert.equal(notes.size,200);
+});
+test('a boilerplate confirmation cannot replace the local evidence',()=>{
+  const w=generate({v:'3',seed:'DEW-SALT',kinds:['keys','maps','order'],level:'classic',length:'short'});
+  const e=w.history.events[1],j=e.work;
+  assert.match(j.seen,/pencil dot/);
+  const old=j.seen;
+  j.seen='I remember the same detail.';
+  e.summary.quote=j.entry=j.entry.replace(old,j.seen);
+  assert.throws(()=>validate(w),/observation/);
+});

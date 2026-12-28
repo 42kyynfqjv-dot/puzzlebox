@@ -20,7 +20,10 @@ export function inspectDispatch(w){
     if(s.mission){
       verify(![j.appearance,j.entry,j.transaction].some(line=>line.includes(s.mission.object)),'premature reveal');
       if(e.master)verify(c&&j.document===c.label,'different original');
-      if(j.seen)verify(e.master&&i&&i!==goal&&j.entry.includes(j.seen),'wrong witness statement');
+      const fieldNote=s.mission.observation;
+      if(fieldNote&&i===1)verify(j.seen===fieldNote&&j.seen!==s.mission.trace,'wrong local observation');
+      if(j.seen)verify((e.master||i===1&&fieldNote)&&i&&i!==goal&&j.entry.includes(j.seen),'wrong witness statement');
+      if(fieldNote&&i!==1)verify(!j.entry.includes(fieldNote),'repeated observation');
       if(!e.master)verify(!j.entry.includes('handed me the '+s.object),'parcel on a second branch');
     }
   }
