@@ -23,7 +23,7 @@ glass|cut crystal fruit bowl|the apprentice cutters’ show|A single pear goes i
 clock|swan automaton|the clockwork menagerie|The silver swan bends over a glass pond and comes up with a fish. A child applauds the fish.
 clock|longcase regulator|the timekeepers’ reunion|An old watchmaker stands beside the case with his eyes closed. He still knows that particular tick.
 clock|brass orrery|the planets exhibition|The Earth goes round the sun once while two visitors share a biscuit. A remarkably short year, they agree.
-clock|painted station clock face|the railway clock display|The lettering is taller than the apprentice. He knows because he spent an afternoon painting the top of the nine.
+clock|painted station clock face|the railway clock display|The apprentice slips his arm through the loop of a spare nine. From the platform below, it looked no bigger than his thumb.
 clock|musical mantel clock|the chime makers’ concert|The last note comes from a little bell hidden under the clock’s brass feet. Even the pianist bends down for a look.
 mill|marbled endpaper screen|the bookbinders’ gathering|A boy follows a blue curl across three panels. “I made that bit,” he says. “I sneezed.”
 mill|brass paper beater|the rag merchants’ reunion|A mill hand holds up a white sheet beside an old blue shirt. Both have the same little flecks of red.
@@ -36,7 +36,7 @@ violin|maker’s bending form|the string workshop open day|Beside the form a thi
 violin|painted violin case|the travelling players’ supper|A town has been painted on the lid for every stop. The final village just fits beneath the handle.
 violin|wheel fiddle|the old instruments concert|One slow turn of the handle fills the room with sound. Two children take an experimental step, then another.
 tin|walking tin duck|the clockwork pond show|The duck waddles right to the edge of the mirror pond. Its reflection meets it bill to bill.
-tin|tinplate carousel|the toy makers’ reunion|Round come four handsome horses and a green bicycle. The bicycle, the maker explains, was a special request.
+tin|tinplate carousel|the toy makers’ reunion|Round come four handsome horses and a green bicycle. The maker’s daughter wanted a ride she could pedal.
 tin|painted delivery lorry|the toy street opening|The lorry makes its first delivery to the grocer. Three grains of rice fill the little shop window nicely.
 tin|mechanical orchestra|the miniature theatre exhibition|The tin drummer finishes one beat behind the rest. His maker decided years ago that it suited him.
 tin|clockwork laundry|the inventors’ toy fair|A little shirt goes in at one end. At the other, a pair of tin hands pegs it on a line.
