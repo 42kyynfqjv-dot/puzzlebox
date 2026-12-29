@@ -102,10 +102,11 @@ curl -I https://play.example.com/
 sudo journalctl -u puzzle-machine -u puzzle-tunnel -n 35 --no-pager
 ```
 
-On a phone off your home Wi-Fi, open the HTTPS root. Confirm all puzzle categories start empty. Generate a case, solve one object and open its share link in a second browser. The other browser should start at zero progress while the first browser can still resume. Visit the journal, bag and room map on both. Do not share a Cloud workspace preview as the family URL.
+On a phone off your home Wi-Fi, open the HTTPS root. Confirm all puzzle categories start empty. Generate a case, solve one object and open its share link in a second browser. The second browser should show an illustrated cover and start at zero progress after **Play this case**. The first browser should still be able to resume. Visit the journal, bag and room map on both. Do not share a Cloud workspace preview as the family URL.
 
 ## Maintenance, upgrades and rollback
 
+- Allow same-origin JSON POSTs to `/api/invitation` as well as `/api/start`, `/api/play` and `/api/forget`. A cover uses one bounded generation. It has a separate allowance of 8 immediate previews per IP, refilling at 20 per minute, and 18 globally, refilling at 90 per minute. An exhausted preview allowance falls back to the prefilled form. Check the [full request limits](ENGINE.md) if adding an edge rule.
 - The process holds up to 512 active games, evicting idle entries after 24 hours. A restart loses unsaved sessions. With the default unchecked **Remember on this device**, the game stays in memory. The supplied unit enables optional encrypted saves for up to seven days and 256 files under `/var/lib/puzzle-machine`. Preserve the private directory across releases. A seed link starts at the beginning of its original edition.
 - For updates, run tests and repeat the release-copy commands above up to `chmod`. Keep the previous target returned by `readlink /opt/puzzle-machine/current`. Replace the symlink with the new release and restart. Use the previous path as `release` to roll back. See the [release card](DEBIAN.md) for preflight and automatic rollback. Only opted-in progress can survive a restart. The browser keeps separate bookmarks for edition 3 and earlier games. If rollback takes the site temporarily back to edition 2, keep the checkpoint directory intact. An edition 3 bookmark can resume on a matching version within the retention period. Use the [staging test](VERIFY-V3.md) before advancing the release branch.
 

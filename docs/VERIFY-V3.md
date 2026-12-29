@@ -52,34 +52,42 @@ python3 -m venv ../puzzle-browser-tools
 . ../puzzle-browser-tools/bin/activate
 python3 -m pip install playwright
 python3 -m playwright install chromium firefox webkit
+python3 -Bu tests/demo.py
+INVITATION_REPORT=invitations.json python3 -Bu tests/invitations.py
 for engine in chromium firefox webkit
 do
   BROWSER_ENGINE="$engine" CAPTURES="shots/$engine" BROWSER_REPORT="$engine.json" python3 -Bu tests/browser.py
   BROWSER_ENGINE="$engine" python3 -Bu tests/plates.py
+  BROWSER_ENGINE="$engine" OPENING_REPORT="openings-$engine.json" python3 -Bu tests/openings.py
   BROWSER_ENGINE="$engine" AUDIO_REPORT="audio-$engine.json" python3 -Bu tests/audio.py
 done
 ```
 
 The plates check renders every new workshop at multiple sizes and tests for overflow, small controls and unsolicited directions. Each engine exercises the cover, blank selection, pinned and automatic games, shared links, the Whitebrook regression, app controls, wrong answers, hints, inventory, note-taking, room changes, replay and recovery. The full suite includes phone-size viewports down to 320 CSS pixels, desktop and keyboard-only games. The audio harness renders actual production Web Audio nodes in an offline context at full volume and measures signal levels, repeatability and changes of seed. On headless Firefox without an audio device, set `SILENT_DEVICE=1` for the browser UI check only. The offline audio test still has to produce real non-silent samples. Browser emulation does not replace testing on physical phones or with players who use assistive technology.
 
+The recorded theatre demo uses printed controls without reading network responses. The invitation check opens a fresh case at every address and tests customisation, conflicting links and failure of the preview endpoint. The opening check uses a complete rotation of twelve visits at each site. It replays the public states and renders the 1,000 physical discoveries at three viewport sizes. The end-to-end suite separately uses touch, mouse and keyboard to make the discoveries.
+
 ## Existing games and rollback
 
-For the story update use the [preceding third-edition server](https://github.com/42kyynfqjv-dot/puzzlebox/commit/2c7dafb32fce050b82211cecfeb061e1c7566675) and the current candidate. Start in a full checkout. Use fresh directories for the previous trees. Run the three full audits above before the comparisons.
+For the illustrated invitation update use the [preceding third-edition server](https://github.com/42kyynfqjv-dot/puzzlebox/commit/2edd296ec8f80c25e56ec9a1aa9e130f08611009) and the current candidate. Start in a full checkout. Use fresh directories for the previous trees. Run the three full audits above before the comparisons.
 
 ```sh
 mkdir ../previous ../second-edition
-git archive 2c7dafb32fce050b82211cecfeb061e1c7566675 | tar -x -C ../previous
+git archive 2edd296ec8f80c25e56ec9a1aa9e130f08611009 | tar -x -C ../previous
 git archive 556b720f7bb18929a597c2fbc1c771ef31e3102d | tar -x -C ../second-edition
 node scripts/compat.js ../previous 1 --exact
 node scripts/compat.js ../previous 2 --exact
 node scripts/compat.js ../previous 3 --exact
 python3 -Bu tests/upgrade.py ../previous
+python3 -Bu tests/ending.py ../previous
 python3 -Bu tests/upgrade.py ../second-edition
 ```
 
 The comparisons check the three matrices plus specific shared links. They check room layout, puzzle inputs, aliases, accepted answers, physical marks and every JSON-serialisable field of the generated worlds. Story text is composed separately from a world when an occasion or a new discovery becomes visible.
 
 The staging test launches the production entry points on a temporary loopback port with a private save directory and a fresh Chromium profile. It solves a fitting at Whitebrook, collects two items, changes rooms and mounts an item. It verifies the open board, bag, room, revision, journal and newly available story through upgrade, rollback and re-upgrade. A second move must succeed. An ordinary unsaved session must expire when the process stops.
+
+A separate completed case is saved at Midvale Wireless. Its last page is checked through a restart, rollback and re-upgrade. A fresh roll must have an empty bag, no ending or inherited illustration and no automatic save preference.
 
 The same browser keeps a third-edition game open at a second venue. The previous third-edition server must read a move from the candidate tab and restore it again in an older client. Re-upgrading must retain the original seed, allow further play and rebuild the correct pages from the saved order. The additional rollback test with an edition 2 server verifies the temporary unavailability notice and preserves the newer bookmark and checkpoint until re-upgrade. These checks never touch a production save directory or restart the live service.
 

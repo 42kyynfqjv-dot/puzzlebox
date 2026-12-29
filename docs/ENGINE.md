@@ -87,12 +87,13 @@ The proof assumes non-consumable items and reversible travel. If a future mechan
 | Non-POST requests | 170 burst and 600 per minute per visitor |
 | All POSTs | 100 burst and 300 per minute per visitor, 450 burst and 3,600 per minute across the service |
 | New games | Additional limit of 12 burst and 30/min per visitor, 36 burst and 180/min across the service |
+| Shared invitation previews | Additional limit of 8 burst and 20/min per visitor, 18 burst and 90/min across the service |
 
 Rate limits smooth ordinary bursts. They do not replace edge protection for a large public audience. Session storage holds the current game’s random 192-bit bearer token. The optional local bookmarks hold tokens in separate slots for edition 3 and earlier games. A four-character position tracks the automatic rotation. Private browsing may prevent resume. A share URL carries no token. Keep server logs, application headers and local browser profiles private. There is no multiplayer synchronisation. Play together at one screen or compare independent replays.
 
 ## Files
 
-- `public/` holds the only browser-delivered code, styles, artwork and fonts. `scripts/scenery.js` regenerates the original coastal landscape with Node. Room SVGs and physical props are drawn locally.
-- `server.js` uses Node built-ins and a static-file allowlist. `/healthz` answers a liveness check. `GET /api/atlas` lists public locations and whether opt-in saves are available. The three JSON actions are `POST /api/start`, `POST /api/play` and `POST /api/forget`.
+- `public/` holds the only browser-delivered code, styles, artwork and fonts. `scripts/scenery.js` regenerates the original coastal landscape with Node. Room SVGs and physical props are drawn locally. The small drawings for unwrapped objects live with the server-side story. Only the one earned drawing crosses the API as a bounded sequence of palette and path pairs. The browser accepts a fixed palette and geometry alphabet.
+- `server.js` uses Node built-ins and a static-file allowlist. `/healthz` answers a liveness check. `GET /api/atlas` lists public locations and whether opt-in saves are available. The four JSON actions are `POST /api/invitation`, `POST /api/start`, `POST /api/play` and `POST /api/forget`. An invitation validates the same case and returns only the public title, site, venue, date and short premise. It takes no token, creates no game and makes no save. A client falls back to the full generator if the preview is unavailable.
 - `tests/` holds offline checks, the HTTP player and Playwright harness. `scripts/` holds the audit, fingerprinting and resource benchmark. None of these tools runs as an API.
 - `deploy/` contains systemd templates. [Hosting](HOSTING.md) explains how to use them later.
