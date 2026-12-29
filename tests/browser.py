@@ -70,11 +70,27 @@ def ensure_fits(page, label):
         }
         return n.offsetWidth && n.scrollWidth>n.clientWidth+3;
       }).map(n=>n.outerHTML.slice(0,155));
-      return { excess:area.scrollWidth-area.clientWidth,tooWide, body:document.documentElement.scrollWidth-window.innerWidth };
+      // A short name can break across lines even though the box fits.
+      // Test visible words rather than the height of a legitimate two-line row.
+      let rowWords=0;
+      for (const name of area.querySelectorAll('.print-line > *')) {
+        const t=name.firstChild;
+        if (!name.offsetWidth || !t || t.nodeType!==Node.TEXT_NODE) continue;
+        const range=document.createRange();
+        for (const match of t.data.matchAll(/[a-zA-Z]{2,}/g)) {
+          range.setStart(t,match.index);
+          range.setEnd(t,match.index+match[0].length);
+          const parts=[...range.getClientRects()];
+          if(parts.some(p=>p.top>parts[0].top+2))tooWide.push('Split word '+match[0]);
+          rowWords++;
+        }
+      }
+      return { excess:area.scrollWidth-area.clientWidth,tooWide,rowWords, body:document.documentElement.scrollWidth-window.innerWidth };
     }""")
     if overflow['excess']>1 or overflow['body']>1 or overflow['tooWide']:
         errors.append([label,overflow])
     stats["fit checks"] += 1
+    stats["printed words checked"] += overflow["rowWords"]
 
 
 

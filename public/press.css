@@ -7,7 +7,11 @@
 .study-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px;flex:1 1 100%;min-width:0}
 .study-pair .fact.print{padding:9px 7px}
 .print-line,.ink-caption{display:flex;gap:6px;align-items:center;justify-content:space-between;overflow-wrap:anywhere;line-height:1.35}
-.print-line{font-size:14px;padding:5px 0}
+/* Wrap a long value onto its own line before dividing a name. Both
+   columns still belong to the same ruled entry at narrow widths. */
+.print-line{font-size:14px;padding:5px 0;flex-wrap:wrap;row-gap:1px;overflow-wrap:break-word}
+.print-line>*{min-width:0;max-width:100%}
+.print-line b{margin-inline-start:auto}
 .print-line+.print-line{border-top:1px solid #99775345}
 .print-line b,.ink-caption span{text-align:right}
 .ink-caption{font-size:12px;font-weight:675;color:#714022;padding:4px 1px}
