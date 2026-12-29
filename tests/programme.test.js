@@ -18,6 +18,8 @@ import {repairs} from '../engine/third/repairs.js';
 import {episode,exhibition,venueFor} from '../engine/third/deal.js';
 import {diary} from '../engine/programme/index.js';
 import {engraving} from '../engine/programme/woodcuts.js';
+import {visits} from '../engine/fiction/visits.js';
+import {souvenir} from '../engine/programme/souvenirs.js';
 import {card,appearance} from '../engine/programme/appearance.js';
 import {review} from '../engine/programme/review.js';
 import {replay} from './explorer.js';
@@ -182,6 +184,7 @@ test('the public invitation, opening, receipt, cutting and reread agree without 
       assert.equal(receipt.piece,prefix+show.piece);
     }else {
       assert.equal(ending.archive.object,hidden);
+      assert.deepEqual(result.story.plate,souvenir(w.setting,visits[w.setting.story]));
       const label=result.story.pages[0].carbon;
       assert(label.words.includes(show.occasion)||label.words.includes(show.piece));
       assert(!label.words.includes(hidden));

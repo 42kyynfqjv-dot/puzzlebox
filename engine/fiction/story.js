@@ -1,4 +1,5 @@
 import {guestPart} from '../programme/visitor.js';
+import {souvenir} from '../programme/souvenirs.js';
 import {reveal} from './unpacking.js';
 import {playbill} from './bills.js';
 import {parts} from './parts.js';
@@ -113,7 +114,8 @@ export function published(s){
   const recap=pages.length&&script.call.incident?rehearsal(w.setting)||w.setting.intro:null;
   const action=s.closed&&accomplished(w.setting);
   const {story,venue}=w.setting;
-  const plate=action&&(story==='repair'?parts[venue.id]:story==='witness'?exhibits[venue.id]:visits[story]);
+  const plate=action&&(story==='repair'?parts[venue.id]:story==='witness'?exhibits[venue.id]:
+    souvenir(w.setting,visits[story]));
   return {arrival,...(incident?{incident}:{}),...(recap?{recap}:{}),pages,
     ...(action?{action}:{}),...(plate?{plate,reveal:reveal(w.setting)}:{}),...(s.closed?{coda}:{})};
 }
