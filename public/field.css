@@ -128,7 +128,7 @@
  .face{min-height:55px;padding-block:4px}.pick-grid{row-gap:7px}
  .extra{margin:1px 0}.picks-head .link{min-height:36px}
 }
-@media(max-width:600px) and (max-height:765px){
+@media(min-width:420px) and (max-width:600px) and (max-height:765px){
  .settings{grid-template-columns:1fr 1fr;gap:8px}
  .settings legend{font-size:15px}.settings .segment span{font-size:12px;min-height:42px;padding:3px 0}
  #how-many{display:none}

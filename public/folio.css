@@ -46,7 +46,7 @@ legend{padding:0;font-size:clamp(22px,2.15vw,32px);letter-spacing:-.034em;line-h
 .pick input,.segment input{position:absolute;opacity:0;width:100%;height:100%;margin:0;inset:0;cursor:pointer}
 .face{height:100%;min-height:clamp(108px,9.25vw,138px);position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:10px 4px 12px;border-radius:12px;border:1px solid #cabb99;background:linear-gradient(135deg,#fffdf3,#faf1d9);box-shadow:0 3px #7a613726,inset 0 0 0 3px #fffaea;transition:transform .17s,background .17s,box-shadow .17s}
 .face strong{font:605 clamp(14px,1.27vw,18px)/1.08 var(--serif);letter-spacing:-.025em;text-align:center;z-index:1}
-.vignette{display:grid;place-items:center;position:relative;isolation:isolate}
+.vignette{flex:none;display:grid;place-items:center;position:relative;isolation:isolate}
 .vignette:before{content:"";position:absolute;inset:4px 7px;border:1px dashed #aa7c423b;z-index:-1;border-radius:50%;background:radial-gradient(circle,#efd69a8a 40%,transparent 72%)}
 .vignette svg{height:clamp(55px,5.1vw,76px);width:auto;filter:drop-shadow(0 3px 0 #a57b4636)}
 .tick{position:absolute;top:8px;right:8px;color:transparent;display:grid;place-items:center;width:17px;height:17px;border:1px solid #bbaa87;border-radius:50%;background:#fffcef}
@@ -147,14 +147,14 @@ legend{padding:0;font-size:clamp(22px,2.15vw,32px);letter-spacing:-.034em;line-h
  .settings{grid-template-columns:1fr;gap:11px;margin-top:16px;padding-top:12px}
  .settings legend{font-size:17px}
  .segments{margin-top:6px}
- .segment span{min-height:37px;font-size:14px}
+ .segment span{min-height:40px;font-size:14px}
  .place-name small{display:none}
  .place-name b{font-size:16px}
  .extra{margin-top:4px}.generate{font-size:18px;min-height:51px}
 }
 @media(max-width:365px){
  .imprint{font-size:9px;letter-spacing:.12em}.headband:has(nav button+button) .imprint>span+span{display:none}
- .face strong{font-size:14px}.face{gap:2px}.vignette svg{height:33px}.tick{top:3px;right:3px}
+ .face strong{font-size:14px}.face{gap:3px;padding-inline:5px 13px}.vignette svg{height:31px}.tick{top:3px;right:3px}
  .place-name b{font-size:15px}.picks legend{font-size:21px}
  .remember,.extra button{font-size:12px}
 }
