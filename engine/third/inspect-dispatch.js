@@ -77,7 +77,8 @@ function readReceipts(w,c){
     verify(!sends&&stub&&e.actor===stub.by&&e.summary.time===stub.at&&e.record===stub.record&&
       e.ink===stub.ink&&stub.kind===kind&&job.opened.includes(kind)&&
       job.opened.includes(c.outer+' with '+c.tag)&&job.opened.includes('other half of the stamp')&&
-      job.opened.includes('On the shelf,')===(c.store==='shelf'),'wrong collection slip');
+      job.opened.includes('On the shelf,')===(c.store==='shelf')&&
+      job.entry.includes(kind)&&!job.entry.includes(e.actor+' sent the '),'wrong collection slip');
   }
 }
 

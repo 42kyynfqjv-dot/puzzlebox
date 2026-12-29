@@ -23,12 +23,12 @@ postcard|The postcard turns over. # tucked ~ under one of the little paper corne
 panorama|The joined strips free a flap. # used the back of the mount as a stiffener for ~.
 fold|The spring catches release the bed of the press. # left ~ under it to flatten a crease.
 alibi|The signed page is thicker than the others. A pocket between the leaves holds ~.
-roster|The name matches a folder. There’s room under the flap for ~, folded twice.
+roster|The name matches a folder. Under its flap you find ~, folded twice.
 dispute|A paper wallet is stitched to the back of the statement. # kept ~ there.
 hooks|The peg tips forward. # dropped ~ into the letter slot just above it.
 table|The place card lifts. # used the little envelope underneath to hold ~.
 missing|The survey drawer rolls out. # slid ~ under the glass weight in the corner.
-trail|A board lifts on a concealed hinge. The recess is just deep enough for ~.
+trail|A board lifts on a concealed hinge. Inside you find ~ under a flat stone.
 sight|A drawer slides out beneath the stamped pictures. # fixed ~ to its base with a brass tack.
 sweep|The little cupboard rolls back. # folded ~ into the base of the model.
 docket|The canvas pocket slips out of its slot. # kept ~ inside, under yesterday’s post.
@@ -93,10 +93,10 @@ paddles|The shutters settle into place. A row of filing pins swings out with ~ o
 grilles|The stack clears the grilles. A tray rises with ~ under a strip of elastic.
 rails|The last bar slides out. # wound ~ into the roll to keep it out of the works.
 carousel|The last hook drops a clip into the tray. # used the clip to hold ~.
-interchange|The last wagon draws a clip out from under the tracks. It holds ~ against the dispatch sheet.
+interchange|The wagons match the dispatch drawing. # has folded the drawing round ~.
 proof|The restored word matches the name on a folder. # slipped ~ behind the proof.
 cancellation|The label matches a packet in the type tray. # has put ~ inside, well away from the wet ink.
-flags|The word appears in the club log. # kept ~ in a pocket on the facing page.
+flags|The word appears in the signal album. # kept ~ in a pocket on the facing page.
 weave|The woven label is on a linen sleeve. # stitched it to the edge of ~.
 carriage|The word appears on a paper tab. The tab lifts ~ out of the typewriter case.
 compounds|The concertina closes. Behind the last fold, # has made a pocket for ~.
@@ -131,9 +131,10 @@ function signing(s,h,e,j){
   const c=h.cargo,paper=authority[c.method];
   const previous=j.inbox.map(i=>h.trips[i]).find(t=>t.kind==='original');
   if(j.final){
-    if(c.method==='carry'&&h.events[previous.from].actor===e.actor){
-      return j.entry.replace(e.actor+' sent the '+s.object+'.',
-        s.courier+' brought the '+s.object+' back to me. I signed the receipt.');
+    if(c.method==='carry'){
+      const arrival=h.events[previous.from].actor===e.actor?
+        j.entry.replace(e.actor+' sent the '+s.object+'.',s.courier+' brought the '+s.object+' back to me.'):j.entry;
+      return arrival+' I signed the delivery receipt.';
     }
     return j.entry;
   }
