@@ -8,6 +8,13 @@
 .brief p.scene-copy{font-size:15px;line-height:1.41}
 .brief h2:has(+.scene-copy){margin-top:5px;margin-bottom:10px}
 .arrival::first-letter{font-size:2.35em;line-height:.91;font-weight:570;color:#98401f;float:left;padding:2px 4px 0 0}
+.claim-stubs{width:100%;max-width:335px;filter:drop-shadow(0 5px 3px #10160877)}
+@media (prefers-reduced-motion:no-preference){
+ .claim-stubs .stub-0{animation:counter-slip .57s cubic-bezier(.21,.75,.37,1)}
+ .claim-stubs .stub-1{animation:ticket-slip .57s cubic-bezier(.21,.75,.37,1)}
+}
+@keyframes counter-slip{from{transform:translate(-22px,6px) rotate(-4deg)}}
+@keyframes ticket-slip{from{transform:translate(22px,-7px) rotate(3deg)}}
 .felt.with-scene{min-height:88px;padding:7px}
 .felt.with-scene>.prop-art,.felt.with-scene>.parcel-art{width:139px;max-height:94px}
 .felt.with-scene+.observation{font:510 15px/1.35 var(--body);color:#574b36;margin:10px 0 14px}

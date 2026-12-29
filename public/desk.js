@@ -1,3 +1,4 @@
+import {counterfoil} from './counterfoil.js';
 import {medallion} from './medallion.js';
 import {brief,moment,afterword,observation} from './chapters.js';
 export {brief,story} from './chapters.js';
@@ -203,7 +204,7 @@ export function examine(game,previous=false){
         ${btn('hint',icon('bulb',17)+' Hint','outline')}
       </div>`,{style:'discovery'});
   }
-  return frame(esc(a.name),`<div class="felt${scene&&a.leaf?' with-scene':''}">${a.parcel?parcelArt(a.parcel,a.wrap):miniature(asDrawn(game,a))}${a.cut?binding(a.cut,true):''}</div>
+  return frame(esc(a.name),`<div class="felt${scene&&a.leaf?' with-scene':''}">${a.ticket?counterfoil(a.ticket,game.case.date):a.parcel?parcelArt(a.parcel,a.wrap):miniature(asDrawn(game,a))}${a.cut?binding(a.cut,true):''}</div>
     ${detail?`<p class="observation">${esc(detail)}</p>`:''}
     ${scene}${under}<div class="stack">${items}</div>
     ${a.leaf?btn('journal',icon('book',18)+' Journal','link wide'):''}
