@@ -154,6 +154,8 @@ class Reading:
                     assert cut[k].casefold() in self.scene.casefold()
                 assert cut['text'] not in [self.role,self.scene,self.coda,*self.text]
                 assert cut['text'] not in str(self.start)
+                if self.carbon:
+                    assert any(cut[k].casefold() in self.carbon['words'].casefold() for k in ('headline','caption'))
                 form=game['ending']['archive'].get('paper')
                 if form:
                     assert form['occasion'].casefold()==cut['headline'].casefold()

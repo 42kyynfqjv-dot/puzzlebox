@@ -7,6 +7,8 @@ import {begin,view,play} from '../engine/quiet.js';
 import {illustrate} from '../engine/fiction/story.js';
 import {invitation} from '../engine/fiction/bills.js';
 import {guestPart} from '../engine/programme/visitor.js';
+import {visitingOrder} from '../engine/programme/labels.js';
+import {parties} from '../engine/fiction/carbons.js';
 import {guests} from '../engine/fiction/guests.js';
 import {papers} from '../engine/fiction/papers.js';
 import {venues} from '../engine/second/catalog.js';
@@ -178,7 +180,12 @@ test('the public invitation, opening, receipt, cutting and reread agree without 
       const prefix=w.setting.story==='voucher'?show.order+' for the ':
         show.stand&&w.setting.story==='loan'?'display stand for the ':'';
       assert.equal(receipt.piece,prefix+show.piece);
-    }else assert.equal(ending.archive.object,hidden);
+    }else {
+      assert.equal(ending.archive.object,hidden);
+      const label=result.story.pages[0].carbon;
+      assert(label.words.includes(show.occasion)||label.words.includes(show.piece));
+      assert(!label.words.includes(hidden));
+    }
     for(const page of [story(result),finale(result)]){
       assert.equal(page.split(show.coda).length,2);
       for(const path of art)assert(page.includes('d="'+path+'"'));
@@ -188,6 +195,27 @@ test('the public invitation, opening, receipt, cutting and reread agree without 
   }
   assert(played.size>=12,JSON.stringify([...played]));assert.equal(seen.size,5);
 });
+test('all 32000 visiting slips describe only the current job at the right address',()=>{
+  const forms=new Set();
+  let count=0;
+  for(const site of venues)for(const later of [false,true]){
+    for(const show of diary(site.id,later))for(const [story,rows] of parties)for(const row of rows){
+      assert.strictEqual(visitingOrder({story},row),row);
+      const label=visitingOrder({story,show},row);
+      check(label.words);
+      assert.equal(label.by,row.by);assert.equal(label.scene,row.scene);
+      assert(!label.words.includes(show.coda));
+      assert(label.words.includes(show.piece)||label.words.includes(show.occasion));
+      assert.doesNotMatch(label.words,/clockwork camera timer|founders’ keepsake box|painted lantern slide|engraved thank-you medal|carved printing block|tiny replica|two-way curtain runner|opening year panorama/i);
+      assert(label.words.split(' ').length<=25,label.words);
+      forms.add(row.by);count++;
+    }
+  }
+  assert.equal(count,32000);
+  assert.equal(forms.size,32);
+  assert.throws(()=>visitingOrder({story:'medal',show:diary('radio')[0]},parties.get('camera')[0]));
+});
+
 test('the delivery driver collects the route board for the double-decker',()=>{
   const w=generate({...base,venue:'bus',seed:'F00000000C8-C668'});
   assert.equal(w.setting.story,'voucher');

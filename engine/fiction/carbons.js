@@ -4,6 +4,7 @@
 // | packing note | interruption | what you do once the parcel is open.
 // Nothing in this file is shipped with the browser.
 import {random} from '../random.js';
+import {visitingOrder} from '../programme/labels.js';
 
 export const workshops=new Map();
 for(const row of `
@@ -169,5 +170,5 @@ export function workOrder(w){
   }
   const rows=parties.get(s.story);
   if(!rows?.length)throw Error('No visiting order');
-  return random('orders/'+c.seed+'/'+s.venue.id+'/'+s.story).pick(rows);
+  return visitingOrder(s,random('orders/'+c.seed+'/'+s.venue.id+'/'+s.story).pick(rows));
 }
