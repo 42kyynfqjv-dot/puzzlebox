@@ -54,6 +54,12 @@ The assignment must fit its subject. A driver collecting something for the doubl
 
 After a visiting event, the final screen and the completed book include a cutting from *The District Gazette*. Five types of closing action use the same illustration on the object itself. A single picture travels with the closing report. The other engravings remain on the server. The journal never opens a case with tomorrow’s headlines.
 
+### Times and voices
+
+The serial in a newly dealt code selects the visiting programme. A display of a signal at noon may be held after lunch. In these cases the player or the clockmaker sets a model to twelve. The signed working times stay intact. A lighthouse visit can belong to any of five people, so the invitation describes a wandering spot of light without committing them all to an evening performance. The carpenter and the teacher each have a different reason to put the model back in working order.
+
+The personal opening gives the player a reason to care. The public incident supplies the problem. In one visit a class has made two thank-you cards too big for your satchel. The ceremony then establishes that nobody knows which two people to thank. The role can recur with another exhibit. A test checks all 800 pairings of visiting role and public script for repeated five-word phrases across the two introductions and across the two farewells. Other tests cover all 1,000 casts of local jobs, earlier seed ranges and signed afternoon records in the three time-sensitive demonstrations.
+
 ### The collection ticket
 
 In a newly dealt delivery, a clerk keeps the return slip. The traveller carries the original, a claim ticket or a release order. If the clerk signs at two desks, the second entry can recognise their own writing. A torn letter uses the same words as the corresponding journal entry. The locations and order of the scraps stay fixed when the text changes.

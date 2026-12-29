@@ -7,6 +7,10 @@ import {begin,view,play} from '../engine/quiet.js';
 import {illustrate} from '../engine/fiction/story.js';
 import {invitation} from '../engine/fiction/bills.js';
 import {guestPart} from '../engine/programme/visitor.js';
+import {dayPart,dayJob} from '../engine/programme/local.js';
+import {routes} from '../engine/fiction/routes.js';
+import {restorations} from '../engine/fiction/restorations.js';
+import {legends} from '../engine/fiction/legends.js';
 import {visitingOrder} from '../engine/programme/labels.js';
 import {parties} from '../engine/fiction/carbons.js';
 import {guests} from '../engine/fiction/guests.js';
@@ -307,4 +311,94 @@ test('programme review rejects a cross-site import, forged plinth, coda, omitted
   const prior=generate(cfg);
   prior.setting.show=w.setting.show;
   assert.throws(()=>validate(prior),/programme/);
+});
+
+test('a harbour invitation has no fixed curtain time and a carpenter can take the call',()=>{
+  const cfg={...base,venue:'beacon',seed:'F11550A0249-Y64F',kinds:letters,level:'expert',length:'long'};
+  const w=generate(cfg),s=begin(w);
+  const bill=invitation(w),r=illustrate(s,{game:view(s)});
+  assert.equal(bill.title,'A Wandering Star');
+  assert.match(bill.hook,/harbour fits on a tea tray/);
+  assert.match(r.story.arrival,/handiest carpenter/);
+  assert.match(r.game.case.intro,/model harbour/);
+  assert.doesNotMatch([bill.hook,r.story.arrival,r.game.case.intro].join(' '),/tonight|morning|afternoon|saturday/i);
+  const ending=replay(r.game,a=>illustrate(s,play(s,a))).game.ending;
+  assert.match(ending.returnText,/harbour mouth/);
+  assert.match(illustrate(s,{game:view(s)}).story.coda,/carpenter’s pencil/);
+  // A courier’s workday can reach well past lunch. The market bell
+  // cannot be the sound that summons a helper to fix that same bell.
+  const fish=generate({...base,venue:'fish',seed:'F493A7E501A-D61N',length:'long'});
+  const session=begin(fish),open=illustrate(session,{game:view(session)});
+  assert.match(open.story.arrival,/pinning on your badge/);
+  assert.match(open.game.case.intro,/can’t make it ring/);
+  assert.doesNotMatch(open.story.arrival,/bell|morning/i);
+});
+
+test('a model can be set to noon after lunch, with all signed times intact',()=>{
+  const old={v:'3',venue:'clock',seed:'F493A7E501A-D000'};
+  const now={...base,seed:'F493A7E501A-D60Z',length:'long'};
+  const needles={blooms:/photographer/i,time:/set the model harbour clock/i,clock:/clockmaker sets/i};
+  for(const [venue,pattern] of Object.entries(needles)){
+    const config={...now,venue},w=generate(config),s=begin(w);
+    assert.equal(w.setting.story,'repair');
+    assert(w.history.events.at(-1).minute>12*60);
+    const original=repairs.get(venue);
+    const card=invitation(w),open=illustrate(s,{game:view(s)});
+    assert.match(open.game.case.intro,pattern);
+    const book=[card.hook,open.story.arrival,open.story.incident,open.game.case.intro,w.setting.returnText].join(' ');
+    assert.doesNotMatch(book,/noon won’t wait|by noon|at noon|noon is coming|real harbour flag follows/i);
+    assert.equal(dayJob({...old,venue},original),original);
+    assert.equal(dayJob({...config,venue:undefined},original),original);
+    const fullyAltered=structuredClone(w);
+    fullyAltered.setting.mission.scene=fullyAltered.setting.intro=original.scene;
+    assert.throws(()=>validate(fullyAltered),/foreign object/);
+    const wrong=structuredClone(w);
+    wrong.setting.returnText=wrong.history.ending.returnText=wrong.setting.mission.after='The signal was late.';
+    assert.throws(()=>validate(wrong),/foreign object/);
+    const finish=replay(open.game,a=>illustrate(s,play(s,a))).game.ending;
+    assert.equal(finish.returnText,w.setting.returnText);
+  }
+});
+
+test('every local cast and visiting programme has its own opening and one copy of each beat',()=>{
+  const fresh={...base,seed:seed(7800)},prior={...base,seed:seed(7799)};
+  const chunks=line=>{
+    const a=line.toLowerCase().match(/[a-z]+(?:’[a-z]+)?/g);
+    return a.slice(4).map((_,i)=>a.slice(i,i+5).join(' '));
+  };
+  function noEcho(a,b){
+    const used=new Set(chunks(a));
+    for(const phrase of chunks(b))assert(!used.has(phrase),phrase+' in '+a+' / '+b);
+  }
+  let count=0,pairs=0;
+  for(const v of venues){
+    for(const kind of ['repair','witness']){
+      const prefix=v.family+(kind==='repair'?'R':'W');
+      const home=(kind==='repair'?restorations:legends).find(r=>r.id===v.id);
+      const cast=[home,...routes.filter(r=>r.id.startsWith(prefix))];
+      assert.equal(cast.length,5);
+      const job=kind==='repair'?dayJob(fresh,repairs.get(v.id)):witnesses.get(v.id);
+      for(const role of cast){
+        assert.equal(dayPart(prior,kind,role),role);
+        const next=dayPart(fresh,kind,role);
+        const lead=next.arrival+' '+(next.incident||job.scene);
+        assert.match(next.arrival,/\byou(?:rs?)?\b/i);
+        assert.equal(next.id,role.id);
+        for(const line of [lead,next.turn,next.coda,job.after])check(line);
+        assert(lead.split(' ').length<=88&&!lead.includes(next.turn)&&!lead.includes(next.coda));
+        assert.doesNotMatch(next.coda,/^You (?:give|hand|show|tell|ask|help) (?:her|him|them)\b/);
+        count++;
+      }
+    }
+  }
+  for(const role of [...papers,...guests].map(guestPart)){
+    for(let i=0;i<5;i++){
+      const script=card(role.id.replace(/\d+$/,''),i);
+      noEcho(role.arrival,script.scene);
+      noEcho(role.coda,script.after);
+      pairs++;
+    }
+  }
+  assert.equal(count,1000);
+  assert.equal(pairs,800);
 });
