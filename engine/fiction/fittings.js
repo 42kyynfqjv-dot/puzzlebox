@@ -96,7 +96,7 @@ export function counterView(session,game){
     return detail?{...game,focus:{...f,detail}}:game;
   }
   const venue=session.world.setting?.venue;
-  const model=session.world.setting.show&&mode==='drains'?
+  const model=session.world.setting?.show&&mode==='drains'?
     'A brass working model of the gutters over the entrance. Rain channels run beneath a clear plate in an oilskin folder.':'';
   const text=model|| (mode==='trail'?fittings.get(mode):v==='3'?localSurface(venue,mode)||fittings.get(mode):
     venue?.id==='mill'&&['docket','sight','split'].includes(mode)?localSurface(venue,mode):undefined);

@@ -219,6 +219,16 @@ test('all 32000 visiting slips describe only the current job at the right addres
   assert.throws(()=>visitingOrder({story:'medal',show:diary('radio')[0]},parties.get('camera')[0]));
 });
 
+test('an earlier voucher customer still arrives with the same family handcart',()=>{
+  const role=papers.find(t=>t.id==='voucher10');
+  assert.match(role.arrival,/borrowed handcart/);
+  assert.match(guestPart(role).arrival,/read a poster/);
+  const cfg={v:'3',seed:'A0000002439-H3UC',level:'gentle',length:'short',kinds:['keys']};
+  const w=generate(cfg);
+  assert.equal(w.setting.venue.id,'clock');
+  assert(!w.setting.show);
+});
+
 test('the delivery driver collects the route board for the double-decker',()=>{
   const w=generate({...base,venue:'bus',seed:'F00000000C8-C668'});
   assert.equal(w.setting.story,'voucher');

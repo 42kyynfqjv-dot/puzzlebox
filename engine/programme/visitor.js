@@ -31,6 +31,9 @@ const parts={
   voucher7:{
     arrival:'You’re collecting a parcel for a live broadcast. Your listeners have been promised a description of the contents. The clerk wants proof it’s yours.'
   },
+  voucher10:{
+    arrival:'It’s the first time your family has trusted you with a collection on your own. Your father’s pretending to read a poster outside. He’s chosen one with a very good view of proceedings.'
+  },
   medal7:{
     arrival:'Your class put a handful of pennies into the staff collection. You’re here to help with the surprise and report back to everyone at school.'
   },
