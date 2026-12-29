@@ -1,0 +1,161 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {KINDS} from '../engine/settings.js';
+import {generate} from '../engine/generate.js';
+import {validate} from '../engine/validate.js';
+import {begin,view,play} from '../engine/quiet.js';
+import {illustrate} from '../engine/fiction/story.js';
+import {invitation} from '../engine/fiction/bills.js';
+import {guests} from '../engine/fiction/guests.js';
+import {papers} from '../engine/fiction/papers.js';
+import {venues} from '../engine/second/catalog.js';
+import {incidents} from '../engine/second/incidents.js';
+import {witnesses} from '../engine/third/witnesses.js';
+import {repairs} from '../engine/third/repairs.js';
+import {episode,exhibition} from '../engine/third/deal.js';
+import {diary} from '../engine/programme/index.js';
+import {card,appearance} from '../engine/programme/appearance.js';
+import {review} from '../engine/programme/review.js';
+import {replay} from './explorer.js';
+import {brief,story,finale} from '../public/desk.js';
+import {upper} from '../engine/random.js';
+
+const seed=(n,deck='A')=>'F9292929292-'+deck+n.toString(36).padStart(3,'0').toUpperCase();
+const base={v:'3',venue:'radio',level:'classic',length:'regular',kinds:['keys','maps','order']};
+const letters=Object.keys(KINDS);
+const forbidden=/\b(?:gore|corpse|murder\w*|dead|blood\w*|kill\w*|naked|nude|porn\w*|sexual\w*|gun|weapon\w*|stab(?:s|bed|bing)?|horror|violent|explosives?|vicious|wounded|assault|undefined|NaN)\b|crank pin|look around|go to the|where to look|you need to|ready to solve|next room|(?:remaining|next) puzzles?|use this (?:key|code)|follow the labels|needs evidence/i;
+const check=text=>{
+  assert.doesNotMatch(text,forbidden);
+  assert.doesNotMatch(text,/[{}<>|%@~]|\bthe the\b|  |\s[,.?!]/i);
+  assert.equal(text.split('“').length,text.split('”').length,text);
+};
+test('500 physical exhibits and 80 visiting scripts keep the same story across 80000 possible openings',()=>{
+  const roles=[...papers,...guests],types=new Set(roles.map(q=>q.id.replace(/\d+$/,'')));
+  const previous=new Set([...repairs,...witnesses,...incidents].map(([,v])=>v.title));
+  previous.add('The Village at Sea');
+  const bills=new Set(),lines=new Set(),hooks=new Set();
+  for(const type of types)for(let i=0;i<5;i++){
+    const {title,scene,hook}=card(type,i);
+    assert(!previous.has(title),title);
+    check(title);check(hook);
+    assert.doesNotMatch(hook,/(?:clockwork camera timer|two-way curtain runner|carved printing block|painted lantern slide|tiny replica|thank-you medal|opening year panorama|founders’ keepsake box)/i);
+    bills.add(title);lines.add(scene);hooks.add(hook);
+  }
+  for(const set of [bills,lines,hooks])assert.equal(set.size,80);
+  let n=0,stands=0;
+  const fields=['piece','occasion','coda'].map(k=>new Set());
+  for(const v of venues)for(const [i,e] of diary(v.id).entries()){
+    assert(Object.isFrozen(e));assert.equal(i,e.slot);
+    assert.notEqual(v.piece,e.piece);
+    assert.notEqual(v.occasion,e.occasion);
+    [e.piece,e.occasion,e.coda].forEach((field,j)=>{fields[j].add(field);check(field);});
+    assert.match(e.coda,/[.!?”]$/);
+    assert(!/^(the|an?) /.test(e.piece));
+    if(e.stand)stands++;
+    for(const type of types){
+      const {scene,after}=appearance(type,e,'Nell');
+      assert(scene.includes(e.piece)&&scene.includes(e.occasion),scene);
+      assert.equal(scene.includes('display stand for the '),type==='loan'&&e.stand,scene);
+      if(type==='medal')assert(scene.includes('Nell')&&after.includes('Nell'));
+      check(scene);check(after);
+      for(const actor of roles.filter(p=>p.id.replace(/\d+$/,'')===type)){
+        const opening=actor.arrival+' '+scene;
+        assert(!actor.incident);
+        assert(opening.split(' ').length<=80,opening);
+        assert(![actor.turn,actor.coda,after,e.coda].some(line=>opening.includes(line)),opening);
+        assert.match(actor.arrival,/\byou(?:rs?)?\b/i);
+        n++;
+      }
+    }
+  }
+  assert.equal(n,80000);assert.equal(stands,5);
+  for(const field of fields)assert.equal(field.size,500);
+});
+test('only the third pinned band deals the five exhibitions, across each seam and all decks',()=>{
+  for(const serial of [0,3899,3900,7799,11700,46655]){
+    assert(!exhibition({...base,seed:seed(serial)},'lantern'));
+  }
+  for(const cfg of [{v:'2'},{venue:undefined},{seed:'9055C704B6'},{seed:seed(7800).replace(/^F/,'A')}]){
+    assert(!exhibition({...base,seed:seed(7800),...cfg},'lantern'));
+  }
+  const count=new Map();
+  for(let d=0;d<36;d++){
+    const deck=d.toString(36).toUpperCase();
+    const prior=[];
+    for(let t=0;t<3905;t++){
+      const cfg={...base,seed:seed(t%3900+7800,deck)};
+      const kind=episode(cfg),show=exhibition(cfg,kind);
+      if(['repair','witness'].includes(kind))assert(!show);
+      else {
+        assert(show);
+        assert(!prior.slice(-4).includes(show.piece));
+        if(t<3900){
+          const totals=count.get(kind)||Array(5).fill(0);
+          totals[show.slot]++;count.set(kind,totals);
+        }
+      }
+      prior.push(show?.piece);
+    }
+  }
+  assert.equal(count.size,10);
+  for(const a of count.values())assert.deepEqual(a,Array(5).fill(2340));
+});
+test('the public invitation, opening, receipt, cutting and reread agree without a preview of the ending',()=>{
+  const played=new Set(),seen=new Set();
+  for(let i=0;i<192;i++){
+    const cfg={...base,seed:seed(i+7800),venue:venues[i%100].id,
+      kinds:[letters[(i+Math.floor(i/12))%8]],level:['gentle','classic','expert'][i%3],length:'short'};
+    const w=generate(cfg),show=w.setting.show,cover=invitation(w),s=begin(w);
+    const start=illustrate(s,{game:view(s)});
+    assert.equal(start.game.case.title,cover.title);
+    if(!show){assert(['repair','witness'].includes(w.setting.story));continue;}
+    const html=brief({...start.game,story:start.story});
+    assert(html.includes(show.occasion)&&html.includes(show.piece)&&html.includes(start.story.incident));
+    const concealed=JSON.stringify([cover,start]);
+    assert(!concealed.includes(show.coda)&&!concealed.includes(w.setting.returnText));
+    const hidden=w.setting.mission?.object;
+    if(hidden)assert(!concealed.toLowerCase().includes(hidden.toLowerCase()),hidden);
+    let result;
+    replay(start.game,a=>illustrate(s,play(s,a)),(_,r)=>{
+      if(r.error)return;
+      if(r.game.ending){result={...r.game,story:r.story};return;}
+      if(r.story)assert(!JSON.stringify(r).includes(show.coda));
+    });
+    const {ending}=result;
+    assert.equal(ending.headline,cover.title);
+    assert.equal(ending.cutting.headline,upper(show.occasion));
+    assert.equal(ending.cutting.caption,upper(show.piece));
+    assert.equal(ending.cutting.text,show.coda);
+    assert.equal(ending.returnText,w.setting.returnText);
+    const receipt=ending.archive.paper;
+    if(receipt){
+      assert.equal(receipt.occasion,show.occasion);
+      assert.equal(receipt.piece,(show.stand&&w.setting.story==='loan'?'display stand for the ':'')+show.piece);
+    }else assert.equal(ending.archive.object,hidden);
+    for(const page of [story(result),finale(result)])assert.equal(page.split(show.coda).length,2);
+    assert.deepEqual(view(s).ending.cutting,ending.cutting);
+    played.add(w.setting.story);seen.add(show.slot);
+  }
+  assert(played.size>=12,JSON.stringify([...played]));assert.equal(seen.size,5);
+});
+test('programme review rejects a cross-site import, forged plinth, coda, omitted show and mistaken guest',()=>{
+  const w=generate({...base,seed:Array.from({length:12},(_,i)=>seed(i+7800)).find(seed=>episode({seed})==='medal')});
+  const cfg={...base,seed:seed(1)};
+  assert(review(w));
+  for(const alter of [
+    q=>delete q.setting.show,
+    q=>q.setting.show=diary('mill')[q.setting.show.slot],
+    q=>q.setting.show.stand=!q.setting.show.stand,
+    q=>q.setting.show.coda='Some other event.',
+    q=>q.setting.intro=q.setting.mission.scene='Some other cast.',
+    q=>q.setting.title=q.setting.mission.title='An unrelated headline',
+    q=>q.setting.returnText=q.setting.mission.after=q.history.ending.returnText='A different reward.'
+  ]){
+    const q=structuredClone(w);alter(q);
+    assert(!review(q));
+    assert.throws(()=>validate(q),/programme/);
+  }
+  const prior=generate(cfg);
+  prior.setting.show=w.setting.show;
+  assert.throws(()=>validate(prior),/programme/);
+});
