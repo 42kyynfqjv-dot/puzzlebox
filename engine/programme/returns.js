@@ -125,12 +125,18 @@ const authority={carry:'delivery receipt',deposit:'claim ticket',reserve:'releas
 // A signed ticket travels on. The sender keeps a counterfoil, never
 // another original. The working paper was to hand when the runner came.
 // The outgoing signature predates any returns, so nobody quotes a future
-// reply in an earlier entry. Letters that have to be physically pieced
-// together keep their original words and all their existing seams.
+// reply in an earlier entry. If the same person worked at two counters,
+// acknowledge the second signature instead of having them meet themselves.
 function signing(s,h,e,j){
-  if(j.mode==='tear'||j.mode==='carbon'||j.final)return j.entry;
-  const c=h.cargo;
-  const paper=authority[c.method];
+  const c=h.cargo,paper=authority[c.method];
+  const previous=j.inbox.map(i=>h.trips[i]).find(t=>t.kind==='original');
+  if(j.final){
+    if(c.method==='carry'&&h.events[previous.from].actor===e.actor){
+      return j.entry.replace(e.actor+' sent the '+s.object+'.',
+        s.courier+' brought the '+s.object+' back to me. I signed the receipt.');
+    }
+    return j.entry;
+  }
   if(!e.i){
     const first=s.incident.start+' ';
     const outer='the '+s.object+' with '+c.tag;
@@ -138,22 +144,30 @@ function signing(s,h,e,j){
       c.method==='deposit'?'I sent round the claim ticket for '+outer+'.':
       'I made out a release order for '+outer+'.');
   }
+  const note=j.seen?j.seen+' ':'';
+  if(j.prior)return note+'I had the '+j.document+' on file. I signed a copy for '+s.courier+'.';
   if(j.inbox.length!==1)return j.entry;
-  const leg=h.trips[j.inbox[0]],sender=h.events[leg.from];
-  if(e.master&&c.method==='carry')return j.entry;
+  const sender=h.events[h.trips[j.inbox[0]].from];
+  if(e.master&&c.method==='carry'){
+    if(sender.actor!==e.actor)return j.entry;
+    return note+s.courier+' brought the '+s.object+' back to me. I signed the '+e.record+' before it went on.';
+  }
   const what='the '+(e.master?paper:j.document);
+  if(sender.actor===e.actor){
+    return note+'I recognised my own mark on '+what+'. This time I signed in full.';
+  }
   const marks=[
     'I signed '+what+' just below '+sender.actor+'’s name.',
-    'The '+sender.ink+' ink on '+what+' was still damp when I added my initials.',
+    'I added my initials to '+what+', beside the stroke of '+sender.ink+' ink.',
     'I checked '+sender.actor+'’s mark on '+what+' before adding mine.',
     'I put my initials in the margin of '+what+'. '+s.courier+' waited for the ink to dry.',
     'I held '+what+' up to the light. '+sender.actor+'’s signature shows through the paper.',
     'I signed '+what+'. I’d been using the same pen for my '+e.record+'.',
-    'I put a tick on my '+e.record+' when '+s.courier+' brought '+what+'.',
-    'I ruled a space on my '+e.record+' for the return and passed '+what+' on.'
+    'I put a tick on my '+e.record+' when '+s.courier+' brought '+what+' round for me to sign.',
+    'I signed '+what+' and ruled a space on my '+e.record+' for the return.'
   ];
   const stamp=marks[(h.events[0].minute+e.i)%marks.length];
-  return (j.seen?j.seen+' ':'')+stamp;
+  return note+stamp;
 }
 
 export function fileReturn(s,h,e){

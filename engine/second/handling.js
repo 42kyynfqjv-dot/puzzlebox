@@ -236,7 +236,7 @@ export function handling(s,h,plan,assignments,kinds,third=false){
 
 // Preserve each old paper puzzle's tear pattern, order, labels and stream.
 // Identify the pieces by the surviving joins, without consulting the answer.
-function writeSlip(mode,facts,e){
+function writeSlip(mode,facts,e,puzzle){
   const left=facts.flatMap(q=>q.slips);
   const overlap=mode==='carbon',seq=[];
   while(left.length){
@@ -259,6 +259,8 @@ function writeSlip(mode,facts,e){
   }
   divisions.push(words.length);
   for(const [i,q] of seq.entries())q.text=words.slice(divisions[i],divisions[i+1]+Number(overlap)).join(' ');
+  if(puzzle)puzzle.hints[2]=overlap?'Begin with “'+seq[0].text+'”.':
+    'Start with “'+seq[0].text+'”, then “'+seq[1].text+'”.';
 }
 
 export function returnSlips(w){
@@ -312,7 +314,14 @@ export function returnSlips(w){
       job.outbox.length>1?e.actor+' kept the returns together.':
       job.vault?e.actor+' left a folded return inside.':'A folded receipt is attached to '+e.actor+'’s entry.';
     job.opened=open+' '+closing;
-    if(h.cargo&&returnVisit(w.config))fileReturn(s,h,e);
+    if(h.cargo&&returnVisit(w.config)){
+      // Changing the words upstream of the paper cutter would reroll the
+      // scraps and change later props on a rollback. Keep each seam, letter
+      // and shuffle, then set the type from the corrected signed entry.
+      const earlier=job.entry;
+      fileReturn(s,h,e);
+      if(earlier!==job.entry&&['tear','carbon'].includes(job.mode))writeSlip(job.mode,facts,e,p);
+    }
   }
   return w;
 }
