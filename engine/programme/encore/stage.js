@@ -23,7 +23,7 @@ folding castle|the castle builders’ workshop|A paper gate opens onto a second 
 polished practice rail|the one-handed dance recital|One hand on the rail, the teacher draws a slow circle with her foot. Forty shoes in the audience complete it.
 blue silk canopy|the ballroom under the sea|The canopy dips and a shoal of dancers changes direction together. From the balcony the floor looks a fathom deep.
 floor-length practice mirror|the dance teachers’ farewell|The teacher takes one last look at the long line behind her in the glass. Her first pupil has come back to lead it.
-feathered dance fan|the midsummer fan lesson|A dozen fans snap shut at once. The instructor opens hers just far enough to hide a smile.
+feathered dance fan|the fan dance lesson|A dozen fans snap shut at once. The instructor opens hers just far enough to hide a smile.
 brass dance band lectern|the first night of the new band|The new leader taps the stand twice. His father, out in the hall this year, still raises both hands.
 green satin dragon|the dragon’s naming day|A child suggests the name Basil. Three voices inside the green satin try it out, each at a different pitch.
 carved gondola|the boatmen’s comic opera|The gondolier steps ashore with exaggerated care. The stagehands have given the canal a lively swell in his honour.
@@ -33,7 +33,7 @@ gilded harp|the harp makers’ afternoon|A harp maker picks out a tune from her 
 oak wind machine|the live sound effects challenge|Listeners send in their guesses. A lady who has spent forty years at sea is quite certain the wind is blowing from the west.
 painted station clock|the studio race against time|The producer gives the clock a five-minute start. A quick change of costume later, the cast have caught up and are waiting for it.
 giant speaking trumpet|the children’s town crier contest|The winner takes a breath and announces that her little brother has found his shoes. The news travels three streets.
-clockwork nightingale|the first dawn chorus relay|The nightingale sings on cue. At home a canary, carefully covered for the night, decides to get up.
+clockwork nightingale|the birdsong relay|The nightingale sings on cue. At home a canary, carefully covered for the night, decides to get up.
 papier-mâché moon|the astronomers’ radio play|The professor describes a crater from memory. Behind the glass an artist quietly puts it back on the right side of the moon.
 striped balancing chair|the balancing school graduation|Nobody sits down until the last pupil brings the chair back to the ground. The principal then tries it for comfort.
 silver parade bicycle|the silver wheel circuit|A line of white gloves goes up as the rider passes. Each glove comes down holding a little paper flower.
@@ -48,6 +48,6 @@ cherrywood spinet|the music room housewarming|The first notes of the spinet are 
 lace paper palace|the lamplighters’ pageant|The palace lights up one window at a time. In the very last window a paper hand draws the blind.
 jointed dragonfly|the insect animation lesson|A girl bends one joint a fraction of an inch. A dragonfly with a wingspan wider than her arms changes course.
 cut-paper locomotive|the railway storytellers’ night|As the train rounds the paper bend a whistle sounds from the back. The retired driver has brought his own.
-hinged oak silhouette|the four seasons in silhouette|The oak sheds its last leaf. A stagehand in the wings catches it in a basket already full of spring.
+hinged oak silhouette|the changing seasons show|The oak sheds its last leaf. A stagehand in the wings catches it in a basket already full of spring.
 painted glass lantern|the glass painters’ evening|The lantern casts a green hill on an empty wall. When the painter turns the glass a little, the hill grows a house.
 `.trim();
