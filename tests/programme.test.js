@@ -223,9 +223,10 @@ test('an earlier voucher customer still arrives with the same family handcart',(
   const role=papers.find(t=>t.id==='voucher10');
   assert.match(role.arrival,/borrowed handcart/);
   assert.match(guestPart(role).arrival,/read a poster/);
-  const cfg={v:'3',seed:'A0000002439-H3UC',level:'gentle',length:'short',kinds:['keys']};
-  const w=generate(cfg);
+  const cfg={v:'3',seed:'A0000002439-H3UC',level:'expert',length:'short',kinds:['objects','numbers']};
+  const w=generate(cfg),s=begin(w);
   assert.equal(w.setting.venue.id,'clock');
+  assert.equal(illustrate(s,{game:view(s)}).story.arrival,role.arrival);
   assert(!w.setting.show);
 });
 
