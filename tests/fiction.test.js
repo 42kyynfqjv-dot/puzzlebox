@@ -577,3 +577,22 @@ test('the first copy links each radio handover to the play without naming the pa
   assert.equal(book.pages[0].carbon.parcel,game.ending.archive.parcel);
   assert.equal(count,6);
 });
+
+test('new finds precede the dialogue and a repeat inspection preserves it as a memory',()=>{
+  const s=begin(generate({...base,venue:'radio'}));
+  let checked=false;
+  replay(view(s),data=>illustrate(s,play(s,data)),(_,response)=>{
+    if(checked||response.event?.type!=='opened')return;
+    const game={...response.game,story:response.story};
+    const discovery=examine(game);
+    assert(discovery.includes('data-do="take"'));
+    assert(discovery.indexOf('data-do="take"') < discovery.indexOf('class="carbon"'));
+    assert(!discovery.includes('recollection'));
+    const revisit=examine(game,true);
+    assert(revisit.includes('<details class="recollection">'));
+    assert(revisit.includes(game.story.pages[0].prose));
+    assert(!story(game).includes('recollection'));
+    checked=true;
+  });
+  assert(checked);
+});

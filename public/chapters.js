@@ -16,19 +16,21 @@ export function brief(game){
   return `<div class="story-meta">${date(f)}${read()}</div>
     <h2>${esc(f.title)}</h2>${!s.pages.length?lead(s.arrival):''}${reading(situation)}`;
 }
-function fragment(page){
+function fragment(page,previous=false){
   const {note,prose,carbon}=page;
+  const exchange=prose?reading(prose):'';
+  const scene=previous&&exchange?`<details class="recollection"><summary>${icon('book',16)} Earlier here</summary>${exchange}</details>`:exchange;
   return `<div class="passage">
-    ${carbon?`<div class="carbon"><div class="consignor">${esc(carbon.by)}<span>1 ${esc(carbon.parcel)}</span></div>
-      <div class="instruction-copy">${esc(carbon.words)}</div></div>`:''}
+    ${carbon?`<div class="carbon"><div class="consignor"><b>${esc(carbon.by)}</b><span>1 ${esc(carbon.parcel)}</span></div>
+      <div class="packing-copy">${esc(carbon.words)}</div></div>`:''}
     ${note?`<figure class="voice"><figcaption>${esc(note.by)} <span>·</span> <time>${esc(note.at)}</time></figcaption>
     <blockquote>${esc(note.words)}</blockquote></figure>`:''}
-    ${prose?reading(prose):''}</div>`;
+    ${scene}</div>`;
 }
 const current=game=>game.story?.pages.find(q=>q.id===game.focus.id);
-export function moment(game){
+export function moment(game,previous=false){
   const page=current(game);
-  return page?fragment(page):'';
+  return page?fragment(page,previous):'';
 }
 
 export function observation(game){
@@ -56,7 +58,7 @@ export function story(game){
   const body=`<article class="chapter">
     <div class="chapter-view">${plate(f.family,'story',f.site)}</div>
     ${date(f)}<h3>${esc(f.venue)}</h3>${lead(s.arrival)}${reading(s.incident||f.intro)}
-    ${s.pages.map(fragment).join('')}
+    ${s.pages.map(page=>fragment(page)).join('')}
     ${s.coda&&e?.archive?.summary?`<details class="whereabouts"><summary>How it got here</summary>${reading(e.archive.summary)}</details>`:''}
     ${s.coda&&e?ornament+reading(e.explanation)+(s.action?reading(s.action):'')+reading(e.returnText)+reading(s.coda):''}
   </article>`;

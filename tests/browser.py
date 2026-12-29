@@ -384,6 +384,18 @@ class Player(Explorer):
                 current=value['game']['focus']['id']
                 moment=next((row for row in value['story']['pages'] if row['id']==current),None)
                 expect(p.locator('dialog .passage')).to_have_count(int(bool(moment)))
+                expect(p.locator('dialog .recollection')).to_have_count(0)
+                if moment and 'carbon' in moment:
+                    tag=moment['carbon']
+                    for words in tag.values():
+                        expect(p.locator('dialog .carbon')).to_contain_text(words)
+                    stats['packing notes']+=1
+                    snap(p,self.device+'-packing-copy')
+                if value['game']['focus'].get('inside'):
+                    pos=p.locator('dialog [data-do=take]').first.evaluate("""b=>[
+                        b.getBoundingClientRect().bottom,b.closest('.sheet-body').getBoundingClientRect().bottom]""")
+                    assert pos[0]<=pos[1]+1,('First find below fold',pos,mode,self.size)
+                    stats['visible finds']+=1
                 if moment and 'note' in moment:
                     expect(p.locator('dialog .voice blockquote')).to_have_text(moment['note']['words'])
                     stats['visible testimony']+=1
@@ -412,6 +424,13 @@ class Player(Explorer):
                 expect(p.locator('.chapter')).to_contain_text(reading['action'])
             expect(p.locator('.chapter .passage')).to_have_count(len(reading['pages']))
             assert p.locator('.chapter .passage p').all_text_contents()==self.reading.text
+            if self.reading.carbon:
+                expect(p.locator('.chapter .carbon')).to_have_count(1)
+                expect(p.locator('.chapter .carbon')).to_contain_text(self.reading.carbon['words'])
+                expect(p.locator('.chapter .recollection')).to_have_count(0)
+                self.press('.chapter .whereabouts summary')
+                expect(p.locator('.chapter .whereabouts p')).to_have_text(value['game']['ending']['archive']['summary'])
+                self.press('.chapter .whereabouts summary')
             self.close()
             stats['story endings']+=1
             if value['game']['config']['v']!='1':

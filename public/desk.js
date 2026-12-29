@@ -174,11 +174,26 @@ export function read(a,game){
   return frame(esc(a.name),desk+packet(a)+`<div class="inline-actions">${btn('back-bag',icon('left',16)+' Bag','outline')}
     ${game.focus?btn('place','Try here','primary',`data-id="${a.id}"`):''}</div>`,{tag});
 }
-export function examine(game){
-  const a=game.focus,detail=observation(game),scene=a.leaf?moment(game):game.aside?
+export function examine(game,previous=false){
+  const a=game.focus,detail=observation(game),scene=a.leaf?moment(game,previous):game.aside?
     `<div class="glimpse"><p class="scene-copy">${esc(game.aside)}</p></div>`:'';
   const under=a.papers?.map(x=>`<details class="attached"><summary>${esc(x.name)}</summary>${packet(x)}</details>`).join('')||'';
   const items=a.inside?.map(q=>prop(q,'take','Take')).join('')||'';
+  // Keep the contents directly alongside the open object. Especially on a
+  // small screen, nobody should have to scroll past a conversation to see
+  // what has just fallen out. The final parcel has its own larger view.
+  if(a.leaf&&!a.sealed){
+    return frame(esc(a.name),`<div class="unpacked">
+      <div class="felt">${miniature(asDrawn(game,a))}</div>
+      ${detail?`<p class="observation">${esc(detail)}</p>`:''}
+      </div>${under}${items?`<div class="stack finds">${items}</div>`:''}
+      ${scene}
+      <div class="inline-actions found-tools">
+        ${btn('journal',icon('book',17)+' Journal','outline')}
+        ${btn('bag',icon('bag',17)+' Bag','outline')}
+        ${btn('hint',icon('bulb',17)+' Hint','outline')}
+      </div>`,{style:'discovery'});
+  }
   return frame(esc(a.name),`<div class="felt${scene&&a.leaf?' with-scene':''}">${a.parcel?parcelArt(a.parcel,a.wrap):miniature(asDrawn(game,a))}${a.cut?binding(a.cut,true):''}</div>
     ${detail?`<p class="observation">${esc(detail)}</p>`:''}
     ${scene}${under}<div class="stack">${items}</div>

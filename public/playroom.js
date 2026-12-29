@@ -8,7 +8,7 @@ import {help} from './ui.js';
 // sit on top. Returning from them never re-examines an object or asks for a hint.
 export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forget}){
   const drafts=new Map();
-  let pane='',pausedScroll=0,reading=null,adjusting=false,focusButton=null;
+  let pane='',discovery='',pausedScroll=0,reading=null,adjusting=false,focusButton=null;
   const music=player(a=>{
     if(pane==='music'&&!adjusting)show(pages.recordPlayer(get(),a),false,true);
   });
@@ -29,7 +29,7 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
     const g=get(),s=g.focus;
     if(!s)return closePage();
     const back=pane&&pane!=='object';
-    page('object',s.board?puzzle(g,s,draft(s)):pages.examine(g),!!s.board,preserve);
+    page('object',s.board?puzzle(g,s,draft(s)):pages.examine(g,discovery!==s.id),!!s.board,preserve);
     if(back){
       sheet.querySelector('.sheet-body').scrollTop=pausedScroll;
       if(focusButton)sheet.querySelector('[data-do="'+focusButton+'"]')?.focus({preventScroll:true});
@@ -104,7 +104,7 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
         if(Number(id)!==g.location)await send('go',{id:Number(id)});
         closePage();draw(true);return;
       case 'inspect':
-        await send('inspect',{id});return object();
+        await send('inspect',{id});discovery='';return object();
       case 'bag':case 'back-bag':
         reading=null;return page('bag',pages.bag(g));
       case 'read':
@@ -113,7 +113,14 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
       case 'take':{
         const name=s.inside.find(x=>x.id===id).name;
         await send('take',{id});
-        if(get().focus)object();
+        if(get().focus){
+          object();
+          const next=sheet.querySelector('[data-do="take"]');
+          if(next){
+            next.focus({preventScroll:true});
+            next.scrollIntoView({block:'nearest',behavior:'instant'});
+          }
+        }
         else {
           closePage();draw();
           main.querySelector('h1')?.focus({preventScroll:true});
@@ -140,6 +147,7 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
       case 'submit':{
         const result=await send('try',{id:key,choice:state.choice});
         if(result.type==='retry'){state.feedback='That didn’t work. Nothing has been lost.';break;}
+        discovery=key;
         drafts.delete(key);
         const header=main.querySelector('.brief');
         if(get().story&&header)header.innerHTML=pages.brief(get());
