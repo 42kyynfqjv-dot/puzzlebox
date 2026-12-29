@@ -29,7 +29,7 @@ const check=text=>{
   assert.doesNotMatch(text,/[{}<>|%@~]|\bthe the\b|  |\s[,.?!]/i);
   assert.equal(text.split('“').length,text.split('”').length,text);
 };
-test('500 physical exhibits and 80 visiting scripts keep the same story across 80000 possible openings',()=>{
+test('1000 events with 500 physical exhibits and 80 scripts stay coherent across 160000 openings',()=>{
   const roles=[...papers,...guests],types=new Set(roles.map(q=>q.id.replace(/\d+$/,'')));
   const previous=new Set([...repairs,...witnesses,...incidents].map(([,v])=>v.title));
   previous.add('The Village at Sea');
@@ -44,7 +44,8 @@ test('500 physical exhibits and 80 visiting scripts keep the same story across 8
   for(const set of [bills,lines,hooks])assert.equal(set.size,80);
   let n=0,stands=0;
   const fields=['piece','occasion','coda'].map(k=>new Set());
-  for(const v of venues)for(const [i,e] of diary(v.id).entries()){
+  for(const v of venues)for(const second of [false,true])for(const [i,e] of diary(v.id,second).entries()){
+    assert.equal(e.piece,diary(v.id,!second)[i].piece);
     assert(Object.isFrozen(e));assert.equal(i,e.slot);
     assert.notEqual(v.piece,e.piece);
     assert.notEqual(v.occasion,e.occasion);
@@ -68,10 +69,10 @@ test('500 physical exhibits and 80 visiting scripts keep the same story across 8
       }
     }
   }
-  assert.equal(n,80000);assert.equal(stands,5);
-  for(const field of fields)assert.equal(field.size,500);
+  assert.equal(n,160000);assert.equal(stands,10);
+  assert.deepEqual(fields.map(f=>f.size),[500,1000,1000]);
 });
-test('only the third pinned band deals the five exhibitions, across each seam and all decks',()=>{
+test('only the third pinned band deals ten bookings, across each seam and all decks',()=>{
   for(const serial of [0,3899,3900,7799,11700,46655]){
     assert(!exhibition({...base,seed:seed(serial)},'lantern'));
   }
@@ -82,25 +83,32 @@ test('only the third pinned band deals the five exhibitions, across each seam an
   for(let d=0;d<36;d++){
     const deck=d.toString(36).toUpperCase();
     const prior=[];
-    for(let t=0;t<3905;t++){
+    for(let t=0;t<3960;t++){
       const cfg={...base,seed:seed(t%3900+7800,deck)};
       const kind=episode(cfg),show=exhibition(cfg,kind);
       if(['repair','witness'].includes(kind))assert(!show);
       else {
         assert(show);
-        assert(!prior.slice(-4).includes(show.piece));
+        assert(!prior.slice(-4).some(p=>p?.piece===show.piece));
+        assert(!prior.slice(-9).some(p=>p?.coda===show.coda));
+        assert(!prior.slice(-59).some(p=>p?.kind===kind&&p?.piece===show.piece));
         if(t<3900){
           const totals=count.get(kind)||Array(5).fill(0);
           totals[show.slot]++;count.set(kind,totals);
         }
       }
-      prior.push(show?.piece);
+      prior.push(show?{...show,kind}:null);
+      if(t>=11){
+        const recent=prior.slice(-12).filter(Boolean);
+        assert.equal(recent.length,10);
+        assert(new Set(recent.map(p=>p.occasion)).size>=9);
+      }
     }
   }
   assert.equal(count.size,10);
   for(const a of count.values())assert.deepEqual(a,Array(5).fill(2340));
 });
-test('an automatic tour brings all five shows to every address and spaces their returns',()=>{
+test('an automatic tour brings all ten events to every address and spaces their returns',()=>{
   for(let k=0;k<36;k++){
     const lists=new Map();
     for(let i=0;i<3900;i++){
@@ -108,14 +116,19 @@ test('an automatic tour brings all five shows to every address and spaces their 
       const site=venueFor(cfg).id,kind=episode(cfg),show=exhibition(cfg,kind,site);
       if(!show){assert(['repair','witness'].includes(kind));continue;}
       if(!lists.has(site))lists.set(site,[]);
-      lists.get(site).push(show.piece);
+      lists.get(site).push(show);
     }
     assert.equal(lists.size,100);
     for(const list of lists.values()){
-      assert.equal(list.length,13);assert.equal(new Set(list).size,5);
+      assert.equal(list.length,13);
+      assert.equal(new Set(list.map(x=>x.piece)).size,5);
+      assert.equal(new Set(list.map(x=>x.occasion)).size,10);
       for(let j=0;j<13;j++){
-        assert.notEqual(list[j],list[(j+1)%13]);
-        assert.notEqual(list[j],list[(j+2)%13]);
+        for(let n=1;n<=4;n++){
+          const next=list[(j+n)%13];
+          if(n<=2)assert.notEqual(list[j].piece,next.piece);
+          assert.notEqual(list[j].coda,next.coda);
+        }
       }
     }
   }
@@ -165,6 +178,10 @@ test('programme review rejects a cross-site import, forged plinth, coda, omitted
   for(const alter of [
     q=>delete q.setting.show,
     q=>q.setting.show=diary('mill')[q.setting.show.slot],
+    q=>{
+      const {slot,occasion}=q.setting.show;
+      q.setting.show=diary('radio',diary('radio')[slot].occasion===occasion)[slot];
+    },
     q=>q.setting.show.stand=!q.setting.show.stand,
     q=>q.setting.show.coda='Some other event.',
     q=>q.setting.intro=q.setting.mission.scene='Some other cast.',

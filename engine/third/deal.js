@@ -27,6 +27,15 @@ export function venueFor(config){
 }
 
 const fixed=['repair','witness','camera','capsule','lantern','medal','pressing','miniature','curtain','photograph','office','staff'];
+const houses=new Map();
+function lineup(deck){
+  if(!houses.has(deck)){
+    const order=random('house/'+deck).shuffle(fixed.slice(0,-2));
+    order.splice(2,0,'office');order.splice(8,0,'staff');
+    houses.set(deck,Object.freeze(order));
+  }
+  return houses.get(deck);
+}
 // A 39-draw ring avoids the same situation both on adjacent rolls and
 // when the location returns a hundred rolls later. Entries 0 and 1
 // alternate the two individually written stories. 2 draws a guest feature.
@@ -34,11 +43,7 @@ const programme='201012010201210102122021010120212202101';
 export function episode(config){
   const {deck,turn,fixed:pinned}=rotation(config.seed);
   const key=parseInt(deck,36);
-  if(pinned){
-    const order=random('house/'+deck).shuffle(fixed.slice(0,-2));
-    order.splice(2,0,'office');order.splice(8,0,'staff');
-    return order[(turn+key)%12];
-  }
+  if(pinned)return lineup(deck)[(turn+key)%12];
   const step=key%2?3899-turn:turn;
   const i=(step+key)%programme.length;
   const j=Number(programme[i]);
@@ -133,14 +138,25 @@ function returnVisit({seed,v,venue}){
 export function exhibition(config,kind,site=config.venue){
   if(!returnVisit(config)||kind==='repair'||kind==='witness')return;
   const {deck,turn,fixed}=rotation(config.seed),key=parseInt(deck,36);
-  // At a pinned address the same situation returns after twelve draws,
-  // advancing two of five exhibits each time. Away from home each stop
-  // has its own offset, since the same address only comes up every 100.
-  if(fixed)return diary(site)[(turn+key)%5];
+  // After the local repair there are eleven dates before the next one.
+  // Set the local witness story aside too. The remaining ten dates book
+  // each object twice for different events. Change which event goes
+  // first between decks. Move every job on one exhibit next time through.
+  if(fixed){
+    const order=lineup(deck);
+    const first=order.indexOf('repair')+1;
+    const date=(turn+key+3900-first)%3900;
+    const position=date%12;
+    const witness=(order.indexOf('witness')+12-first)%12;
+    const number=position-Number(witness<position);
+    const second=Boolean((Math.floor(number/5)+key)%2);
+    return diary(site,second)[(number+Math.floor(date/12)+2*key)%5];
+  }
   const day=(key%2?3899-turn:turn)+key;
   const [feature,offset]=stops[day%programme.length];
   if(feature!==kind)throw Error('Wrong visiting programme');
-  return diary(site)[(day+offset)%5];
+  const booking=(day+offset)%10;
+  return diary(site,booking>=5)[booking%5];
 }
 function freshHand(pack,width,size,turn,lane,r){
   if(size<=6)return r.shuffle(slots(width,turn,lane).map(i=>pack[i])).slice(0,size);
