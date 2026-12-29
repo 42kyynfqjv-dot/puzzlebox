@@ -86,6 +86,8 @@ const views=new Map([
 ]);
 export function occasion(w){
   const {config:c,setting:s}=w, v=s.venue;
+  // A returning visitor's scene and its answer were cast together.
+  if(s.show)return s.intro;
   const pack=scenes.get(s.story);
   if(c.v==='1'||!pack)return;
   const r=random('occasion/'+c.v+'/'+v.id+'/'+c.seed+'/'+s.story);

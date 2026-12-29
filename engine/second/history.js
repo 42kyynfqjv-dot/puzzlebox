@@ -141,7 +141,7 @@ const variants={
 
 export function simulate(r,s,plan,parents){
   const {rooms,positions}=plan,n=positions.length,master=spine(r,parents);
-  const v=s.venue,people=s.people.map(x=>x.name),allPosts=[...rooms.map(a=>a.name),...posts];
+  const v=s.venue,{piece,occasion}=s.show||v,people=s.people.map(x=>x.name),allPosts=[...rooms.map(a=>a.name),...posts];
   const sheets=r.shuffle(records),colours=r.shuffle(inks),stock=r.shuffle(stationery);
   const voices=Object.fromEntries(Object.entries(variants).map(([kind,lines])=>[kind,r.shuffle(lines)]));
   const events=[],trips=[];
@@ -171,7 +171,7 @@ export function simulate(r,s,plan,parents){
     const [prev,other]=inputs.map(k=>events[k]);
     const style=voices[role].pop()||r.pick(variants[role]);
     const quote=style({file:s.object,trouble:s.incident.start,wrap:s.incident.wrap,done:s.incident.end,
-      stock:v.stock,job:v.job,piece:v.piece,occasion:v.occasion,runner:s.courier,date:s.date,
+      stock:v.stock,job:v.job,piece,occasion,runner:s.courier,date:s.date,
       ink,prev:prev?.record,other:other?.record,source:prev?.at});
     const [paper,wear]=stock[i];
     const sheet=record;

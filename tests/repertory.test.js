@@ -23,7 +23,8 @@ test('new rolls separate exchanges on daily visits and in a fixed building',()=>
     const env=desk(3897,'Z'),turns=[],used=new Set();
     for(let i=0;i<3907;i++){
       const seed=nextRoll(pinned,env);
-      assert(parseInt(seed.slice(-3),36)>=3900&&parseInt(seed.slice(-3),36)<7800);
+      const band=pinned?7800:3900;
+      assert(parseInt(seed.slice(-3),36)>=band&&parseInt(seed.slice(-3),36)<band+3900);
       assert.equal(rotation(seed).turn,(3897+i)%3900);
       const config={seed,v:'3',...(pinned?{venue:'radio'}:{})},venue=venueFor(config);
       const w={config,setting:{venue,story}};
@@ -75,7 +76,7 @@ test('the 300 local jobs have distinct public titles in the new programme and th
     const seed=nextRoll(true,desk(7));
     const title=items.get(venue.id).title;
     const setting={story,venue,title,date:'2 May 1949'};
-    const card=invitation({setting,config:{v:'3',seed}});
+    const card=invitation({setting,config:{v:'3',venue:venue.id,seed}});
     assert(!titles.has(card.title),card.title);
     titles.add(card.title);
     assert.equal(invitation({setting,config:{v:'3',seed:'F1234567890-Z000'}}).title,title);

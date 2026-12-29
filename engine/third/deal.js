@@ -1,5 +1,6 @@
 import {random} from '../random.js';
 import {venues,venueById} from '../second/catalog.js';
+import {diary} from '../programme/index.js';
 
 const groups=new Map();
 for(const v of venues){
@@ -120,7 +121,22 @@ export const rotating=config=>auto.test(config.seed);
 export function expandedProgramme(config){
   if(config.v!=='3'||!rotating(config))return false;
   const serial=parseInt(config.seed.slice(-3),36);
-  return serial>=3900&&serial<7800;
+  return serial>=3900&&(serial<7800||returnVisit(config));
+}
+
+// Every newly dealt visit to a pinned address gets a different centrepiece.
+// Stepping 12 places to the same episode steps 2 places through its five
+// exhibits, so that a complete cycle visits all five. Neither existing
+// automatic band changes, even at the wrap from turn 3899 back to zero.
+function returnVisit({seed,v,venue}){
+  if(v!=='3'||!venue||!seed.startsWith('F')||!auto.test(seed))return false;
+  const n=parseInt(seed.slice(-3),36);
+  return n>=7800&&n<11700;
+}
+export function exhibition(config,kind){
+  if(!returnVisit(config)||kind==='repair'||kind==='witness')return;
+  const {deck,turn}=rotation(config.seed);
+  return diary(config.venue)[(turn+parseInt(deck,36))%5];
 }
 function freshHand(pack,width,size,turn,lane,r){
   if(size<=6)return r.shuffle(slots(width,turn,lane).map(i=>pack[i])).slice(0,size);

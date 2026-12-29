@@ -1,4 +1,5 @@
 import {inspectDispatch} from '../third/inspect-dispatch.js';
+import {review} from '../programme/review.js';
 import {inspectTransfers} from './inspect-transfers.js';
 import {kindOf} from '../third/read.js';
 import {fieldFace} from '../third/tables.js';
@@ -54,7 +55,9 @@ const clock=t=>[Math.floor(t/60),t%60].map(x=>('0'+x).slice(-2)).join(':');
 function inspectHistory(w){
   const {rooms,items,puzzles,history:h,setting:s}=w,n=puzzles.length;
   const people=s.people.map(x=>x.name);
-  if(s.incident.id.startsWith('local-'))check(eq(s.incident,incidents.get(s.venue.id))&&s.title===s.incident.title,'foreign incident');
+  check(review(w),'inconsistent local programme');
+  if(s.incident.id.startsWith('local-'))check(eq(s.incident,incidents.get(s.venue.id))&&
+    (s.show||s.title===s.incident.title),'foreign incident');
   check(unique([...people,s.courier])&&unique(s.people.map(x=>x.job))&&s.people.every(x=>s.venue.staff.includes(x.job)),'staff');
   check(h.events.length===n&&h.master[0]===0&&h.master.at(-1)===n-1&&unique(h.master),'master document');
   const valid=(path,start,end)=>path[0]===start&&path.at(-1)===end&&unique(path)&&
@@ -105,7 +108,10 @@ function inspectHistory(w){
     here=delivery.path.at(-1);minute=delivery.minute;
   }
   check(h.closed===minute&&minute<1440&&h.ending.object===s.object,'unfinished handover');
-  if(!s.mission){check(h.ending.returnText.endsWith(s.venue.coda),'wrong coda');return;}
+  if(!s.mission){
+    if(!s.show)check(h.ending.returnText.endsWith(s.venue.coda),'wrong coda');
+    return;
+  }
   const job=s.mission;
   check(w.config.v==='3'&&job.scene===s.intro&&job.title===s.title&&job.trace===s.incident.start&&
     job.action&&job.object&&job.shape&&h.ending.returnText===job.after&&s.returnText===job.after&&

@@ -2,6 +2,7 @@
 // distinct from the first-person job or dialogue in the opening scene.
 // No inspection of objects, event sequence, or solved state belongs here.
 import {expandedProgramme} from '../third/deal.js';
+import {card} from '../programme/appearance.js';
 export const localBills=new Map();
 for(const row of `
 rail|Everyone is dressed for the seaside. The station has other ideas.|The guard is retiring, and one of his colleagues has been left out of the speeches.
@@ -143,7 +144,8 @@ export function playbill({setting:{venue,title,story},config}){
 }
 export function invitation(w){
   const {setting:{venue,date,story},config:{v}}=w,title=playbill(w);
-  const hook=story==='repair'||story==='witness'?localBills.get(venue.id)?.[story]:
+  const hook=w.setting.show?card(story,w.setting.show.slot).hook:
+    story==='repair'||story==='witness'?localBills.get(venue.id)?.[story]:
     events[v==='1'&&story==='loan'?'borrowed':story];
   if(!hook)throw Error('Missing playbill');
   return {site:venue.id,venue:venue.name,title,date,hook};

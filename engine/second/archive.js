@@ -1,5 +1,6 @@
 import {closeStory} from '../third/journey.js';
 import {time} from '../history.js';
+import {upper} from '../random.js';
 
 // This path is reached only after the player has recovered the whole file.
 // Write the ending from the independent record of what actually happened.
@@ -20,11 +21,11 @@ const fastener={
 export const closeLabel=s=>s.mission?fastener[s.object]||'Open the parcel':release[s.story];
 
 function receipt(s,h){
-  const {piece,occasion}=s.venue,cast=s.people;
+  const {piece,occasion}=s.show||s.venue,cast=s.people;
   const last=h.events.at(-1),first=h.events[0];
   const signed=name=>cast.find(x=>x.name===name);
   const title=s.object,form={title,occasion,piece,issued:last.summary.time};
-  if(s.story==='loan'&&s.intro.startsWith('The display stand'))form.piece='display stand for the '+piece;
+  if(s.story==='loan'&&(s.show?s.show.stand:s.intro.startsWith('The display stand')))form.piece='display stand for the '+piece;
   switch(s.story){
     case 'credit':{
       const names=h.truth.supporters.map(job=>cast.find(x=>x.job===job));
@@ -73,7 +74,13 @@ export function completedFile(w){
         left:time(leg.departure),arrived:time(leg.arrival),route:leg.path.map(room=>w.rooms[room].name)};
     })
   }));
-  if(s.mission)return closeStory(w,timeline,time(h.closed));
+  // A local cutting is a souvenir of the event, not a clue. It can only
+  // leave the server with the ending. Old games have no such enclosure.
+  const extra=s.show?{cutting:{headline:upper(s.show.occasion),caption:upper(s.show.piece),text:s.show.coda}}:{};
+  if(s.mission){
+    const end=closeStory(w,timeline,time(h.closed));
+    return s.show?{...end,...extra}:end;
+  }
   const {explanation,...paper}=receipt(s,h);
   const note=h.events.at(-1).work;
   const why=s.incident.id==='mix'?'The two covers had been mixed up. ':
@@ -87,8 +94,8 @@ export function completedFile(w){
     resolved=(delay?'':why)+'The signed agreement was '+found+'. '+s.courier+' holds the page flat while you copy out the terms.';
   }
   if(delay)resolved=delay+' '+resolved;
-  const returnText=s.story==='loan'&&note?'The loan can go ahead. '+s.venue.coda:s.returnText;
-  return {headline:s.title,explanation:resolved,returnText,archive:{
+  const returnText=!s.show&&s.story==='loan'&&note?'The loan can go ahead. '+s.venue.coda:s.returnText;
+  return {headline:s.title,explanation:resolved,returnText,...extra,archive:{
     paper,exhibit:s.venue.exhibit,timeline,stamp:time(h.closed),clerk:s.courier
   }};
 }

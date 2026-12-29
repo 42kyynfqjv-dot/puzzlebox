@@ -4,7 +4,8 @@ import {random,upper} from '../random.js';
 import {commission,simulate} from '../second/history.js';
 import {repairs} from './repairs.js';
 import {witnesses} from './witnesses.js';
-import {episode,venueFor} from './deal.js';
+import {episode,venueFor,exhibition} from './deal.js';
+import {appearance} from '../programme/appearance.js';
 
 // The public question is always separate from the thing being moved. Even
 // scraps of the first staff letter can only identify the OUTER container.
@@ -32,7 +33,7 @@ const transport=[
   ['packing','Two different deliveries arrived in the same cart.','An empty trolley stands just inside the entrance.']
 ];
 function specials(kind,s,r){
-  const v=s.venue,p=v.piece,day=v.occasion;
+  const v=s.venue,{piece:p,occasion:day}=s.show||v;
   const who=r.pick(s.people),name=who.name;
   const common=[
     ['camera','The Empty Frame','The photographer has promised a portrait of the whole team at '+day+
@@ -68,7 +69,8 @@ function specials(kind,s,r){
       'Set the views side by side','The windows have changed. The door is new. A little step in front is exactly the same, right down to a chipped corner.']
   ];
   const [id,title,scene,object,shape,trace,action,after]=common.find(row=>row[0]===kind);
-  return {id,title,scene,object,shape,trace,action,after};
+  const text=s.show?appearance(kind,s.show,name):{title,scene,after};
+  return {id,...text,object,shape,trace,action};
 }
 // Each packing has a real capacity. A flat work can travel under boards,
 // a model needs depth, and a loose piece of glass needs a rigid lining.
@@ -83,7 +85,15 @@ const contain=(r,job)=>cases[r.pick(selection[job.shape])];
 export function prepare(config,key,d,logic){
   const r=random(key+'/cast'),v=venueFor(config);
   const s=commission(r,v,d,logic),kind=episode(config);
-  if(kind==='office'||kind==='staff')return s;
+  const show=exhibition(config,kind);
+  if(show)s.show=show;
+  if(kind==='office'||kind==='staff'){
+    if(show){
+      const {title,scene,after}=appearance(s.story,show);
+      Object.assign(s,{title,intro:scene,returnText:after});
+    }
+    return s;
+  }
   const job=kind==='repair'?repairs.get(v.id):kind==='witness'?witnesses.get(v.id):specials(kind,s,r);
   const [object,wrap,finish]=contain(r,job),[id,reason,detail]=r.pick(transport);
   Object.assign(s,{title:job.title,story:kind,object,mission:{...job},intro:job.scene,returnText:job.after,
