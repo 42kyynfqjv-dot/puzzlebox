@@ -38,7 +38,7 @@ cafe|copper espresso urn|the late shift gathering|The steam makes a low whistle.
 dairy|butter sculptor’s cottage|the creamery craft show|A little curl of butter rises from the chimney. The dairymaid says it took her longer than all four walls.
 dairy|cream separator|the farm machinery reunion|A steady hum fills the creamery. The old dairy hands answer with the song they used to keep time by.
 dairy|copper milk churn|the milk round exhibition|The retired milkman picks out a small dent in the side. “Number sixteen,” he says. “Very narrow gate.”
-dairy|carved cheese board|the cheesemakers’ table|The carver has ringed the board with little clover leaves. A visiting farmer finds the only one with four petals.
+dairy|carved cheese board|the cheesemakers’ table|The carver has ringed the board with little clover leaves. A visiting farmer finds the only one with four leaflets.
 dairy|blue dairy cart|the creamery anniversary parade|The cart sets off under a canopy of blue ribbon. An old customer has left an empty bottle on the step for luck.
 inn|settle with a high back|the fireside story gathering|A storyteller settles into the corner. There is a pause while the seat contributes its customary opening creak.
 inn|cooper’s sample barrel|the barrel makers’ exhibition|The cooper straightens one of the hoops. He made the whole barrel without a single nail and is happy to be asked about it.
