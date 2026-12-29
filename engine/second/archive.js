@@ -85,8 +85,8 @@ export function completedFile(w){
   const note=h.events.at(-1).work;
   const why=s.incident.id==='mix'?'The two covers had been mixed up. ':
     s.incident.id.startsWith('local-')?'':('The papers moved because of '+s.incident.cause+'. ');
-  const taken=note?.vault?'in the '+note.fixture:'with the '+(note?.fixture||'file');
-  const delay={tubes:w.config.v==='3'?'The capsule had jammed in the model.':'The message capsule had jammed.',relay:'The lift had jammed below the hatch.',
+  const taken=note?.keeping?note.keeping:note?.vault?'in the '+note.fixture:'with the '+(note?.fixture||'file');
+  const delay=!note?.keeping&&{tubes:w.config.v==='3'?'The capsule had jammed in the model.':'The message capsule had jammed.',relay:'The lift had jammed below the hatch.',
     sorter:'The flap of the sorting tray had stuck shut.'}[note?.mode];
   let resolved=explanation;
   if(s.story==='loan'&&note){

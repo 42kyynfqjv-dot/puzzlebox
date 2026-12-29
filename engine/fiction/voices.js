@@ -166,7 +166,7 @@ export function excerpt(w,e){
   if(w.config.v==='1')return;
   const s=w.setting;
   if(e.work?.final)return;
-  let copy=!e.i?s.incident.start:e.work?.seen||(e.i===1&&s.mission?.observation);
+  let copy=e.work?.endorsement||(!e.i?s.incident.start:e.work?.seen||(e.i===1&&s.mission?.observation));
   if(!copy&&e.work&&(!s.mission||e.work.prior||e.work.inbox.length>1)){
     // The first signed sentence describes the discovered handover. Keep
     // the rest in the journal, including the physical signs on receipts.

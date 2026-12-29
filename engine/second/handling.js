@@ -3,6 +3,7 @@
 // None of these entries may refer to the future contents of the fitting.
 import {assignStation,recovery,sources as custodyFiles} from '../third/dispatch.js';
 import {counter,bays} from '../third/service.js';
+import {countersign,collect} from '../programme/office.js';
 
 const shop=`
 imprint|banded case|A faint line of wax borders the keyhole.|I locked the papers in the banded case.|The lock clicks. A pocket opens in the lining.|A print records the blade of a borrowed key. Some of the marks have faded.
@@ -224,6 +225,7 @@ export function handling(s,h,plan,assignments,kinds,third=false){
         const slot={relay:'It jammed in the hand lift below the desk.',tubes:'The capsule jammed in the postal model.',sweep:'It slipped under the floor model.'};
         job.entry='I left the '+fileName(s)+' with the outgoing post. '+slot[mode]+' '+s.incident.end;
       }
+      if(third&&s.show)countersign(s,h,e,job);
     }
     if(third)e.summary.quote=job.entry;
     e.work=job;
@@ -302,7 +304,7 @@ export function returnSlips(w){
       p.hints[0]='The top of the tray faces north. Each print faces into the tray.';
     }
     const open=task.opens;
-    const closing=job.final&&s.mission?recovery(s,h.cargo,job):job.final?
+    const closing=job.final&&s.mission?recovery(s,h.cargo,job):job.final&&job.keeping?collect(job,s):job.final?
       (job.vault?'Inside, the '+file+' is marked with '+s.incident.wrap+'.':'The matching file holds the '+file+'.'):
       job.pass?'A staff pass is clipped to the '+(job.outbox.length===1?'receipt.':'returns.'):
       job.outbox.length>1?e.actor+' kept the returns together.':

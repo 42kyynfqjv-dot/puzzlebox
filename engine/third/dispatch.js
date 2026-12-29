@@ -117,6 +117,10 @@ export function assignStation(s,h,e,job,desks){
     job.transaction='I traced the patches of shade on the little seating plan.';
     job.note=job.note.replace(desk.work,job.transaction);
   }
+  if(s.show&&job.mode==='drains'){
+    job.transaction='I tested the rain channels above the queue for admission.';
+    job.note=job.note.replace(desk.work,job.transaction);
+  }
   if(e.i&&job.mode!=='patch'){
     e.record=e.sheet=desk.record;
     e.summary.text=e.actor+' · '+e.at+' · '+e.record;

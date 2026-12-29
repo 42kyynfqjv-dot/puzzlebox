@@ -149,12 +149,12 @@ export function countersign(s,h,e,j){
   const [bag,match]=wallets[(e.minute+e.actor.length)%wallets.length];
   j.stub={bag,match,by:e.actor,record:e.record};
   j.keeping='in a '+bag;
-  j.entry=receipt+' At the '+j.fixture+' I kept '+subject+' in my '+bag+'. I attached half the ticket to my '+e.record+'. '+incident.end;
+  j.entry=receipt+' At the '+j.fixture+' I kept '+subject+' in my '+bag+'. Half my ticket stayed with the '+e.record+'. '+incident.end;
 }
 
 export function collect(j,s){
   if(!j.keeping)return;
   const name=j.document;
   return j.stub?j.stub.match+' Inside is the '+name+'.':
-    'The '+name+' bears the mark of '+s.incident.wrap+'.';
+    'Inside, the '+name+' is marked with '+s.incident.wrap+'.';
 }
