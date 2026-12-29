@@ -207,12 +207,17 @@ test('each observation is earned, has the right signature and belongs to this pa
       assert.equal('coda'in book,end);
       if(!end){
         assert(!('action'in book));
+        assert(!('plate'in book));
         assert(!copy.includes(call.coda));
         if(s.world.setting.mission)assert(!matches(copy,s.world.setting.mission.object));
         assert.equal(copy.includes(call.turn),seen.length>Math.floor(s.world.puzzles.length/2));
       }else{
         assert.equal(book.coda,call.coda);
         assert.equal(book.action,accomplished(s.world.setting));
+        if(s.world.setting.story==='repair'){
+          assert(book.plate);
+          assert.match(finale({...game,story:book}),/class="intaglio"/);
+        }
         if(book.action){
           assert(finale({...game,story:book}).includes('enact'));
           assert(story({...game,story:book}).includes(book.action));

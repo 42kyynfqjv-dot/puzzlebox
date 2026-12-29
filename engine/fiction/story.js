@@ -1,3 +1,4 @@
+import {parts} from './parts.js';
 import {random} from '../random.js';
 import {regionalCall,visitingCall} from './repertoire.js';
 import {restorations} from './restorations.js';
@@ -105,8 +106,9 @@ export function published(s){
   const pages=[...s.solved].map((id,i)=>page(s,id,i,script)).filter(Boolean);
   const recap=pages.length&&script.call.incident?rehearsal(w.setting)||w.setting.intro:null;
   const action=s.closed&&accomplished(w.setting);
+  const plate=action&&w.setting.story==='repair'&&parts[w.setting.venue.id];
   return {arrival,...(incident?{incident}:{}),...(recap?{recap}:{}),pages,
-    ...(action?{action}:{}),...(s.closed?{coda}:{})};
+    ...(action?{action}:{}),...(plate?{plate}:{}),...(s.closed?{coda}:{})};
 }
 
 // Only send the pages on entry, at a new discovery or when explicitly

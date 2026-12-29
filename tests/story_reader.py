@@ -53,7 +53,13 @@ class Reading:
             assert 'story' not in value
             return
         book = value['story']
-        assert set(book) <= {'arrival','incident','recap','pages','action','coda'}
+        assert set(book) <= {'arrival','incident','recap','pages','action','coda','plate'}
+        if 'plate' in book:
+            assert kind=='recover' and game['ending']['archive']['object'] and book['action']
+            assert 1<=len(book['plate'])<=70
+            for color,path in book['plate']:
+                assert re.fullmatch('[a-z]+',color)
+                assert len(path)<=1800 and re.fullmatch(r'M[\dMmLlHhVvZzQqTtAaCsSc,. -]+',path)
         if 'action' in book:
             assert kind == 'recover' and game['config']['v'] == '3'
             line(book['action'])

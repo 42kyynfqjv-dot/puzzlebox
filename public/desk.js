@@ -1,3 +1,4 @@
+import {medallion} from './medallion.js';
 import {brief,moment,afterword,observation} from './chapters.js';
 export {brief,story} from './chapters.js';
 import {parcelArt,signedTicket} from './parcel.js';
@@ -292,11 +293,16 @@ function ledger(archive){
 }
 export function finale(game){
   const {ending:e,case:v}=game;
+  // The previous edition and an older server can still return the
+  // packing drawing without the inside plate.
+  const inside=medallion(game.story?.plate);
+  const outside=()=>e.archive?.parcel?parcelArt(e.archive.parcel,e.archive.wrap):
+    miniature(e.archive?{name:e.archive.exhibit,skin:'curio'}:{name:'Letter',skin:'paper'});
   return `<div class="ending"><div class="end-sky">${plate(v.family,'sunset',v.site)}</div>
-    <section class="ending-file paper"><div class="centerpiece">${e.archive?.parcel?parcelArt(e.archive.parcel,e.archive.wrap):miniature(e.archive?{name:e.archive.exhibit,skin:'curio'}:{name:'Letter',skin:'paper'})}</div>
+    <section class="ending-file paper"><div class="centerpiece${inside?' unwrapped':''}">${inside||outside()}</div>
     <div class="eyebrow">${esc(v.venue)} · ${esc(v.date)}</div>
     <h1 tabindex="-1">${esc(e.headline)}</h1>${ornament}
-    <p class="gap">${esc(e.explanation)}</p>
+    <p class="${inside?'plate-caption':'gap'}">${esc(e.explanation)}</p>
     ${game.story?.action?`<p class="scene-copy enact">${esc(game.story.action)}</p>`:''}
     <blockquote>${esc(e.returnText)}</blockquote>
     ${afterword(game)}${e.archive?ledger(e.archive):''}

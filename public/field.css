@@ -63,6 +63,10 @@
 .end-sky .vista{height:155%;transform:translateY(-14%);opacity:.85}
 .end-sky:after{content:"";position:absolute;inset:65% 0 0;background:linear-gradient(transparent,#0b292c)}
 .ending-file .centerpiece .prop-art{width:90px}
+.ending-file .centerpiece.unwrapped{width:166px;height:166px;background:#113132;padding:0;margin-top:-105px;border:1px solid #a47336;box-shadow:0 3px 0 #71401f,0 6px 16px #25170655}
+.intaglio{display:block;width:100%;height:auto}
+.plate-caption{font:600 21px/1.15 var(--serif);letter-spacing:-.018em;color:#884322;margin:12px 0 8px}
+@media(max-height:690px){.ending-file .centerpiece.unwrapped{width:136px;height:136px;margin-top:-90px}}
 .ending-file h1{font-size:clamp(28px,5vw,41px);line-height:1.05}
 .album-cover{position:relative;height:135px;border-radius:10px;background:#123c3a;overflow:hidden}
 .album-cover .vista{height:165%;transform:translate(21%,-22%)}
