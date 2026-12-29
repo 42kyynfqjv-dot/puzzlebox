@@ -23,6 +23,7 @@ import {venues as old} from '../engine/catalog.js';
 import {venues} from '../engine/second/catalog.js';
 import {brief,story,observation} from '../public/chapters.js';
 import {rehearsals} from '../engine/fiction/rehearsals.js';
+import {equipment,localSurface,samples} from '../engine/fiction/models.js';
 import {fittings,counterView} from '../engine/fiction/fittings.js';
 import {counter} from '../engine/third/service.js';
 import {jobs,visiting,accomplished} from '../engine/fiction/recovery.js';
@@ -684,4 +685,58 @@ test('a pencil note travels with a single discovered document in the book and jo
     if(!slips)assert(!JSON.stringify(book).includes(line));
   });
   assert.equal(slips,3);
+});
+
+test('a model fits the local work and the room can keep its storage observations',()=>{
+  const modes=['alley','interchange','skyline','sweep'];
+  const kinds=new Map(modes.map(mode=>[mode,new Set()]));
+  for(const venue of venues){
+    for(const mode of modes){
+      const description=localSurface(venue,mode);
+      assert(description,venue.id+' '+mode);
+      kinds.get(mode).add(description);
+    }
+  }
+  for(const lines of kinds.values())assert.equal(lines.size,samples.size);
+  for(const [key,caption] of equipment){
+    const [id,mode]=key.split('/');
+    assert.equal(localSurface(venues.find(v=>v.id===id),mode),caption);
+    assert(counter(mode,desks)?.appearance,mode);
+  }
+  for(const line of [...equipment.values(),...[...kinds.values()].flatMap(lines=>[...lines])]){
+    assert.doesNotMatch(line,guide);
+    assert.doesNotMatch(line,pg);
+    assert.doesNotMatch(line,/[~%@|{}<>]|  /);
+    assert(line.split(' ').length<=27,line);
+    assert.equal(line.split('“').length,line.split('”').length,line);
+  }
+});
+
+test('the studio and mill evidence belongs to a particular job, without altering the game',()=>{
+  for(const cfg of [{...base,venue:'radio'},{...base,venue:undefined,v:'2'}]){
+    const s=begin(generate(cfg)),seen=new Set();
+    const original=structuredClone(s.world);
+    replay(view(s),data=>illustrate(s,play(s,data)),(_,res)=>{
+      const f=res.game?.focus;
+      if(!f)return;
+      if(f.board){
+        const contextual=localSurface(s.world.setting.venue,f.board.mode);
+        if(contextual&&(cfg.v==='3'||['split','sight','docket'].includes(f.board.mode))){
+          assert(f.board.inscription.startsWith(contextual));
+          seen.add(f.board.mode);
+        }
+      }
+      if(!f.leaf)return;
+      const i=s.world.puzzles.findIndex(p=>p.id===s.focus);
+      const e=s.world.history.events[i];
+      if(!f.sealed&&!e.work.pass){
+        assert(f.detail.includes(e.actor+'’s '+e.record),f.detail);
+        assert.match(f.detail,/receipt|return slip/);
+      }
+      if(e.work.pass)assert.match(f.detail,/staff pass/);
+      assert.doesNotMatch(f.detail,guide);
+    });
+    assert.equal(seen.size,cfg.v==='3'?6:3);
+    assert.deepEqual(s.world,original);
+  }
 });

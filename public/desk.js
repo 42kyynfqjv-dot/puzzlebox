@@ -126,10 +126,17 @@ function docket(a){
   const o=a.office;
   const slip=a.returnNote;
   if(slip){
+    // A case copy is a receipt for a handover. It is neither the lost
+    // original itself nor a direction to the next stop.
+    const [source,subject]=slip.mark.split(' · ');
+    const receipt=slip.returned&&subject;
+    const face=receipt?`<span class="receipt-stamp"><span>${source==='Original'?'Receipt for original':'Receipt for check copy'}</span>
+      <b>${esc(subject)}</b></span>`:'';
     const office=o?`<strong>${esc(o.by)} → ${esc(o.runner)}</strong>
       <span>Sent ${esc(o.at)} · filed ${esc(slip.returned)}</span>
       <small>${esc(o.ink)} ink on ${esc(o.paper)}</small>`:'';
-    return `<details class="receipt"><summary>Reverse</summary><div class="slip-back">${slip.returned?'<small>Return receipt</small>':''}<strong>${esc(slip.mark)}</strong>
+    return `<details class="receipt${receipt?' stamped':''}"><summary>${face}Reverse</summary><div class="slip-back">
+      ${receipt?'':'<strong>'+esc(slip.mark)+'</strong>'}
       ${slip.enclosure?`<b>Enclosure · ${esc(slip.enclosure)}</b>`:''}
       <span>${esc(slip.observation)}</span>${office}</div></details>`;
   }

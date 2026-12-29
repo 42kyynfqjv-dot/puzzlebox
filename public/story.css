@@ -89,3 +89,16 @@
  .found-tools{gap:5px}
  .found-tools .outline{font-size:14px;padding-inline:5px;gap:4px}
 }
+
+/* The docket is visible on a paper the player actually turns over in
+   the bag. It identifies the transaction without naming its destination. */
+.receipt.stamped summary{display:flex;align-items:center;gap:13px;justify-content:space-between;
+  padding:8px 13px;border:1px dashed #b39464;background:#fcf2d7;border-radius:5px;color:#11605b}
+.receipt-stamp{text-align:left;font:660 10px/1.25 var(--body);letter-spacing:.075em;
+  text-transform:uppercase;color:#943f24;min-width:0}
+.receipt-stamp b{display:block;font:535 15px/1.24 var(--serif);letter-spacing:0;
+  color:#41382f;text-transform:none;overflow-wrap:anywhere;margin-top:3px}
+.receipt-stamp b:first-letter{text-transform:uppercase}
+.receipt.stamped summary:hover{border-color:#20645a}
+.receipt.stamped[open] summary{border-radius:5px 5px 0 0;background:#f5e4bf}
+.receipt.stamped .slip-back>span:first-child{font:450 16px/1.35 var(--serif)}

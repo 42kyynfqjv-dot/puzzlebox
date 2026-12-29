@@ -59,15 +59,22 @@ const unfastened={
 function released(version,event,base,description){
   const {record,actor,work}=event;
   const first=unfastened[work.mode];
-  if(!first||!description?.startsWith(base.opens)||version==='2'&&work.mode==='sweep')return;
+  if(!first||!description?.startsWith(base.opens)||(version==='2'&&work.mode==='sweep'))return;
   // Keep the actual storage description, staff pass and final action.
   if(work.pass||work.final)return first+description.slice(base.opens.length);
   const n=work.outbox.length;
-  if(!record||!actor||n<1||n>2)return;
+  if(!record||!actor||n<1||n>3)return;
   const slip=actor+'’s '+record;
-  const folded=work.mode==='tubes'||work.mode==='relay'||work.mode==='interchange';
-  if(n===2)return first+' '+slip+(folded?' is folded round two receipts.':' holds two return slips under one clip.');
-  return first+(folded?' A receipt uncurls with '+slip+'.':' A receipt is pinned to '+slip+'.');
+  const count=['','One return slip','Two return slips','Three return slips'][n];
+  if(record==='receipt')return first+' '+count+(n===1?' bears ':' bear ')+actor+'’s initials.';
+  // A wax cast or a cloth sample can sit with a receipt, never fold round one.
+  const flexible=/sheet|offcut|sketch|margin|copy|counterfoil|order|time slip|docket|booklet/.test(record);
+  if(n>1&&flexible)return first+' '+slip+' is folded round '+(n===2?'two':'three')+' receipts.';
+  if(n>1)return first+' '+count+' lie beside '+slip+'.';
+  if(!flexible)return first+' A return slip lies beside '+slip+'.';
+  if(work.mode==='tubes'||work.mode==='interchange')return first+' A receipt uncurls with '+slip+'.';
+  if(work.mode==='docket'||work.mode==='alley')return first+' A return slip is tucked under '+slip+'.';
+  return first+' A receipt is pinned to '+slip+'.';
 }
 
 // Preserve extra observations (including the shelf, if present). No

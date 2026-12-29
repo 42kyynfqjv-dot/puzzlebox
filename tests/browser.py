@@ -295,7 +295,17 @@ class Player(Explorer):
                     self.recalled=True
             else:
                 assert not p.locator('dialog .beside').count()
-            if value['event']['paper'].get('returnNote') and self.game['config']['v']=='2' and self.game['config']['seed']=='9055C704B6':
+            slip=value['event']['paper'].get('returnNote')
+            if slip and slip.get('returned'):
+                letter=p.locator('dialog .receipt-stamp')
+                role,subject=slip['mark'].split(' · ')
+                expect(letter).to_contain_text('Receipt for original' if role=='Original' else 'Receipt for check copy')
+                expect(letter.locator('b')).to_have_text(subject)
+                assert not any(room['name'] in letter.inner_text() for room in self.game['rooms'])
+                stats['dated receipts']+=1
+            else:
+                expect(p.locator('dialog .receipt-stamp')).to_have_count(0)
+            if slip and self.game['config']['v']=='2' and self.game['config']['seed']=='9055C704B6':
                 p.locator('dialog .receipt summary').click()
                 self.check('paper-back')
                 expect(p.locator('dialog .receipt[open]')).to_contain_text('signed loan agreement')
