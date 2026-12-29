@@ -97,8 +97,10 @@ export function shareURL(c){
 }
 export function sharedCase(venues=[]){
   const q=new URLSearchParams(location.search);
-  if(!q.has('seed'))return null;
-  const c={seed:q.get('seed'),kinds:(q.get('kinds')||'').split('.'),level:q.get('level'),length:q.get('length'),v:q.get('v')||'1'};
+  // A forwarded link may carry unrelated campaign tags. Do not choose
+  // between contradictory copies of the fields that define the mystery.
+  if(!q.has('seed')||['v','seed','venue','kinds','level','length'].some(k=>q.getAll(k).length>1))return null;
+  const c={seed:q.get('seed'),kinds:(q.get('kinds')||'').split('.'),level:q.get('level'),length:q.get('length'),v:q.get('v')??'1'};
   if(!['1','2','3'].includes(c.v)||!Object.hasOwn(levels,c.level)||!Object.hasOwn(lengths,c.length)||!c.kinds.length||
     !c.kinds.every(k=>Object.hasOwn(kinds,k))||new Set(c.kinds).size!==c.kinds.length||!/^[a-z0-9_-]{1,32}$/i.test(c.seed))return null;
   if(q.has('venue')){
