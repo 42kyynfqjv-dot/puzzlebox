@@ -214,8 +214,9 @@ test('each observation is earned, has the right signature and belongs to this pa
       }else{
         assert.equal(book.coda,call.coda);
         assert.equal(book.action,accomplished(s.world.setting));
-        if(s.world.setting.story==='repair'){
-          assert(book.plate);
+        assert.equal(!!book.plate,!!book.action);
+        if(book.plate){
+          assert.equal(game.ending.archive.object,s.world.setting.mission.object);
           assert.match(finale({...game,story:book}),/class="intaglio"/);
         }
         if(book.action){

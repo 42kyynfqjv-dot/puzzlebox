@@ -1,23 +1,29 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
+import {exhibits} from '../engine/fiction/exhibits.js';
+import {visits} from '../engine/fiction/visits.js';
+import {visiting} from '../engine/fiction/recovery.js';
+import {witnesses} from '../engine/third/witnesses.js';
 import {parts} from '../engine/fiction/parts.js';
 import {medallion} from '../public/medallion.js';
 import {repairs} from '../engine/third/repairs.js';
 
-test('the print shop makes a bounded, different drawing of each fitted part',()=>{
-  assert.equal(typeof parts,'object');
+test('each local part, exhibit and travelling event gets its own bounded drawing',()=>{
   const drawings=new Set();
-  for(const site of repairs.keys()){
-    const art=parts[site];
-    assert(Array.isArray(art),site);
-    const mark=medallion(art);
-    assert.match(mark,/class="intaglio"/);
-    assert(!drawings.has(mark),site);
-    assert(Buffer.byteLength(JSON.stringify(art))<4096,site);
-    assert.doesNotMatch(mark,/undefined|NaN|Infinity|<script|onclick|href=|<text/);
-    drawings.add(mark);
+  for(const [catalogue,jobs] of [[parts,repairs],[exhibits,witnesses],[visits,visiting]]){
+    assert.deepEqual(new Set(Object.keys(catalogue)),new Set(jobs.keys()));
+    for(const site of jobs.keys()){
+      const art=catalogue[site];
+      assert(Array.isArray(art),site);
+      const mark=medallion(art);
+      assert.match(mark,/class="intaglio"/);
+      assert(!drawings.has(mark),site);
+      assert(Buffer.byteLength(JSON.stringify(art))<4096,site);
+      assert.doesNotMatch(mark,/undefined|NaN|Infinity|<script|onclick|href=|<text/);
+      drawings.add(mark);
+    }
   }
-  assert.equal(drawings.size,100);
+  assert.equal(drawings.size,208);
 });
 
 test('a damaged or unknown printing plate cannot add markup to the closing scene',()=>{

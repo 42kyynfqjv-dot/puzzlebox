@@ -452,13 +452,10 @@ class Player(Explorer):
                 assert len(book['timeline'])==self.count
                 assert not p.locator('.archive[open]').count()
                 if book.get('parcel'):
-                    if 'plate' in reading:
-                        expect(p.locator('.ending .intaglio')).to_be_visible()
-                        expect(p.locator('.ending .plate-caption')).to_have_text(value['game']['ending']['explanation'])
-                        expect(p.locator('.ending .parcel-art')).to_have_count(0)
-                        stats['inside drawings']+=1
-                    else:
-                        expect(p.locator('.parcel-art')).to_be_visible()
+                    expect(p.locator('.ending .intaglio')).to_be_visible()
+                    expect(p.locator('.ending .plate-caption')).to_have_text(value['game']['ending']['explanation'])
+                    expect(p.locator('.ending .parcel-art')).to_have_count(0)
+                    stats['inside drawings']+=1
                     expect(p.locator('.ending-file')).to_contain_text(book['object'].capitalize(),ignore_case=True)
                     snap(p,self.device+'-recovered-'+book['parcel'].replace(' ','-'))
                 self.press('.archive summary')

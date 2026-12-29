@@ -132,6 +132,7 @@ class Reading:
             # Compare the explicit names with the earlier public prose only
             # after the game itself has revealed the object.
             recovered=game['ending'].get('archive',{}).get('object')
+            assert ('plate' in book)==bool(recovered)
             if recovered:
                 assert self.carbon is not None
                 assert self.carbon['parcel']==game['ending']['archive']['parcel']
