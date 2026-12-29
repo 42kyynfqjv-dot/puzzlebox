@@ -1,6 +1,6 @@
-# What was tested
+# First edition verification record
 
-This is a reproducible local test run of the source in this release. Its checkers are developer tools. A live game uses only the Node service, engine and files in `public/`.
+For the current game, follow the [third edition verification guide](VERIFY-V3.md). This record covers the original first edition. Its checkers are developer tools. A live game uses only the Node service, engine and files in `public/`.
 
 ## Generating and finishing a case
 
@@ -113,11 +113,11 @@ BROWSER_ENGINE=webkit BROWSER_REPORT=reports/webkit.json python3 tests/browser.p
 BROWSER_ENGINE=firefox BROWSER_REPORT=reports/firefox.json python3 tests/browser.py
 ```
 
-To keep local screenshots for inspection, set `CAPTURES` to an output directory. The optional demonstration needs a running local instance in a separate shell.
+To keep local screenshots for inspection, set `CAPTURES` to an output directory. The current demonstration and rotation tests start a private local server. Both can also take a loopback URL.
 
 ```sh
-python3 tests/demo.py http://127.0.0.1:3000
-python3 tests/resize.py http://127.0.0.1:3000
+python3 tests/demo.py
+python3 tests/resize.py
 ```
 
 ## Deployment checks and limits

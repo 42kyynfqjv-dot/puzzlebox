@@ -53,6 +53,7 @@ python3 -m venv ../puzzle-browser-tools
 python3 -m pip install playwright
 python3 -m playwright install chromium firefox webkit
 python3 -Bu tests/demo.py
+python3 -Bu tests/resize.py
 INVITATION_REPORT=invitations.json python3 -Bu tests/invitations.py
 for engine in chromium firefox webkit
 do
@@ -65,7 +66,7 @@ done
 
 The plates check renders every new workshop at multiple sizes and tests for overflow, small controls and unsolicited directions. Each engine exercises the cover, blank selection, pinned and automatic games, shared links, the Whitebrook regression, app controls, wrong answers, hints, inventory, note-taking, room changes, replay and recovery. The full suite includes phone-size viewports down to 320 CSS pixels, desktop and keyboard-only games. The audio harness renders actual production Web Audio nodes in an offline context at full volume and measures signal levels, repeatability and changes of seed. On headless Firefox without an audio device, set `SILENT_DEVICE=1` for the browser UI check only. The offline audio test still has to produce real non-silent samples. Browser emulation does not replace testing on physical phones or with players who use assistive technology.
 
-The recorded theatre demo uses printed controls without reading network responses. The invitation check opens a fresh case at every address and tests customisation, conflicting links and failure of the preview endpoint. The opening check uses a complete rotation of twelve visits at each site. It replays the public states and renders the 1,000 physical discoveries at three viewport sizes. The end-to-end suite separately uses touch, mouse and keyboard to make the discoveries.
+The recorded theatre demo uses printed controls without reading network responses. The rotation test carries one case through twelve viewport sizes on ten screens, including the picker and the shared invitation. It keeps each panel open during the size changes and checks that its close button stays within reach. The invitation check opens a fresh case at every address and tests customisation, conflicting links and failure of the preview endpoint. The opening check uses a complete rotation of twelve visits at each site. It replays the public states and renders the 1,000 physical discoveries at three viewport sizes. The end-to-end suite separately uses touch, mouse and keyboard to make the discoveries.
 
 ## Existing games and rollback
 
