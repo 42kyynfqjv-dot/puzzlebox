@@ -440,6 +440,11 @@ class Player(Explorer):
             self.check('ending',spoiler=False)
             reading=value['story']
             expect(p.locator('.ending .coda p')).to_have_text(reading['coda'])
+            cutting=value['game']['ending'].get('cutting')
+            expect(p.locator('.ending .clipping')).to_have_count(int(bool(cutting)))
+            if cutting:
+                for k in ('headline','caption','text'):
+                    expect(p.locator('.ending .clipping')).to_contain_text(cutting[k])
             expect(p.locator('.ending .enact')).to_have_count(int('action' in reading))
             if 'action' in reading:
                 expect(p.locator('.ending .enact')).to_have_text(reading['action'])
@@ -448,6 +453,8 @@ class Player(Explorer):
             self.check('story-closed',spoiler=False)
             expect(p.locator('.chapter')).to_contain_text(self.reading.role)
             expect(p.locator('.chapter')).to_contain_text(reading['coda'])
+            if cutting:
+                expect(p.locator('.chapter .clipping')).to_contain_text(cutting['text'])
             if 'action' in reading:
                 expect(p.locator('.chapter')).to_contain_text(reading['action'])
             expect(p.locator('.chapter .passage')).to_have_count(len(reading['pages']))

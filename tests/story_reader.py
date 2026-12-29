@@ -31,6 +31,7 @@ class Reading:
         self.carbon = None
         self.margins = {}
         self.coda = None
+        self.cutting = None
         self.recap = None
         assert self.start['pages'] == []
         assert not set(self.start) - {'arrival', 'incident', 'pages'}
@@ -136,6 +137,22 @@ class Reading:
             assert self.coda not in [self.role,self.scene,*self.text]
             # Compare the explicit names with the earlier public prose only
             # after the game itself has revealed the object.
+            self.cutting=game['ending'].get('cutting')
+            if self.cutting:
+                cut=self.cutting
+                assert set(cut)=={'headline','caption','text'}
+                for value in cut.values():
+                    line(value)
+                # Compare the closing report with the opening read before
+                # solving. Even the collection form must describe this show.
+                for k in ('headline','caption'):
+                    assert cut[k].casefold() in self.scene.casefold()
+                assert cut['text'] not in [self.role,self.scene,self.coda,*self.text]
+                assert cut['text'] not in str(self.start)
+                form=game['ending']['archive'].get('paper')
+                if form:
+                    assert form['occasion'].casefold()==cut['headline'].casefold()
+                    assert form['piece'].removeprefix('display stand for the ').casefold()==cut['caption'].casefold()
             recovered=game['ending'].get('archive',{}).get('object')
             assert ('plate' in book)==bool(recovered)
             if recovered:

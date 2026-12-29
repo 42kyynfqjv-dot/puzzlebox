@@ -65,7 +65,7 @@ function clipping({ending:e,case:f}){
 }
 export function afterword(game){
   const s=game.story;
-  return s?.coda?`<div class="coda">${ornament}${reading(s.coda)}${clipping(game)}${read()}</div>`:'';
+  return s?.coda?`<div class="coda">${ornament}${reading(s.coda)}${read()}</div>${clipping(game)}`:'';
 }
 
 export function story(game){
