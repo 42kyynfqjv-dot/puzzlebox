@@ -21,6 +21,17 @@ test('only the duplicates already in the bag get a position, including on the op
   assert.doesNotMatch(bag(single),/bag-position|of 2 in bag/);
 });
 
+test('two items with the same name are distinguishable before pickup without counting anything else',()=>{
+  const focus={name:'Blotting pad',skin:'rail'};
+  const second={...key,id:'x249'};
+  const look=inside=>examine({config:{v:'1'},inventory:[last],focus:{...focus,inside}});
+  const pair=look([key,first,second]);
+  assert.equal((pair.match(/bag-position/g)||[]).length,2);
+  assert.match(pair,/Staff pass[^]*1 of 2[^]*Brass tags[^]*Staff pass[^]*2 of 2/);
+  assert.doesNotMatch(pair,/in bag|of 3/);
+  assert.doesNotMatch(look([first,key]),/bag-position|of 2/);
+});
+
 test('the work surface is folded away, never tests the fit and only repeats an inspected object',()=>{
   const base={inventory:[last]};
   const focus={name:'Sample case',cut,detail:'A private note',inside:[{name:'Third packet'}]};

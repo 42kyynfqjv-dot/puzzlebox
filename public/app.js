@@ -18,7 +18,9 @@ function announce(text){
   if(!slot)return;
   slot.textContent=text;
   slot.classList.add('show');
-  timer=setTimeout(()=>{slot.classList.remove('show');slot.textContent='';},3400);
+  // The floating toast can fade. An inline status holds the sheet in
+  // place until the next view, so the controls stay under the pointer.
+  if(slot===toast)timer=setTimeout(clearNotice,3400);
 }
 function show(html,large=false,preserve=false){
   clearNotice();

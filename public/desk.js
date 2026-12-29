@@ -165,10 +165,10 @@ function packet(a){
 }
 // Count just the things in front of this player. A matching item still
 // in a closed drawer must have no effect on this label or illustration.
-function position(items,x){
+function position(items,x,where=' in bag'){
   const copies=items.filter(q=>q.name===x.name);
   const i=copies.findIndex(q=>q.id===x.id);
-  return copies.length>1&&i>=0?(i+1)+' of '+copies.length+' in bag':'';
+  return copies.length>1&&i>=0?(i+1)+' of '+copies.length+where:'';
 }
 export function bag(game){
   return frame('Bag',game.inventory.length?
@@ -188,7 +188,7 @@ export function examine(game,previous=false){
   const a=game.focus,detail=observation(game),scene=a.leaf?moment(game,previous):game.aside?
     `<div class="glimpse"><p class="scene-copy">${esc(game.aside)}</p></div>`:'';
   const under=a.papers?.map(x=>`<details class="attached"><summary>${esc(x.name)}</summary>${packet(x)}</details>`).join('')||'';
-  const items=a.inside?.map(q=>prop(q,'take','Take')).join('')||'';
+  const items=a.inside?.map(q=>prop(q,'take','Take',position(a.inside,q,''))).join('')||'';
   // Keep the contents directly alongside the open object. Especially on a
   // small screen, nobody should have to scroll past a conversation to see
   // what has just fallen out. The final parcel has its own larger view.
