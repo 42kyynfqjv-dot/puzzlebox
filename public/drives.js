@@ -70,7 +70,7 @@ function rack(q,choice=[]){
     })+path('M86 3L97 26L108 3Z','#783331',2,'#a9412f'),
     'Pointer, then clockwise. '+list.join(', ')+'.','hook-rack');
 }
-const dial=q=>card('Drops',stamps(q.grips.map(({shift,step})=>turnMark(shift>0).repeat(step)))+
+const dial=q=>card('Pointer travel',stamps(q.grips.map(({shift,step})=>turnMark(shift>0).repeat(step)))+
   description(q.grips.map(g=>g.step+' '+clockwise(g.shift>0)).join(', ')));
 const track=i=>'ABCDEF'[i];
 function siding(q){
@@ -116,7 +116,7 @@ export function driveBench(b,s,[a,z]){
       driveSlip(z,b),x=>holes(a.rack.find(t=>t.label===x.label).slots,'bars'),'lever-tray');
     case 'rails':return desk('Withdrawal order','Bent tabs switch ends'+(z.spring?' · spring switches again every time':''),
       driveSlip(z,b)+sliders(a,selected),badge,'polished');
-    case 'carousel':return desk('Drop order','After a drop the next clockwise hook slides under the pointer',
+    case 'carousel':return desk('Drop order','One hook per arrow. After a drop the next clockwise hook slides under the pointer.',
       dial(z)+card('Pointer',rack(a,selected)),badge,'polished');
     case 'interchange':return desk('Switch lever','Each switch exchanges the cars on two tracks',
       siding(a)+swaps(z),null,'polished');

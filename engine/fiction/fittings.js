@@ -1,3 +1,4 @@
+import {localSurface} from './models.js';
 import {desks} from '../second/handling.js';
 import {counter} from '../third/service.js';
 
@@ -38,17 +39,59 @@ export const fittings=new Map([
   ['docket','A dispatch case has canvas pockets for yesterday’s mailbag tickets. Each tab bears the starting stamp of a round.']
 ]);
 
+// The model is small. The paperwork stays in the full-sized tray,
+// portfolio or letter clip associated with it. The clerk's writing
+// surface is distinct from the document that was travelling.
+const unfastened={
+  carousel:'The last ticket clip falls into the tray.',
+  alley:'The barrow nudges the gate. A shallow drawer opens under the cobbles.',
+  sweep:'The cupboard rolls clear of a flap in the baseboard.',
+  interchange:'The last wagon draws a clip out from under the tracks.',
+  skyline:'The lid fits over the roofs. There’s a pocket in the felt.',
+  relay:'The cage rises level with the hatch.',
+  tubes:'The capsule arrives with a soft pop.',
+  docket:'The canvas pocket slips out of its slot.',
+  split:'The blades turn together. A clip springs free inside the door.',
+  ring:'The weight of the keys tips the rail forward, exposing a pocket.',
+  sight:'A square drawer slides out beneath the picture stamps.'
+};
+
+function released(version,event,base,description){
+  const {record,actor,work}=event;
+  const first=unfastened[work.mode];
+  if(!first||!description?.startsWith(base.opens)||version==='2'&&work.mode==='sweep')return;
+  // Keep the actual storage description, staff pass and final action.
+  if(work.pass||work.final)return first+description.slice(base.opens.length);
+  const n=work.outbox.length;
+  if(!record||!actor||n<1||n>2)return;
+  const slip=actor+'’s '+record;
+  const folded=work.mode==='tubes'||work.mode==='relay'||work.mode==='interchange';
+  if(n===2)return first+' '+slip+(folded?' is folded round two receipts.':' holds two return slips under one clip.');
+  return first+(folded?' A receipt uncurls with '+slip+'.':' A receipt is pinned to '+slip+'.');
+}
+
 // Preserve extra observations (including the shelf, if present). No
 // caller receives a fixture name, code, comparison rule or item pairing.
 export function counterView(session,game){
   const f=game.focus;
-  if(!f||game.config.v!=='3'||(!f.cut&&!f.board))return game;
+  const v=game.config.v;
+  if(!f||v==='1'||(!f.cut&&!f.board&&!f.leaf))return game;
   const index=session.world.puzzles.findIndex(p=>p.id===session.focus);
   if(index<0)return game;
-  const mode=session.world.history.events[index].work.mode;
-  const text=fittings.get(mode);
+  const event=session.world.history.events[index];
+  if(!event.work)return game;
+  const {mode}=event.work;
+  const base=v==='3'?counter(mode,desks):desks.get(mode);
+  if(!base)return game;
+  if(f.leaf){
+    const detail=released(v,event,base,f.detail);
+    return detail?{...game,focus:{...f,detail}}:game;
+  }
+  const venue=session.world.setting?.venue;
+  const text=v==='3'?localSurface(venue,mode)||fittings.get(mode):
+    venue?.id==='mill'&&['docket','sight','split'].includes(mode)?localSurface(venue,mode):undefined;
   if(!text)return game;
-  const original=counter(mode,desks).appearance;
+  const original=base.appearance;
   const observed=f.board?f.board.inscription:f.detail;
   if(!observed?.startsWith(original))throw Error('Unexpected surface on '+mode);
   const detail=text+observed.slice(original.length);
