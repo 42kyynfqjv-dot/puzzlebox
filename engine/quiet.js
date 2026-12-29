@@ -130,6 +130,10 @@ function spot(s,id){
 // A split collection ticket is only visible once the last fitting
 // has been opened. Its two halves label the agent and the actual bag.
 function workTicket(job){
+  if(job?.collection){
+    const {kind,by,at,ink,record}=job.collection;
+    return {collection:{kind,by,at,ink,record}};
+  }
   if(!job?.stub)return {};
   const {by,bag,mark,record}=job.stub;
   return {ticket:{by,bag,mark,record}};

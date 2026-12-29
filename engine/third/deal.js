@@ -130,7 +130,7 @@ export function expandedProgramme(config){
 
 // Only newly dealt serials use the calendar. Entering an old code or
 // changing its venue can never recast an existing automatic campaign.
-function returnVisit({seed,v,venue}){
+export function returnVisit({seed,v,venue}){
   if(v!=='3'||!auto.test(seed)||Boolean(venue)!==seed.startsWith('F'))return false;
   const n=parseInt(seed.slice(-3),36);
   return n>=7800&&n<11700;

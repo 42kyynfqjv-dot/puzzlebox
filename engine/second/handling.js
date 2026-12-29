@@ -4,6 +4,8 @@
 import {assignStation,recovery,sources as custodyFiles} from '../third/dispatch.js';
 import {counter,bays} from '../third/service.js';
 import {countersign,collect} from '../programme/office.js';
+import {fileReturn} from '../programme/returns.js';
+import {returnVisit} from '../third/deal.js';
 
 const shop=`
 imprint|banded case|A faint line of wax borders the keyhole.|I locked the papers in the banded case.|The lock clicks. A pocket opens in the lining.|A print records the blade of a borrowed key. Some of the marks have faded.
@@ -310,6 +312,7 @@ export function returnSlips(w){
       job.outbox.length>1?e.actor+' kept the returns together.':
       job.vault?e.actor+' left a folded return inside.':'A folded receipt is attached to '+e.actor+'’s entry.';
     job.opened=open+' '+closing;
+    if(h.cargo&&returnVisit(w.config))fileReturn(s,h,e);
   }
   return w;
 }

@@ -52,6 +52,35 @@ function checkFiling(s,e,closing){
     'collection mismatch');
 }
 
+// Check the object the player handles, using the dated record and
+// independently counted departures. No rendering or attachment data.
+function readReceipts(w,c){
+  const {config,history:h}=w;
+  const match=/^([AF])[0-9A-F]{10}-[0-9A-Z]([0-9A-Z]{3})$/.exec(config.seed);
+  const dated=match&&Math.floor(parseInt(match[2],36)/3900)===2&&
+    !!config.venue===(match[1]==='F')&&config.v==='3';
+  for(const e of h.events){
+    const job=e.work;
+    if(!dated||!c){
+      verify(!job.collection,'unexpected tear-off');
+      continue;
+    }
+    const sends=h.trips.filter(trip=>trip.from===e.i).length;
+    if(e.i!==w.goal){
+      const paper=sends===1?'a return slip':sends===2?'a pair of receipts':'a sheaf of receipts';
+      verify(sends&&!job.collection&&job.opened.includes(paper)&&
+        job.opened.includes('staff pass')===job.pass,'wrong returns');
+      continue;
+    }
+    const stub=job.collection;
+    const kind=c.method==='reserve'?'release order':c.method==='deposit'?'claim ticket':'delivery receipt';
+    verify(!sends&&stub&&e.actor===stub.by&&e.summary.time===stub.at&&e.record===stub.record&&
+      e.ink===stub.ink&&stub.kind===kind&&job.opened.includes(kind)&&
+      job.opened.includes(c.outer+' with '+c.tag)&&job.opened.includes('other half of the stamp')&&
+      job.opened.includes('On the shelf,')===(c.store==='shelf'),'wrong collection slip');
+  }
+}
+
 export function inspectDispatch(w){
   const {history:h,setting:s,rooms,puzzles,goal}=w,c=h.cargo;
   const moves=h.trips.flatMap((t,i)=>t.kind==='original'?[i]:[]);
@@ -75,6 +104,7 @@ export function inspectDispatch(w){
       if(!e.master)verify(!j.entry.includes('handed me the '+s.object),'parcel on a second branch');
     }
   }
+  readReceipts(w,c);
   if(!s.mission){verify(!c,'unexpected cargo');return;}
   verify(c&&c.object===s.mission.object&&c.outer===s.object&&c.tag===s.incident.wrap&&c.at===last.room&&
     last.work.fixture===c.fixture&&last.work.opened.includes(c.tag),'parcel tag');
