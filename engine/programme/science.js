@@ -44,7 +44,7 @@ wings|silk butterfly kite|the meadow flyers’ gathering|A little wind lifts one
 wings|glass caterpillar house|the school nature fair|There is a fresh crescent missing from a green leaf. The class watches in silence while the crescent gets a little larger.
 wings|oversized flower model|the nectar garden opening|A pupil steps into the centre of the flower. On the way out her sweater picks up a dusting of yellow chalk.
 wings|folding butterfly screen|the wing pattern exhibition|The two painted wings meet exactly along the hinge. Only the artist’s initials on one side give anything away.
-wings|embroidered moth banner|the moth watchers’ reunion|The visitor who stitched the grey moth has to show the others where to look. She chose her patch of bark very well.
+wings|embroidered moth banner|the moth watchers’ reunion|The visitor who stitched the grey moth traces a wing with her fingertip. The stitches match the bark so well that everybody leans in.
 time|red time ball|the harbour clock exhibition|The red ball slides down its short mast. A line of visitors glances at a line of wristwatches.
 time|pendulum on a marble base|the pendulum makers’ gathering|The polished weight swings past the chalk mark. Someone counting under her breath begins to smile.
 time|painted world clock|the long distance callers’ reunion|One clock face says breakfast and another says supper. The sisters trying to arrange a call settle on tea.

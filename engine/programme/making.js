@@ -14,7 +14,7 @@ loom|indigo sailcloth banner|the dyers’ gathering|The banner hangs still until
 loom|pedal loom|the weaving school opening|The new pupil makes a stripe the width of a finger and looks down at her shoes in amazement. They helped.
 loom|framed wool sampler|the shepherds’ reunion|A farmer runs a finger along the brown stripe and quietly supplies the name of the sheep.
 loom|maple shuttle rack|the mill carpenters’ show|Each shuttle fits its own place like a hand in a glove. One compartment is padded with a very small knitted sock.
-loom|checkered wedding coverlet|the village patterns exhibition|Two families have contributed their colours. Right across the middle the threads take turns.
+loom|chequered wedding coverlet|the village patterns exhibition|Two families have contributed their colours. Right across the middle the threads take turns.
 glass|amber lamp shade|the night lights exhibition|The lamp gives every white napkin in the room a warm apricot edge. The glassmaker holds up an actual apricot to compare.
 glass|twisted glass cane|the glassworkers’ procession|A spiral of milk white runs through the cane. With every turn of the owner’s wrist it seems to climb a little higher.
 glass|coloured bottle tree|the bottle makers’ fair|The tree has a bottle for every shade of green the workshop could make. The gardeners bring along one more.

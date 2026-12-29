@@ -1,7 +1,7 @@
 // Local programme for return visits. One exhibit, occasion and closing moment per line.
 export default `
 rail|green luggage trolley|the porters’ reunion|The oldest porter makes the trolley turn on the spot. The cups on the tray never leave their saucers.
-rail|carved buffet clock|the station café reopening|A little waiter comes out of the clock at noon. The real waiter hands him a menu.
+rail|carved buffet clock|the station café reopening|A little waiter comes out of the clock on the hour. The real waiter has made him a little menu.
 rail|blue enamel station sign|the railway lettering exhibition|A signwriter points out the spot where his brush slipped. Half the town has been admiring that flourish for years.
 rail|wicker racing hamper|the pigeon club send-off|One bird comes back for a final look at the basket. The stationmaster has left a pea in the corner.
 rail|brass ticket press|the first fares exhibition|The first ticket off the press is for a station now buried under a very handsome public garden.
@@ -22,7 +22,7 @@ coach|leather coach apron|the harness makers’ dinner|The youngest maker runs h
 coach|folding coach step|the grand coach yard welcome|The guest of honour steps down with great dignity, turns round and goes back up to have another go.
 airfield|red observation balloon|the balloonists’ reunion|Under the great red curve the pilots compare descriptions of the town. They all begin with the same red roof.
 airfield|canvas wind cone|the weather observers’ picnic|The cone points to the tea tent. The observers agree that this is as good a forecast as any.
-airfield|silver propeller display|the propeller makers’ exhibition|In the polished blade the whole club is reflected in a row, very tall in the middle and very short at the ends.
+airfield|silver propeller|the propeller makers’ exhibition|In the polished blade the whole club is reflected in a row, very tall in the middle and very short at the ends.
 airfield|painted relief map|the pilots’ map evening|A pilot traces the river with one finger. At the bend she puts a little paper boat where she used to fish.
 airfield|wooden cockpit trainer|the air club school visit|The pupils take turns at the wooden controls. The teacher, last in line, makes a surprisingly good engine noise.
 depot|painted fare board|the conductors’ convention|One conductor can still quote every fare on the board backwards. His old colleague tries him from the middle.
@@ -36,7 +36,7 @@ turnpike|carved inn sign|the old road supper|The painted fox swings over the sup
 turnpike|stone road roller|the road menders’ fair|A retired road mender measures the roller with his arms. It seems to have grown since he last pushed it.
 turnpike|leather traveller’s trunk|the wayside stories evening|The trunk has been twice round the world. Its favourite label, the owner says, is the one for home.
 cycle|green tandem|the partners’ parade|The riders agree on nearly everything. One rings the bell twice for left, the other twice for right.
-cycle|parcel tricycle|the shopkeepers’ ride|The tricycle arrives under a mountain of empty hatboxes. A single feather is caught in the spokes of the display wheel.
+cycle|parcel tricycle|the shopkeepers’ ride|The tricycle arrives under a mountain of empty hatboxes. The only thing sticking out is a very long feather.
 cycle|wooden cycling horse|the balance school opening|A very small rider asks what the wooden horse eats. The instructor offers it a handful of bicycle nuts.
 cycle|enamel club shield|the cycling club reunion|A rider can see a tiny reflection of the road in the shield. “About as much as I saw in the fog,” she says.
 cycle|pedal-powered printing press|the cyclists’ paper launch|The faster the editor pedals, the faster the pages come out. The newsboy politely asks him to slow down.

@@ -3,7 +3,7 @@ export default `
 auction|oak rostrum|the auctioneers’ reunion|The new apprentice stands on the little step inside the rostrum. So that was how the old auctioneer grew on sale days.
 auction|hand-painted rocking horse|the nursery sale exhibition|An elderly visitor smooths the horse’s yellow mane. She calls it by a name that makes both her brothers turn round.
 auction|marquetry writing desk|the cabinet makers’ gathering|The desk has a tiny inlaid view of the yard. The cabinet maker can still pick out the bench where he sat to make it.
-auction|floral carpet bag|the travellers’ auction|The bag stands open on its wide brass hinges. A collector walks round it twice before accepting that it really is empty.
+auction|floral carpet bag|the travellers’ sale|The bag stands open on its wide brass hinges. A collector walks round it twice before accepting that it really is empty.
 auction|auction house weathercock|the courtyard market reopening|The copper bird swings round a little. The auctioneer, out of long habit, acknowledges a bid from the east.
 fish|painted fish counter|the market porters’ reunion|Under the counter the porters find the little pencil marks they made to keep track of the busiest day on record.
 fish|silver fish slice|the harbour cooks’ competition|In the broad curve of the slice the winning cook can see the entire judging panel, including the one who asked for seconds.
@@ -29,7 +29,7 @@ umbrellas|painted silk parasol|the garden shade exhibition|The parasol opens int
 umbrellas|brass umbrella stand|the handles and ferrules fair|Everyone wants to try the curved handle at the front. A little queue of umbrellas forms outside the stand.
 umbrellas|striped market umbrella|the street traders’ gathering|The canopy throws a broad circle of shade over the paving stones. A dog finds the exact centre.
 umbrellas|folding traveller’s umbrella|the luggage makers’ exhibition|The whole umbrella fits into a pocket in the lining of a coat. Several people ask to see the inside of the sleeve.
-umbrellas|gilt shop weather vane|the umbrella makers’ jubilee|The vane is a tiny figure with an open umbrella. The wind has turned him round to face the rain at last.
+umbrellas|gilt shop weather vane|the umbrella makers’ jubilee|The vane is a tiny figure with an open umbrella. After a whole morning with his back to the square he turns and faces the crowd.
 music|oak barrel organ|the street musicians’ festival|The organ takes a deep breath. A little paper bird on the top quivers with every low note.
 music|silver slide trombone|the brass players’ reunion|The player checks the distance to the front row, takes one careful step back and gives the audience a magnificent low note.
 music|carved drum cabinet|the percussion exhibition|The cabinet doors swing open. Inside, the drums are nested like bowls, down to one the size of a teacup.

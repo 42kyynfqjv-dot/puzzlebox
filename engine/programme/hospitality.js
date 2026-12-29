@@ -1,7 +1,7 @@
 // Local programme for return visits. One exhibit, occasion and closing moment per line.
 export default `
 hotel|revolving postcard stand|the postcard collectors’ convention|A guest recognises herself in a picture of the hotel steps. On the back, in her own handwriting, is a wish to come again.
-hotel|polished tea trolley|the waiters’ celebration|The trolley glides between the tables. A row of tea spoons stays perfectly parallel all the way to the far end.
+hotel|polished tea trolley|the waiters’ celebration|The trolley glides between the tables. A row of teaspoons stays perfectly parallel all the way to the far end.
 hotel|blue beach tent|the hotel beach party|When the striped flap lifts, the youngest guest steps out wearing a sun hat nearly as wide as the doorway.
 hotel|brass luggage lift model|the hotel porters’ exhibition|A tiny leather bag rises to the top floor. The porters give it the same little salute they give the last delivery of the day.
 hotel|ballroom chandelier|the opening of the dance salon|The lights come up slowly. A hundred beads of light travel across the polished floor before the first couple can get there.
@@ -14,7 +14,7 @@ bread|gingerbread town hall|the builders in biscuit competition|The tiny council
 bread|painted flour bin|the millers’ market|The sail on the painted windmill turns. The baker’s daughter is standing behind the bin with a very wide smile.
 bread|wooden stamping block|the bread marks exhibition|The first stamp leaves a wheatsheaf in the dough. A tiny mouse peeps out between two stalks.
 bread|blue handcart oven|the outdoor baking fair|The first warm bun passes from hand to hand. By the time it reaches the judge it has lost a single raisin.
-bread|braided dough crown|the bakers’ apprentice day|The youngest baker points out where the six strands change places. Her tutor has been looking for that join all morning.
+bread|braided dough crown|the bakers’ apprentice show|The youngest baker points out where the six strands change places. Her tutor has been looking for that join all morning.
 lodge|red touring sledge|the guides’ reunion|A guide pats the seat and remembers the year he brought back a whole school band, one instrument at a time.
 lodge|carved slope relief|the mountain map exhibition|The guide lays a thread along the ridgeline. On the way down it makes three very tidy loops round a little hut.
 lodge|painted ski locker|the club colours celebration|Under the latest coat of red, the painter has left a square of the original green. The first members touch it as they pass.
@@ -47,7 +47,7 @@ inn|brass boot scraper|the walkers’ reunion supper|Three walkers try the scrap
 inn|coaching inn signboard|the sign painters’ celebration|Behind the painted coach a small figure is waving both arms. The painter says that is his uncle, invariably late.
 diner|red counter stool|the regulars’ reunion|The stool makes a full turn without a sound. A customer who used to sit there on the way to school looks genuinely disappointed.
 diner|chrome milkshake mixer|the roadside dairy day|The first tall glass has a head of foam like a mountain. The driver who ordered it is given a very long straw.
-diner|illuminated menu wheel|the midnight menu festival|The wheel comes round to a dish last served twenty years ago. From three different tables comes the same order.
+diner|illuminated menu wheel|the roadside menu festival|The wheel comes round to a dish last served twenty years ago. From three different tables comes the same order.
 diner|painted road map|the drivers’ convention|So many routes meet at the little drawing of the diner that the artist has had to give it a second car park.
 diner|enamel coffee pot|the all-day breakfast show|The waitress pours a clear brown arc into a cup without looking down. A young admirer practises with an empty jug.
 `.trim();

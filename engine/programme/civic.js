@@ -15,10 +15,10 @@ rink|silver ice cup|the pairs championship|Two faces appear in the side of the c
 rink|painted rink panorama|the ice artists’ gathering|The artist has picked out the tracks in a thread of white paint. An old champion follows her favourite turn with one finger.
 rink|velvet rink jacket|the skating fashions display|A line of tiny mirrors runs along the sleeves. The skater raises both arms and the lights rise with them.
 rink|carved rink sign|the reopening of the ice garden|Under the last letter a little wooden skater is still tying a lace. The first pupils know just how that feels.
-cricket|oak score board|the scorers’ reunion|The scorer slides up a zero. Several people who played in that particular match ask her to move on.
+cricket|oak scoreboard|the scorers’ reunion|The scorer slides up a zero. Several people who played in that particular match ask her to move on.
 cricket|cream pavilion clock|the tea interval exhibition|The clock comes up to four. A whole team of former players reaches the tea table without a word of instruction.
 cricket|willow practice stump|the groundskeepers’ field day|The groundskeeper balances a small coin on the top of the stump. The apprentices bend down to check the line for themselves.
-cricket|striped team cap|the junior cricket gathering|The cap slips down over the new captain’s eyes. An older player shows her how to fold a strip of newspaper inside the band.
+cricket|striped team cap|the junior cricket gathering|The cap slips down over the new captain’s ears. An older player shows her how to fold a strip of newspaper inside the band.
 cricket|wicker kit basket|the travelling teams’ supper|The bottom of the basket still has a fine layer of sand. The team agree that the seaside match was worth it.
 parcel|green sorting frame|the postal school exhibition|The postmaster drops a letter into the top slot. A little hand shoots out on the other side to catch it.
 parcel|painted parcel van|the town delivery parade|The van slows at the corner. From every doorstep along the street comes a familiar little wave.
@@ -29,7 +29,7 @@ carriage|blue wedding carriage|the carriage painters’ reunion|A silver vine ru
 carriage|high-backed driver’s seat|the coachmen’s gathering|A former driver takes the seat. His view over the heads of the audience is exactly how he remembers the market square.
 carriage|brass hub display|the wheelwrights’ fair|The wheelwright gives the rim a little push. The spokes vanish into a pale circle round the bright brass centre.
 carriage|painted pony trap|the village carriage procession|The smallest carriage goes first. Its driver lifts a hat scarcely larger than the rosette beside him.
-carriage|leather picnic case|the driving club luncheon|Four plates, four forks and five spoons. The owner remembers the extra guest as soon as he sees the place for the honey.
+carriage|leather picnic case|the driving club picnic|Four plates, four forks and five spoons. The owner points to the little jar of honey. “That one’s for the bees.”
 lido|blue lane drum|the pool keepers’ meeting|The lane rope rolls out across the tiles. The keeper pauses at a single red float that used to mark the halfway point.
 lido|painted changing cabin|the poolside pageant|The door opens on a bather in a voluminous striped suit. The audience recognises the mayor by his spectacles.
 lido|brass start bell|the swimming club reunion|The bell rings once. A dozen pairs of shoes move forward to the line they remember from years ago.
@@ -42,7 +42,7 @@ lanterns|bamboo globe|the guild apprentices’ show|The fine bamboo ribs make a 
 lanterns|revolving star shade|the festival of small lights|A procession of stars crosses the ceiling. The last one lingers for a moment on the tip of a visitor’s nose.
 pony|painted saddle horse|the saddlers’ demonstration|The wooden horse stands beautifully still while a pupil practises fastening the straps. A real pony noses over the rail for a look.
 pony|blue show rug|the stable staff reunion|A corner of the rug is worked with a very small carrot. The former groom says the owner insisted on that detail.
-pony|silver water trough|the pony yard opening|The first pony touches its nose to the reflection in the water. The reflection disappears in a very large drink.
+pony|galvanised pony trough|the pony yard opening|The first pony touches its nose to the reflection in the water. The reflection disappears in a very large drink.
 pony|red exercise cart|the carriage class picnic|The young driver parks beside the picnic cloth. Without any suggestion from the driver the pony turns towards the apples.
 pony|leather prize saddle|the riding club jubilee|The winner’s feet just reach the stirrups. Her grandmother remembers the year she had to ask for two extra holes.
 fair|patchwork village quilt|the sewing circle reunion|A row of little houses runs round the border. Three neighbours are delighted to find that even their washing lines match up.

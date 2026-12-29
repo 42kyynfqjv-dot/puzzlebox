@@ -12,21 +12,21 @@ mineral|brass survey compass|the field collectors’ convention|An old collector
 mineral|glass crystal garden|the geology class exhibition|Blue crystals have grown right up the glass. The girl who planted the first grain is lifted up to see the top.
 toys|rocking zebra|the nursery toy parade|The zebra rocks back and forth on red runners. A former owner points to two stripes he added with a boot brush.
 toys|dolls’ department store|the miniature makers’ market|The store has twelve counters and one customer. A little girl moves her to the top floor to see the hats.
-toys|clockwork seal|the mechanical toy reunion|The seal balances a ball for exactly as long as it takes its maker to wind up another round of applause.
+toys|clockwork seal|the mechanical toy reunion|The seal balances a ball on its nose. Its maker reaches for the wind-up key to a brisk round of applause.
 toys|wooden pavement theatre|the holiday toy exhibition|The audience files into the little theatre. A tall wooden gentleman removes his hat so the row behind can see.
 toys|painted skittle set|the games collectors’ fair|The skittles stand to attention in identical red coats. One has the beginnings of a smile beneath his moustache.
 photo|folding portrait camera|the photographers’ reunion|Under the dark cloth the first visitor gives a delighted laugh. The entire committee is standing on its head.
 photo|blue glass portrait|the early colour exhibition|The sitter’s daughter recognises the collar immediately. She has brought it along, right down to the blue silk button.
 photo|hand-tinted street scene|the neighbourhood history day|The tint on the front door starts a lively debate. From her bag the last tenant produces a little flake of the actual paint.
 photo|three-legged field stand|the hill photographers’ gathering|One leg of the stand is shorter than the others. “For my favourite hill,” says the owner.
-photo|painted studio backdrop|the portrait gallery opening|Under the painted palm tree four elderly friends pose again. This time they have remembered to take off their winter coats.
+photo|painted studio backdrop|the portrait gallery opening|Under the painted palm tree four elderly friends pose again. This time they have remembered to take off their overcoats.
 gallery|umber river study|the river painters’ exhibition|The ferryman takes one look at the brushstrokes and tells the painter exactly which way the tide was running.
 gallery|marble portrait bust|the sculptors’ reunion|Behind the marble ear the sitter discovers the short curl that took him years to persuade his barber to cut.
 gallery|painted folding fan|the small pictures show|With one flick of the wrist the guide adds a bridge, three boats and the other half of a mountain to the picture.
 gallery|silverpoint drawing|the drawing school opening|In the pale lines of the drawing a pupil finds the teacher’s first attempt at a horse. It has a very long neck.
 gallery|carved picture surround|the frame makers’ fair|From the corner of the frame a wooden bird leans in. It seems particularly interested in the fruit.
 records|cabinet gramophone|the dance records evening|The needle settles into the groove. Behind the counter the librarian takes three steps of a dance she thought she’d forgotten.
-records|brass recording horn|the storytellers’ reunion|An old reader leans up to the horn and whispers. When the words come back, the smallest child in the room whispers an answer.
+records|brass speaking horn|the storytellers’ reunion|An old reader whispers into the narrow end of the horn. A child at the wide end whispers a much louder answer.
 records|wooden effects trolley|the sound collectors’ show|A pair of shoes on the trolley takes a brisk walk down an imaginary staircase. The audience looks up towards the landing.
 records|red listening booth|the record club anniversary|The curtain twitches in time with the music. Under it, a pair of brown brogues is having a splendid afternoon.
 records|silver disc press|the record makers’ gathering|The foreman tilts a fresh disc in the light. A thin rainbow travels across a whole evening’s music.

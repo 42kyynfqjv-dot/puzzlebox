@@ -4,7 +4,7 @@ port|island mail cart|the ferry post centenary|At the end of the pier the postma
 port|brass cabin porthole|the islanders’ portrait day|The photographer puts the porthole to good use. By tea time every islander has a round portrait.
 port|painted deck chair|the crossing club picnic|The deck chair carries a little plaque. The inscription gives the exact number of crossings on which its owner fell asleep.
 port|wicker passenger basket|the first crossing exhibition|Beneath the wicker rim a line of blue wool marks the height of the very first passenger, a lamb.
-port|oak ferry wheel|the retired skippers’ lunch|The skippers take turns at the wheel. Even on dry land they all make the same small turn just past the bakery.
+port|oak ferry wheel|the retired skippers’ gathering|The skippers take turns at the wheel. Even on dry land they all make the same small turn just past the bakery.
 beacon|brass fog trumpet|the gathering of the coast stations|At the first low note, a child in the audience puts both hands out. She says she can feel it coming.
 beacon|glass prism drum|the lighthouse optics evening|A narrow stripe of yellow works its way round the room and settles briefly on a visitor’s gold tooth.
 beacon|striped signal mast|the flag makers’ display|Two small flags go up the mast. Across the bay the flag makers’ cousins have hoisted an enormous reply.
