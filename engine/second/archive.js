@@ -1,6 +1,7 @@
 import {closeStory,roomName} from '../third/journey.js';
 import {time} from '../history.js';
 import {upper} from '../random.js';
+import {engraving} from '../programme/woodcuts.js';
 
 // This path is reached only after the player has recovered the whole file.
 // Write the ending from the independent record of what actually happened.
@@ -78,7 +79,8 @@ export function completedFile(w){
   }));
   // A local cutting is a souvenir of the event, not a clue. It can only
   // leave the server with the ending. Old games have no such enclosure.
-  const extra=s.show?{cutting:{headline:upper(s.show.occasion),caption:upper(s.show.piece),text:s.show.coda}}:{};
+  const extra=s.show?{cutting:{headline:upper(s.show.occasion),caption:upper(s.show.piece),
+    text:s.show.coda,art:engraving(s.show.piece)}}:{};
   if(s.mission){
     const end=closeStory(w,timeline,time(h.closed));
     return s.show?{...end,...extra}:end;

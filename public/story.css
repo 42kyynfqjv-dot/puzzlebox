@@ -48,12 +48,14 @@
   padding-block:3px;border-top:3px double;border-bottom:1px solid}
 .clipping strong{display:block;font:680 19px/1.12 var(--serif);padding:10px 0 7px;letter-spacing:-.02em;text-wrap:balance}
 .clipping .dispatch{display:flow-root}
+.clipping .dispatch .woodcut{display:block;float:right;width:89px;max-width:36%;height:auto;margin:1px 0 5px 10px}
 .clipping .dispatch .postmark{float:right;color:#464d47;transform:rotate(7deg);width:63px;margin:3px 0 6px 12px}
 .clipping .dispatch p{margin:0;text-wrap:pretty;font:430 15px/1.36 var(--serif);color:inherit}
 .clipping .dispatch b{font-weight:660;font-style:italic}
 @media(max-width:360px){
  .clipping{padding:11px 12px 13px}
  .clipping .dispatch .postmark{width:51px}
+ .clipping .dispatch .woodcut{width:68px;margin-left:8px}
 }
 .chapter-view{aspect-ratio:3.6;display:flex;align-items:center;justify-content:center;overflow:hidden;border-radius:10px 10px 2px 2px;margin-bottom:18px;background:#184845}
 .chapter-view svg{width:100%;height:auto;flex:none}

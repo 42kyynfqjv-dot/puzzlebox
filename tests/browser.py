@@ -445,6 +445,9 @@ class Player(Explorer):
             if cutting:
                 for k in ('headline','caption','text'):
                     expect(p.locator('.ending .clipping')).to_contain_text(cutting[k])
+                proof=p.locator('.ending .clipping svg.woodcut')
+                expect(proof).to_be_visible()
+                assert proof.locator('path').evaluate_all('ps=>ps.map(p=>p.getAttribute("d"))')==cutting['art']
             expect(p.locator('.ending .enact')).to_have_count(int('action' in reading))
             if 'action' in reading:
                 expect(p.locator('.ending .enact')).to_have_text(reading['action'])
@@ -455,6 +458,9 @@ class Player(Explorer):
             expect(p.locator('.chapter')).to_contain_text(reading['coda'])
             if cutting:
                 expect(p.locator('.chapter .clipping')).to_contain_text(cutting['text'])
+                proof=p.locator('.chapter .clipping svg.woodcut')
+                expect(proof).to_be_visible()
+                assert proof.locator('path').evaluate_all('ps=>ps.map(p=>p.getAttribute("d"))')==cutting['art']
             if 'action' in reading:
                 expect(p.locator('.chapter')).to_contain_text(reading['action'])
             expect(p.locator('.chapter .passage')).to_have_count(len(reading['pages']))

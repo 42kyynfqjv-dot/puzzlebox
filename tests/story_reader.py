@@ -50,6 +50,8 @@ class Reading:
             line(value['aside'])
             assert self.objects.setdefault(obj['id'], value['aside']) == value['aside']
         kind = event['type']
+        if not game.get('ending'):
+            assert 'cutting' not in game and 'cutting' not in value.get('story', {})
         if kind not in ('opened', 'journal', 'recover'):
             assert 'story' not in value
             return
@@ -140,9 +142,12 @@ class Reading:
             self.cutting=game['ending'].get('cutting')
             if self.cutting:
                 cut=self.cutting
-                assert set(cut)=={'headline','caption','text'}
-                for value in cut.values():
-                    line(value)
+                assert set(cut)=={'headline','caption','text','art'}
+                for key in ('headline','caption','text'):
+                    line(cut[key])
+                assert isinstance(cut['art'],list) and len(cut['art'])==3
+                for path in cut['art']:
+                    assert len(path)<=1300 and re.fullmatch(r'M[0-9MmLlHhVvZzQqTtAaCsSc,. -]+',path)
                 # Compare the closing report with the opening read before
                 # solving. Even the collection form must describe this show.
                 for k in ('headline','caption'):

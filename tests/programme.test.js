@@ -15,6 +15,7 @@ import {witnesses} from '../engine/third/witnesses.js';
 import {repairs} from '../engine/third/repairs.js';
 import {episode,exhibition,venueFor} from '../engine/third/deal.js';
 import {diary} from '../engine/programme/index.js';
+import {engraving} from '../engine/programme/woodcuts.js';
 import {card,appearance} from '../engine/programme/appearance.js';
 import {review} from '../engine/programme/review.js';
 import {replay} from './explorer.js';
@@ -152,13 +153,16 @@ test('the public invitation, opening, receipt, cutting and reread agree without 
     const html=brief({...start.game,story:start.story});
     assert(html.includes(show.occasion)&&html.includes(show.piece)&&html.includes(start.story.incident));
     const concealed=JSON.stringify([cover,start]);
+    const art=engraving(show.piece);
     assert(!concealed.includes(show.coda)&&!concealed.includes(w.setting.returnText));
+    assert(!concealed.includes(JSON.stringify(art)));
     const hidden=w.setting.mission?.object;
     if(hidden)assert(!concealed.toLowerCase().includes(hidden.toLowerCase()),hidden);
     let result;
     replay(start.game,a=>illustrate(s,play(s,a)),(_,r)=>{
       if(r.error)return;
       if(r.game.ending){result={...r.game,story:r.story};return;}
+      assert(!JSON.stringify(r).includes(JSON.stringify(art)));
       if(r.story)assert(!JSON.stringify(r).includes(show.coda));
     });
     const {ending}=result;
@@ -166,6 +170,7 @@ test('the public invitation, opening, receipt, cutting and reread agree without 
     assert.equal(ending.cutting.headline,upper(show.occasion));
     assert.equal(ending.cutting.caption,upper(show.piece));
     assert.equal(ending.cutting.text,show.coda);
+    assert.deepEqual(ending.cutting.art,art);
     assert.equal(ending.returnText,w.setting.returnText);
     const receipt=ending.archive.paper;
     if(receipt){
@@ -174,7 +179,10 @@ test('the public invitation, opening, receipt, cutting and reread agree without 
         show.stand&&w.setting.story==='loan'?'display stand for the ':'';
       assert.equal(receipt.piece,prefix+show.piece);
     }else assert.equal(ending.archive.object,hidden);
-    for(const page of [story(result),finale(result)])assert.equal(page.split(show.coda).length,2);
+    for(const page of [story(result),finale(result)]){
+      assert.equal(page.split(show.coda).length,2);
+      for(const path of art)assert(page.includes('d="'+path+'"'));
+    }
     assert.deepEqual(view(s).ending.cutting,ending.cutting);
     played.add(w.setting.story);seen.add(show.slot);
   }

@@ -1,5 +1,6 @@
 import {plate} from './atlas.js';
 import {postmark} from './postmarks.js';
+import {woodcut} from './woodcut.js';
 import {icon} from './art.js';
 import {btn,esc,frame,ornament} from './ui.js';
 
@@ -59,7 +60,7 @@ function clipping({ending:e,case:f}){
     <div class="mast">The District Gazette</div>
     <div class="pressline"><span>${esc(f.place)}</span><span>Local affairs</span></div>
     <strong>${esc(cut.headline)}</strong>
-    <div class="dispatch">${postmark(f.site)}
+    <div class="dispatch">${woodcut(cut.art)||postmark(f.site)}
       <p><b>${esc(cut.caption)}.</b> ${esc(cut.text)}</p>
     </div></aside>`;
 }
