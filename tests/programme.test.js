@@ -6,6 +6,7 @@ import {validate} from '../engine/validate.js';
 import {begin,view,play} from '../engine/quiet.js';
 import {illustrate} from '../engine/fiction/story.js';
 import {invitation} from '../engine/fiction/bills.js';
+import {guestPart} from '../engine/programme/visitor.js';
 import {guests} from '../engine/fiction/guests.js';
 import {papers} from '../engine/fiction/papers.js';
 import {venues} from '../engine/second/catalog.js';
@@ -30,7 +31,7 @@ const check=text=>{
   assert.equal(text.split('“').length,text.split('”').length,text);
 };
 test('1000 events with 500 physical exhibits and 80 scripts stay coherent across 160000 openings',()=>{
-  const roles=[...papers,...guests],types=new Set(roles.map(q=>q.id.replace(/\d+$/,'')));
+  const roles=[...papers,...guests].map(guestPart),types=new Set(roles.map(q=>q.id.replace(/\d+$/,'')));
   const previous=new Set([...repairs,...witnesses,...incidents].map(([,v])=>v.title));
   previous.add('The Village at Sea');
   const bills=new Set(),lines=new Set(),hooks=new Set();
@@ -66,6 +67,7 @@ test('1000 events with 500 physical exhibits and 80 scripts stay coherent across
       for(const actor of roles.filter(p=>p.id.replace(/\d+$/,'')===type)){
         const opening=actor.arrival+' '+scene;
         assert(!actor.incident);
+        for(const beat of [actor.arrival,actor.turn,actor.coda])check(beat);
         assert(opening.split(' ').length<=80,opening);
         assert(![actor.turn,actor.coda,after,e.coda].some(line=>opening.includes(line)),opening);
         assert.match(actor.arrival,/\byou(?:rs?)?\b/i);
@@ -191,7 +193,7 @@ test('the delivery driver collects the route board for the double-decker',()=>{
     for(const p of r.story.pages)if(p.note)notes.push(p.note.words);
   });
   assert.match(notes.join(' '),/label on the painted route board.+red double-decker/);
-  const {archive,explanation,cutting}=after.ending;
+  const {archive,explanation,cutting}=after.game.ending;
   assert.equal(archive.paper.piece,'painted route board for the red double-decker');
   assert.equal(cutting.caption,'Red double-decker');
   assert.match(explanation,/painted route board is ready for collection/);

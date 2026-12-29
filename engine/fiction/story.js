@@ -1,3 +1,4 @@
+import {guestPart} from '../programme/visitor.js';
 import {reveal} from './unpacking.js';
 import {playbill} from './bills.js';
 import {parts} from './parts.js';
@@ -40,15 +41,7 @@ function cast(w,r){
   const list=visitors.get(c.v==='1'&&s.story==='loan'?'borrowed':s.story);
   if(!list?.length)throw Error('No commission for this case');
   const role=visitingCall(w,list,r);
-  // The personal discovery must work even when the public question
-  // about the old photograph concerns something else in the frame.
-  if(s.show&&role.id==='voucher4')return {...role,arrival:'The organisers put you in charge of the display. Your assistant has left a gap for the last order. You promised to collect it yourself.'};
-  if(s.show&&role.id==='voucher6')return {...role,arrival:'You sketched the order for the organisers. They’ve sent you to collect it. The clerk admires the drawing but won’t accept it as proof of purchase.'};
-  if(s.show&&role.id==='voucher7')return {...role,arrival:'You’re collecting a parcel for a live broadcast. Your listeners have been promised a description of the contents. The clerk wants proof it’s yours.'};
-  if(s.show&&role.id==='medal7')return {...role,arrival:'Your class put a handful of pennies into the staff collection. You’re here to help with the surprise and report back to everyone at school.'};
-  if(s.show&&role.id==='photograph2')return {...role,coda:'Your mother taps a chipped corner of the step in the old photograph. “There. That cost me a perfectly good heel.”'};
-  if(s.show&&role.id==='capsule2')return {...role,coda:'Through her spectacles you make out a tiny line below your grandmother’s name. “Save a place beside me for my grandchild.” You sign.'};
-  return role;
+  return s.show?guestPart(role):role;
 }
 
 // In the chronological case file, the first two observations might be
