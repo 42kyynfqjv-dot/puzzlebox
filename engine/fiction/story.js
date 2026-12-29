@@ -39,7 +39,12 @@ function cast(w,r){
   if(s.story==='witness')return regionalCall(w,localTales.get(s.venue.id));
   const list=visitors.get(c.v==='1'&&s.story==='loan'?'borrowed':s.story);
   if(!list?.length)throw Error('No commission for this case');
-  return visitingCall(w,list,r);
+  const role=visitingCall(w,list,r);
+  // The personal discovery must work even when the public question
+  // about the old photograph concerns something else in the frame.
+  if(s.show&&role.id==='photograph2')return {...role,coda:'Your mother taps a chipped corner of the step in the old photograph. “There. That cost me a perfectly good heel.”'};
+  if(s.show&&role.id==='capsule2')return {...role,coda:'Through her spectacles you make out a tiny line below your grandmother’s name. “Save a place beside me for my grandchild.” You sign.'};
+  return role;
 }
 
 // In the chronological case file, the first two observations might be
