@@ -3,6 +3,22 @@ import assert from 'node:assert/strict';
 import {begin,play,view} from '../engine/quiet.js';
 import {generate} from '../engine/generate.js';
 import {legend} from '../public/legends.js';
+import {surfaceArt} from '../public/objects.js';
+
+test('the ordinary containers and three mounting surfaces have distinct pictures without solution data',()=>{
+  const names=['Small tin','Packing tin','Paper sleeve','Slim wallet','Folded sheet','Waxed packet',
+    'Inlaid lid','Place settings','Wide frame','Place cards','Photograph scrap','Print fragments'];
+  const pictures=new Set();
+  for(const name of names){
+    const art=surfaceArt({name});
+    assert(art.length>200);
+    assert.doesNotMatch(art,/undefined|NaN|href=|<text/);
+    assert.equal(surfaceArt({name:name+' on the left'}),art);
+    assert.equal(surfaceArt({name,inside:[{}],skin:'paper'}),art);
+    pictures.add(art);
+  }
+  assert.equal(pictures.size,names.length);
+});
 
 test('the paper in a loose parcel does not change the feel of the wrapper',()=>{
   const words={

@@ -126,7 +126,47 @@ const tags=g('rotate(-16 60 44)',p('M28 22H95L105 32V57H28L16 45V34Z',wood)+c(30
   l('M31 45C15 43 4 15 23 16C37 17 42 28 39 33',navy,4);
 const waxBlock=r(10,19,100,55,paper,5)+r(15,14,90,50,wood,8)+r(20,19,80,40,red,6)+
   l('M26 43V28Q26 24 30 24H84','#fdaf73',3)+l('M93 34V50Q93 54 88 54H41',dark,2);
+// Portable things belong to the picture even before inspection. Keep the
+// wrappers plain. A loose tin has no keyhole and an inlay has no padlock.
+// No number of slips, cuts, tabs or positions here depends on a puzzle.
+const tin=(body,lid,trim)=>p('M20 28H100V62C100 83 20 83 20 62Z',body)+
+  l('M21 56C21 76 99 76 99 56',trim,3)+l('M29 40V60',sky,3)+l('M90 39V58',ink,4)+
+  p('M17 24H103V32C103 54 17 54 17 32Z',lid)+e(60,24,43,14,lid)+
+  e(60,24,36,10,trim,1)+e(60,24,32,8,body,1)+
+  l('M27 37Q40 43 68 43',cream,2)+l('M42 23L52 21L60 24L69 21L80 23',trim,2);
+const biscuit=r(14,35,92,41,red,7)+r(11,22,98,26,gold,5)+
+  p('M11 24L23 12H96L109 24V38H11Z',red)+l('M15 27H105M15 34H105',glint)+
+  r(25,51,70,18,glint,8)+p('M35 61H84L74 55H68L66 51L63 56L56 52L49 57L46 53Z',red,1)+
+  l('M31 65H88',wood,2);
+const purse=g('rotate(-6 60 46)',r(13,18,94,58,dark,8)+r(15,12,90,51,wood,6)+
+  r(13,32,94,42,'#9c4c31',8)+p('M14 24Q14 17 21 17H99Q106 17 106 24V35L66 53H54L14 35Z','#c07744')+
+  l('M21 35L55 49H64L99 34M21 69H98',glint,1.5)+r(50,29,20,32,dark,7)+
+  c(60,45,7,gold)+c(58,43,2,cream,0));
+const sleeve=g('rotate(-7 60 45)',r(19,13,81,59,wood,3)+r(26,8,65,46,paper,2)+
+  l('M31 14H83M31 20H56',wood,1.5)+p('M18 24H44C45 40 75 40 76 24H100V74H18Z','#b47545')+
+  l('M23 28V69H95V29',glint,1.6)+p('M22 67L40 54L72 54L96 67Z',wood,0)+
+  r(38,42,41,12,paper,2,1)+l('M44 48H73',wood));
+const meals=r(7,17,106,60,dark,6)+r(9,14,102,57,jade,5)+l('M59 15V69M62 15V69',ink)+
+  two(()=>r(15,22,38,26,paper,2)+l('M21 31H45M22 36H36',wood,2)+
+    p('M13 40L55 45V64H13Z',navy)+l('M18 60H50',glint,1.4)+
+    c(32,52,7,cream,1)+c(32,52,4,paper,1));
+const inlaid=r(10,29,100,43,dark,5)+r(11,23,98,43,wood,3)+
+  p('M9 22L23 10H97L111 22V55H9Z',gold)+r(14,23,92,28,dark)+
+  n(3,i=>g('translate('+(i*30)+' 0)',r(17,25,26,24,i===1?jade:wood,1,1)+
+    p('M30 28L40 37L30 46L20 37Z',glint,1)+c(30,37,3,red,1)))+
+  l('M22 61H98',dark,2)+r(46,56,28,6,gold,3,1);
+const wide=r(5,17,110,61,dark,4)+r(6,12,108,61,wood,3)+r(12,18,96,49,glint,2)+
+  r(16,22,88,41,dark,1)+l('M18 52H102',jade,6)+two(()=>r(19,18,12,10,metal,2)+
+    c(25,23,2,paper,1)+r(19,58,12,9,metal,2)+c(25,62,2,paper,1));
+const printPaper=(f,a)=>g('rotate('+a+' 60 44)',r(33,10,55,67,paper,2)+r(38,15,45,52,sky,1)+
+  c(69,28,8,cream,0)+p('M38 66V41L47 32L63 51L72 41L83 53V66Z',f,1)+l('M42 60H57M65 62H80',sky,2));
+const slips=n(2,i=>g('translate('+(i?15:-16)+' 0)',printPaper(i?jade:navy,i?8:-12)));
+const namesOnCards=n(2,i=>g('rotate('+(i?7:-12)+' 60 41) translate(0 '+(i?7:-7)+')',
+  r(21,24,78,43,paper,2)+r(25,28,70,35,cream,2,1)+l('M40 42H82M49 50H70',wood,2)));
 const byName={
+  'Small tin':tin(jade,metal,glint),'Packing tin':biscuit,'Inlaid lid':inlaid,
+  'Paper sleeve':sleeve,'Folded sheet':fold,
+  'Photograph scrap':printPaper(navy,-9),'Print fragments':slips,'Place cards':namesOnCards,
   'Brass tags':tags,'Wax impression':waxBlock,'Soft impression':waxBlock,
   'Tube end':tube,'Entry print':deskPad,'Exit print':deskPad,'Contact prints':deskPad,
   'Brass housing':r(12,24,96,47,jade,6)+r(10,66,100,10,wood)+cog(38,37,1.12,gold)+cog(76,36,.97,metal)+
@@ -139,14 +179,14 @@ const byName={
   'Coconut halves':g('translate(0 19) scale(.64)',cup())+g('translate(50 30) scale(.55)',cup()),
   'Metronome':p('M24 76L48 8H72L96 76Z',wood)+p('M41 62L53 12H66L80 62Z',ink)+l('M60 62L80 17',glint,3)+r(64,34,13,9,gold),
   'Escapement':cog(50,45,1.7,gold)+cog(87,30,.78,metal),
-  'Printed pass':tools.pass,'Slim wallet':book(wood),'Carbon slip':fold,'Teacup':cup(),
+  'Printed pass':tools.pass,'Slim wallet':purse,'Carbon slip':fold,'Teacup':cup(),
   'Postal scale':scale,'Staff pass':tools.pass,'Blotting pad':deskPad,'Time clock':clock,
   'Wooden duck':c(34,70,11,red)+c(70,72,9,red)+p('M12 46L51 44Q47 18 62 15Q87 6 88 32L107 38L84 43Q88 73 49 73Q19 70 12 46Z',gold)+c(72,24,3,ink)+p('M28 47Q69 40 62 59Q35 67 28 47Z',wood),
   'Brass dial':ring(),'Copper tubes':tube,'Staff entrance':tools.pass,'Pass':tools.pass,
   'Lamp fittings':lamp,'Light fittings':lamp,'Letter press':stamp,'Lined box':box,
   'Hook rail':r(9,8,102,69,wood)+n(4,i=>g(`translate(${22+i*24} 35)`,l('M-7 6a7 7 0 1 1 9 7v23h-4V24h-5v-4h5v-7Q-7 11-7 6',paper,2)))+
     g('translate(0 -4) scale(1 .75)',rack),'Coat pegs':rack,'Hat stand':rack+g('translate(40 20) scale(.64)',hat),'Waxed packet':sheet,
-  'Wool cap':acorn,'Clockwork':clock,'Shallow tray':typeCase,'Place settings':disc(jade),
+  'Wool cap':acorn,'Clockwork':clock,'Shallow tray':typeCase,'Place settings':meals,
   'Potted fern':plant,'Letter rack':tray()+g('translate(30 2) scale(.56)',sheet),
   'Type drawer':typeCase,'Stamp box':typeCase,'Loose register':fold,'Sugar jar':jar(paper),
   'Floor polish':jar(wood),'Folding frame':frame,'Oak panels':frame,'Metal case':box,
@@ -155,7 +195,7 @@ const byName={
       g('rotate('+(90*i)+' 60 39)',c(60,39,19,paper,2)+p('M60 22L65 39H55Z',red)+
         p('M60 56L55 39H65Z',metal)+c(60,39,2,cream,1))
       +l('M40 69h40',ink,1))])),
-  'Wide frame':frame,'Lacquered wood':frame,'Pen tray':tray()+quill,
+  'Wide frame':wide,'Lacquered wood':frame,'Pen tray':tray()+quill,
   'Brass divider':tongs,'Green ledger':book(jade),'Bookends':two(()=>r(18,22,12,48,gold)+r(18,66,36,9,wood))+r(33,19,12,46,red)+r(46,24,12,41,jade)+g('rotate(-13 76 60)',r(67,11,13,54,navy))
 };
 const forms=[
@@ -176,12 +216,13 @@ function drawerBank(size){
     r(0,0,step-1,22/size-1,wood,.4,1)+l(`M${step*.28} ${10/size}h${step*.36}`,glint,1))))+
       n(size,i=>c(19+i*(76/(size-1)),68,2,gold,1));
 }
-function drawing({name,skin,drawers,model}){
+function drawing({name='',skin,drawers,model}){
   if(model)return floorModel;
   if(drawers)return drawerBank(drawers);
   if(Object.hasOwn(exhibits,name))return exhibits[name];
   if(Object.hasOwn(counters,name))return counters[name];
-  if(Object.hasOwn(byName,name))return byName[name];
+  const base=name.replace(/ on the (left|right)$/,'');
+  if(Object.hasOwn(byName,base))return byName[base];
   return forms.find(([match])=>match.test(name))?.[1]||tools[skin]||sheet;
 }
 export function surfaceArt(spot) {
