@@ -70,7 +70,40 @@ const details={
   workshop:[['Oil can','bottle','There is a bead of oil on the end of a long spout.'],['Thread spool','spool','The cotton is wound almost to the wooden centre.']],
   glass:[['Water jug','bottle','The glass bends the view of the wall behind it.'],['Potted fern','plant','Fresh green shoots curl over the soil.']]
 };
-const loose=[['paper','Folded sheet'],['paper','Paper sleeve'],['book','Slim wallet'],['case','Small tin'],['paper','Waxed packet']];
+// Only the wrapper is visible at first. Its wear and feel are independent
+// of the paper it holds, the place it came from and the object it fits.
+const loose=[
+  ['paper','Folded sheet',[
+    'The paper springs open at the old creases.',
+    'It’s been folded so often you can see light through the creases.',
+    'A corner folds back on itself. Somebody has smoothed it with a thumbnail.',
+    'The outside is yellow. Inside, the paper is still a bright cream.'
+  ]],
+  ['paper','Paper sleeve',[
+    'The opening is cut with a little half moon for a thumb.',
+    'The paper is so thin you can feel the raised seam through the back.',
+    'A narrow strip of gum has come loose along one side.',
+    'There’s a dark smudge just where a finger fits into the notch.'
+  ]],
+  ['book','Slim wallet',[
+    'The leather bends without a sound. The lining rustles like dry grass.',
+    'A polished brass stud slips out of a very tired buttonhole.',
+    'The fold in the leather has worn smooth as glass.',
+    'The stitching is finer on one side. Someone has mended it by hand.'
+  ]],
+  ['case','Small tin',[
+    'The lid comes off with a soft pop.',
+    'It smells faintly of peppermint inside.',
+    'The metal is cool to the touch. The rim is worn bright.',
+    'The lid sticks at one corner, then gives with a click.'
+  ]],
+  ['paper','Waxed packet',[
+    'A crumb of sealing wax comes away on your thumb.',
+    'The flap lifts with a faint crackle.',
+    'A broad thumbprint runs across the wax.',
+    'The paper is stiff with wax. It makes a little tent when you let go.'
+  ]]
+];
 const ink=['indigo','russet','moss','umber','slate'];
 // A key profile, punch register or stitch pattern is a physical feature of
 // the work. A broken sheet only ever has one counterpart. More than one
@@ -124,7 +157,8 @@ export function exhibits(w){
       let name=w.config.v!=='1'&&p?.board.mode==='sight'?'Flat archive':root;
       if(names.has(name))name=root+' on the left';
       if(names.has(name))name=root+' on the right';
-      names.add(name);insert(id,{name,skin,detail});
+      const observation=p?detail:random('wrapper/'+w.config.v+'/'+w.config.seed+'/'+id).pick(detail);
+      names.add(name);insert(id,{name,skin,detail:observation});
     });
     const [name,skin,detail]=a.id===visitor?[v.exhibit,'curio',v.detail]:r.pick(details[a.look]);
     const key='prop'+a.id;

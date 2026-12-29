@@ -1,0 +1,45 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {begin,play,view} from '../engine/quiet.js';
+import {generate} from '../engine/generate.js';
+import {legend} from '../public/legends.js';
+
+test('the paper in a loose parcel does not change the feel of the wrapper',()=>{
+  const words={
+    'Folded sheet':/paper|corner|creases/i,
+    'Paper sleeve':/thumb|seam|gum|notch/i,
+    'Slim wallet':/leather|stud|stitching/i,
+    'Small tin':/lid|peppermint|metal/i,
+    'Waxed packet':/flap|wax/i
+  };
+  const seen=new Map(Object.keys(words).map(key=>[key,new Set()]));
+  const starter={kinds:['objects','paper','logic'],level:'gentle',length:'short'};
+  for(let i=0;i<132;i++){
+    const s=begin(generate({...starter,v:String(1+i%3),seed:'WRAPS-'+i}));
+    for(const x of s.world.items.filter(a=>a.from===null)){
+      s.location=x.room;
+      const id=s.display.listing.get(x.id).id;
+      const exterior=view(s).spots.find(a=>a.id===id);
+      assert.deepEqual(Object.keys(exterior).sort(),['id','name','skin','slot']);
+      const look=()=>play(s,{cmd:'inspect',id,revision:s.revision}).game.focus;
+      const a=look(),name=exterior.name.replace(/ on the (left|right)$/,'');
+      assert.equal(a.name,exterior.name);
+      assert.match(a.detail,words[name]);
+      assert.doesNotMatch(a.detail,/crank pin|go to|look around|you need|try here|next room|fits the/i);
+      assert.equal(a.inside.length,1);
+      assert.deepEqual(look(),a);
+      x.facts=[{t:'claim'}];
+      assert.equal(look().detail,a.detail);
+      seen.get(name).add(a.detail);
+    }
+  }
+  for(const [k,v] of seen)assert.equal(v.size,4,k);
+});
+
+test('a place card gives the reference seat and the direction without naming the guest to find',()=>{
+  for(const [offset,expected] of [[1,'1 seat clockwise from Ada'],[-2,'2 seats anticlockwise from Ada']]){
+    const tag=legend({mode:'table',stamp:'09:35',offset,from:'Ada'});
+    assert(tag.includes(expected));
+    assert.doesNotMatch(tag,/sign|Cora|Bess|Leo/i);
+  }
+});

@@ -55,7 +55,7 @@ export function legend(b){
     typecase:['Print shop',''],
     scale:['Weight ticket',b.ask?.map(esc).join(' + ')],
     postage:['Exact postage','No change'],
-    table:['Place card',esc(b.from)+' · '+Math.abs(b.offset)+' seat'+(Math.abs(b.offset)===1?'':'s')+' '+(b.offset>0?'clockwise':'anticlockwise')],
+    table:['Place card',Math.abs(b.offset)+' seat'+(Math.abs(b.offset)===1?'':'s')+' '+(b.offset>0?'clockwise':'anticlockwise')+' from '+esc(b.from)],
     credit:['Subscription list','Two signatures'],
     circuit:['Lamp tester',b.single?'One fault':''],
     chain:['Register','Newest sheet on top'],

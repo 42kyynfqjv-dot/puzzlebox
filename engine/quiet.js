@@ -130,7 +130,7 @@ function spot(s,id){
 function closeup(s){
   const id=s.focus,p=station(s,id),x=item(s,id);
   const shell=spot(s,id);
-  if(x)return {...shell,detail:'The flap lifts easily.',inside:[portable(s,x)]};
+  if(x)return {...shell,detail:face(s,id).detail,inside:[portable(s,x)]};
   if(!p)return {...shell,detail:face(s,id).detail};
   const job=s.world.history.events[s.world.puzzles.indexOf(p)].work;
   if(s.solved.has(id))return {...shell,leaf:true,...(job?{detail:job.opened}:{}),inside:unclaimed(s,p).map(k=>portable(s,item(s,k))),
