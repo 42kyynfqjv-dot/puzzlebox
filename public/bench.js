@@ -177,9 +177,11 @@ function orderMarks(b,choice){
 function loom(b,choice){
   const lines=orderMarks(b,choice),end=lines.at(-1),cols=end.length;
   const colors=['#e5b15b','#cf765a','#94c2af','#f7e5ae','#85aed1','#d18aab'];
-  const h=25+21*choice.length;
+  // The frame holds every crossing from the start. Keep the combs in
+  // place while the loose lengths of thread become crossings.
+  const step=14,h=25+step*b.options.length,free=11+step*(b.options.length-choice.length);
   const threads=lines[0].map((name,i)=>{
-    const d=lines.map((row,k)=>(k?'L':'M')+(row.indexOf(name)*40+20)+' '+(10+k*21)).join(' ')+'v11';
+    const d=lines.map((row,k)=>(k?'L':'M')+(row.indexOf(name)*40+20)+' '+(10+k*step)).join(' ')+'v'+free;
     return `<path stroke="#281b14" d="${d}" stroke-width="8"/><path stroke="${colors[i]}" stroke-width="5.5" d="${d}"/>`;
   }).join('');
   return `<div class="loom"><svg aria-hidden="true" viewBox="0 0 ${cols*40} ${h}" stroke-linecap="round" fill="none">${threads}</svg>

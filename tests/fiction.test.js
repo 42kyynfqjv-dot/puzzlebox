@@ -379,7 +379,8 @@ test('the first witness varies by incident, parcel route and occasion even with 
 });
 
 test('portable fittings carry their own context and never replace material evidence',()=>{
-  assert.equal(fittings.size,30);
+  assert.equal(fittings.size,31);
+  assert.match(fittings.get('trail'),/survey book.*old floor plan.*brass finger holes/i);
   for(const [mode,caption] of fittings){
     const original=counter(mode,desks).appearance;
     assert(original);
@@ -394,7 +395,8 @@ test('portable fittings carry their own context and never replace material evide
     assert.equal(before.focus.detail,original+extra);
     assert.equal(mounted.focus.board.inscription,original+extra);
     const previous={...mounted,config:{v:'2'}};
-    assert.equal(counterView(s,previous),previous);
+    if(mode==='trail')assert.equal(counterView(s,previous).focus.board.inscription,caption+extra);
+    else assert.equal(counterView(s,previous),previous);
   }
   const g=begin(generate({...base,level:'gentle',length:'short',venue:undefined,
     kinds:['objects','paper','logic'],seed:'LATE-TEA'}));

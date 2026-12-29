@@ -113,6 +113,20 @@ const counters=instruments({ink,dark,gold,glint,red,paper,wood,metal,jade,sky,cr
     p,l,c,e,r,g,n,two,cog,tray,clock,stamp,spool});
 const hat=p('M26 56L32 29Q60 19 82 32L91 54Q63 64 26 56Z','#4b4b49')+
   l('M31 47Q60 54 86 47',dark,6)+e(57,60,46,7,'#48483f')+l('M30 57Q65 62 89 55',metal,2);
+// One peg hangs below the row. The hat sits on that lower peg.
+const hatStand=r(51,6,18,73,dark,3)+r(55,9,9,65,wood)+r(6,11,108,24,wood,4)+
+  l('M11 15H108',glint,1.5)+n(3,i=>g('translate('+(20+i*40)+' 21)',
+    c(0,0,7,gold)+l('M0 0V16Q0 24 8 21L9 17',ink,7)+l('M0 0V16Q0 24 8 21L9 17',gold,4)))+
+  c(60,51,7,gold)+g('translate(14 28) scale(.78) rotate(-8 60 52)',hat);
+// An old floor plan with a pencil on its string. These are the outlines of
+// rooms on a flyleaf. The movable furnishings belong to the separate survey.
+const surveyBook=r(4,15,112,61,red,4)+r(8,11,104,60,paper,3)+
+  two(()=>p('M10 12Q35 6 60 15V72Q35 62 10 67Z',cream))+
+  l('M60 15V70M56 17V66M64 17V66','#a07a53',1.5)+
+  l('M17 24V58H48V24H17M30 24V36M30 47V58M17 38H24M36 38H48M39 38V47',jade,2.7)+
+  l('M18 18H37M70 22H87M70 32H99M70 40H95M70 48H97M70 56H82',wood,2)+
+  l('M60 71Q71 85 79 76Q81 73 87 74',ink,1.5)+
+  g('rotate(21 95 43)',p('M92 16H99V68L95.5 78L92 68Z',gold)+r(92,18,7,7,metal,0,1)+l('M92 67H99M95 74L95.5 77',dark,2));
 // A working scale model sits beside the varnish in the third edition.
 // The miniature has plain planks. The playable route is on the actual board.
 const floorModel=p('M14 48L85 38L113 64L111 71L37 83L9 59V54Z',dark)+
@@ -185,7 +199,7 @@ const byName={
   'Brass dial':ring(),'Copper tubes':tube,'Staff entrance':tools.pass,'Pass':tools.pass,
   'Lamp fittings':lamp,'Light fittings':lamp,'Letter press':stamp,'Lined box':box,
   'Hook rail':r(9,8,102,69,wood)+n(4,i=>g(`translate(${22+i*24} 35)`,l('M-7 6a7 7 0 1 1 9 7v23h-4V24h-5v-4h5v-7Q-7 11-7 6',paper,2)))+
-    g('translate(0 -4) scale(1 .75)',rack),'Coat pegs':rack,'Hat stand':rack+g('translate(40 20) scale(.64)',hat),'Waxed packet':sheet,
+    g('translate(0 -4) scale(1 .75)',rack),'Coat pegs':rack,'Hat stand':hatStand,'Survey book':surveyBook,'Waxed packet':sheet,
   'Wool cap':acorn,'Clockwork':clock,'Shallow tray':typeCase,'Place settings':meals,
   'Potted fern':plant,'Letter rack':tray()+g('translate(30 2) scale(.56)',sheet),
   'Type drawer':typeCase,'Stamp box':typeCase,'Loose register':fold,'Sugar jar':jar(paper),

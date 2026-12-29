@@ -4,10 +4,11 @@ import {begin,play,view} from '../engine/quiet.js';
 import {generate} from '../engine/generate.js';
 import {legend} from '../public/legends.js';
 import {surfaceArt} from '../public/objects.js';
+import {machinery} from '../public/bench.js';
 
 test('the ordinary containers and three mounting surfaces have distinct pictures without solution data',()=>{
   const names=['Small tin','Packing tin','Paper sleeve','Slim wallet','Folded sheet','Waxed packet',
-    'Inlaid lid','Place settings','Wide frame','Place cards','Photograph scrap','Print fragments'];
+    'Inlaid lid','Place settings','Wide frame','Place cards','Photograph scrap','Print fragments','Survey book','Hat stand','Coat pegs'];
   const pictures=new Set();
   for(const name of names){
     const art=surfaceArt({name});
@@ -18,6 +19,29 @@ test('the ordinary containers and three mounting surfaces have distinct pictures
     pictures.add(art);
   }
   assert.equal(pictures.size,names.length);
+});
+
+test('the loom keeps the combs at a fixed height as threads cross',()=>{
+  for(const n of [4,5,6]){
+    const threads=['Moon','Rose','Leaf','Shell','Pear','Bee'].slice(0,n);
+    const b={mode:'braid',selection:'series',facts:[{t:'warp',threads}],
+      options:threads.slice(1).map((peg,slot)=>({peg,slot,label:'Comb '+slot}))};
+    const choice=[],sizes=new Set(),diagrams=new Set();
+    for(let i=0;i<n;i++){
+      const html=machinery(b,{choice});
+      const svg=html.match(/<svg aria-hidden="true" viewBox="([^"]+)"[^>]*>(.*?)<\/svg>/s);
+      assert(svg);
+      sizes.add(svg[1]);
+      diagrams.add(svg[2]);
+      const bottom=Number(svg[1].split(' ')[3])-4;
+      const paths=[...svg[2].matchAll(/ (\d+)v(\d+)"/g)];
+      assert.equal(paths.length,n*2);
+      for(const [,y,dy] of paths)assert.equal(Number(y)+Number(dy),bottom);
+      choice.push(i);
+    }
+    assert.equal(sizes.size,1);
+    assert.equal(diagrams.size,n);
+  }
 });
 
 test('the paper in a loose parcel does not change the feel of the wrapper',()=>{

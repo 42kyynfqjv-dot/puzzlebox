@@ -8,6 +8,7 @@ import {counter} from '../third/service.js';
 // These captions describe only the object already in the player's hands.
 export const fittings=new Map([
   ['table','A folding wallet stamped “Staff meals”. Beneath each place card is a narrow envelope bearing the same name.'],
+  ['trail','The survey book lies open at an old floor plan of this room. The furniture has moved. A few boards still have small brass finger holes.'],
   ['skyline','A surveyor’s case opens flat. Little roof blocks stand on a street plan fitted into the lid.'],
   ['alley','A delivery crew’s model yard. Small paving stones sit in a sand tray beside a barrow the size of a thimble.'],
   ['drains','A water inspector’s sample in a waterproof folder. Channels fan out beneath a thin brass cover.'],
@@ -95,7 +96,7 @@ export function counterView(session,game){
     return detail?{...game,focus:{...f,detail}}:game;
   }
   const venue=session.world.setting?.venue;
-  const text=v==='3'?localSurface(venue,mode)||fittings.get(mode):
+  const text=mode==='trail'?fittings.get(mode):v==='3'?localSurface(venue,mode)||fittings.get(mode):
     venue?.id==='mill'&&['docket','sight','split'].includes(mode)?localSurface(venue,mode):undefined;
   if(!text)return game;
   const original=base.appearance;
