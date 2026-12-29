@@ -1,4 +1,5 @@
 import {plate} from './atlas.js';
+import {postmark} from './postmarks.js';
 import {icon} from './art.js';
 import {btn,esc,frame,ornament} from './ui.js';
 
@@ -49,9 +50,22 @@ export function observation(game){
   }
   return a.detail;
 }
+// The slip is only ever issued after closing the case. Keep it with the
+// last page so it can still be read after the original celebration.
+function clipping({ending:e,case:f}){
+  const cut=e?.cutting;
+  if(!cut)return '';
+  return `<aside class="clipping" aria-label="Newspaper cutting">
+    <div class="mast">The District Gazette</div>
+    <div class="pressline"><span>${esc(f.place)}</span><span>Local affairs</span></div>
+    <strong>${esc(cut.headline)}</strong>
+    <div class="dispatch">${postmark(f.site)}
+      <p><b>${esc(cut.caption)}.</b> ${esc(cut.text)}</p>
+    </div></aside>`;
+}
 export function afterword(game){
   const s=game.story;
-  return s?.coda?`<div class="coda">${ornament}${reading(s.coda)}${read()}</div>`:'';
+  return s?.coda?`<div class="coda">${ornament}${reading(s.coda)}${clipping(game)}${read()}</div>`:'';
 }
 
 export function story(game){
@@ -61,7 +75,7 @@ export function story(game){
     ${date(f)}<h3>${esc(f.venue)}</h3>${lead(s.arrival)}${reading(s.incident||f.intro)}
     ${s.pages.map(page=>fragment(page)).join('')}
     ${s.coda&&e?.archive?.summary?`<details class="whereabouts"><summary>How it got here</summary>${reading(e.archive.summary)}</details>`:''}
-    ${s.coda&&e?ornament+reading(e.explanation)+(s.action?reading(s.action):'')+reading(e.returnText)+reading(s.coda):''}
+    ${s.coda&&e?ornament+reading(e.explanation)+(s.action?reading(s.action):'')+reading(e.returnText)+reading(s.coda)+clipping(game):''}
   </article>`;
   return frame(esc(f.title),body,{style:'chapter-sheet'});
 }
