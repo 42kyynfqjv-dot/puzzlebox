@@ -23,7 +23,7 @@ puppet|folding castle|the travelling puppet fair|Four walls open out. The audien
 dance|polished practice rail|the first lesson for parents|At the rail the fathers try a delicate bend. The daughters who are teaching them exchange a look.
 dance|blue silk canopy|the lantern dance|A draught lifts the silk just as the dancers turn. For one bar the ceiling joins in.
 dance|floor-length practice mirror|the twins’ ballroom exhibition|The twins change places on the last step. In the mirror there are four people taking the credit.
-dance|feathered dance fan|the old court dances|The last fan closes with a snap. An entire row of dancers peers over its edge and grins.
+dance|feathered dance fan|the old court dances|The fans open with a snap. Over a long row of feathers, an equally long row of eyebrows goes up.
 dance|brass dance band lectern|the apprentices’ ball|The bandleader straightens the lectern. Behind it, two polished shoes have already begun the first dance.
 opera|green satin dragon|the first performance of The Egg|The dragon sings a most tender lullaby. From inside the egg a small voice asks for another.
 opera|carved gondola|the canal serenade|The gondolier glides across a blue silk sea. A very small wave at the back is singing along.
