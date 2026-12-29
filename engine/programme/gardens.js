@@ -8,7 +8,7 @@ garden|painted palm house plan|the gardeners’ jubilee|The palm on the plan sto
 apiary|straw observation hive|the bee watchers’ festival|At the little window a pupil follows one bee until it disappears. There’s a spot of yellow on the glass where her pencil stopped.
 apiary|wooden comb press|the beeswax makers’ market|The first block comes out of the press with a faint grain running through it, a perfect copy of the wood.
 apiary|painted forage map|the clover growers’ supper|The bees’ favourite field is a tiny green triangle on the map. The farmer who owns it gets a very big cheer.
-apiary|giant pollen basket model|the school pollination lesson|The children fill the basket with yellow wool. They are astounded to learn how many of the real thing would fit on a pin.
+apiary|giant pollen basket model|the school pollination lesson|The children pack yellow wool into the model. Under the lens, a bee has filled both baskets on her hind legs without any help.
 apiary|copper honey tap|the honey packers’ reunion|At the tap an old hand twirls the jar at just the right moment. The tablecloth beneath remains quite spotless.
 orchard|willow picking cradle|the fruit pickers’ picnic|A picker sets the cradle against her hip. Her small grandson wants to know whether it would be all right to get in.
 orchard|painted apple ladder|the orchard history walk|On the fifth rung a little painted line runs round the ladder. It marked the youngest picker’s first great ambition.
@@ -34,13 +34,13 @@ plots|four-wheeled seed cart|the neighbours’ seed fair|The cart sets off with 
 plots|tin garden scarecrow|the scarecrow parade|A polished spoon sticks out of the scarecrow’s hat. A blackbird leans in to admire its reflection.
 plots|hand-painted plot plan|the new members’ gathering|A newcomer measures the distance between her patch and the gate. Her neighbour measures it in conversations.
 plots|potting bench|the gardeners’ tool exchange|By the end of the exchange the bench is clear except for a pencil. Every gardener claims to have lost that one.
-plots|enamel harvest scale|the vegetable show|The heaviest marrow is lifted into the pan. It has to stay very still while somebody draws round it.
+plots|enamel harvest scale|the vegetable show|The judge reads out the winning weight. She has to read it out again when the grower lets go of the marrow.
 lily|bronze lily fountain|the opening of the lower pool|A thread of water jumps from one bronze leaf to the next. On the last leaf an impatient robin is waiting.
 lily|glass-bottomed punt|the water garden school visit|Four heads bend over the glass. Below them, a row of curious fish comes up to look at the visitors.
 lily|framed lily pad print|the pond artists’ gathering|The artist rolls up one sleeve. The very same pattern of veins is still visible in green ink on her cuff.
 lily|woven planting basket|the pool keepers’ exchange|The keeper lowers the basket until only the rim is showing. A frog makes immediate use of the new landing place.
 lily|paper pond pavilion|the garden lantern evening|As the paper walls light up, a second pavilion comes into view in the water. Its roof ripples gently.
-seed|oak sorting chest|the growers’ seed swap|The largest drawer has the smallest label. The keeper opens it to show an entire field’s worth of poppies.
+seed|oak sorting chest|the growers’ seed swap|The largest drawer has the smallest label. The keeper opens it to show a field of poppies in a single envelope.
 seed|painted sunflower head|the counting garden lesson|The class follows the spirals in from the edge. Two children set off in opposite directions and arrive together.
 seed|sailcloth seed catcher|the meadow collectors’ fair|A gust fills the cloth with floating seeds. The twins underneath say it looks like snow going up.
 seed|brass seed drill|the school garden opening|A neat row of dots appears in the earth. The pupil with the straightest handwriting looks impressed.
