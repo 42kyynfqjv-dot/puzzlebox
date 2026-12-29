@@ -1,0 +1,160 @@
+// The work in progress when the messenger calls is distinct from the
+// request for a signature. A colleague can check a place on the guest
+// list without filing the guest list as a survey. These are observations
+// made by the staff once they have had a particular sheet in their hands.
+// The last person takes charge of the whole file.
+const approvals=new Map();
+let current;
+for(const row of `
+invitation|The ushers wanted the team to check the reserved places.|Seat check
+I counted the reserved chairs. One was still folded up.
+The ushers like to have the initials too. I left room for them.
+One of our guests needs an end seat. I put a star beside the name.
+I allowed a little extra space for the chairs by the aisle.
+The people who worked behind the scenes are on there too.
+I ticked off the reply cards, including the one that arrived by hand.
+We’re keeping the chairs until the whole team is in.
+The ushers have the right number of place cards.
+voucher|The clerk wanted the order checked against the goods before collection.|Order check
+The order was paid in full. I copied the date from the book.
+The name on the bill agrees with the one on the order.
+The paperwork calls for one delivery. Somebody had written it down twice.
+I’ve allowed for the time it takes to get everything ready.
+I made a note of the arrangements for delivery.
+Someone has to sign on collection. I ruled a space.
+I kept the address as the customer wrote it, right down to the little arrow.
+I checked the collection point with the staff on duty.
+proof|The printer needed the staff to approve a change before setting the line.|Proof check
+I put a pencil mark beside the line we’d agreed on.
+The old wording would have run off the end of the line.
+I read it aloud. The printer asked for it again, a word at a time.
+One letter on the old line had been set upside down.
+I checked the spelling against the label supplied with the display.
+The last word only just fits. I put a mark at the end.
+My copy has a dot under the letter that needs changing.
+I put a ring round the printer’s mark so it wouldn’t get into the programme.
+loan|The owner wanted our own record of the handover before accepting a receipt.|Loan check
+I checked the collection date with the owner’s note.
+The terms allow the full run of the display.
+I copied our address into the space for the borrower.
+I left the line about condition exactly as the owner wrote it.
+The owner asked for a copy of the label afterwards. I made a note.
+I checked the date on the delivery slip.
+There’s no hire charge. I put a stroke across that space.
+The owner’s signature was still damp, so I slipped a guard sheet in.
+credit|The treasurer asked everyone to check the entries without breaking a confidence.|Accounts check
+I checked the total without writing out the names.
+Two contributions cover the whole cost of the display.
+I left the dedication blank as requested.
+I checked what we spent against the little book of bills.
+The fund has paid for the frame round the dedication as well.
+The cash box is empty again. Everything’s entered in the book.
+There’s room for two names, even if we write them out in full.
+I made the addition a second time on the back of an envelope.
+circuit|The electrician wanted a record of every lighting trial before ordering spares.|Lamp check
+I copied the marks on the shades in daylight.
+The lamps went back in their original sockets after the test.
+I separated the test sheets from the electrician’s bill.
+We tested the display with the house lights off.
+I kept the old lamps separate from the spares.
+Every note refers to the lights on the display itself.
+I counted the sockets again before I signed.
+I copied the little emblems on the electrician’s labels.
+chain|Several people claimed the honour. The committee wanted every signature checked.|Register check
+The pages were still damp when they went in the book.
+I compared the signatures with the names on the staff roll.
+I turned the sheets by the corners to keep the ink clean.
+I left the impressions on the backs just as they were.
+The rules count only the people on duty that day.
+I checked the loose leaves against the book.
+We all recognised our own signatures. That much was easy.
+Each member of staff signed once. I checked the count.
+relief|The supervisor asked for a record of the changes before the next handover.|Shift check
+I compared the changes with the notes on the shift board.
+We had to allow for people exchanging duties.
+I made a note of every break on the shift.
+The clock cards cover the entire watch.
+I checked the watch against the clock in the office.
+I used a fresh sheet for the coming shift.
+Nobody went off duty until the relief arrived.
+I kept a copy for the staff bulletin.
+`.trim().split('\n')){
+  if(row.includes('|')){
+    const [name,request,caption]=row.split('|');
+    if(!caption||approvals.has(name))throw Error('Bad approval sheet');
+    current={request,caption,notes:[]};
+    approvals.set(name,current);
+  }else current.notes.push(row);
+}
+for(const {notes} of approvals.values())if(notes.length!==8)throw Error('Missing countersignature');
+
+// Folded correspondence and carbon slips are also pieces of a puzzle.
+// Keep their original wording and seams. They are already properly filed
+// in a letter folder or a copy book. Other jobs can take an event stamp.
+const letters=new Set(['tear','carbon']);
+const documents=new Set(('pins aperture floret boltbank keytrail lining imprint register split cupboard ward hollow '+
+  'toolkit slide slider missing trail sight latches braid roster dispute hooks alibi testimony '+
+  'acrostic wheel stencil typecase ledger '+
+  'credit circuit chain relief').split(' '));
+
+// Each counter can return a signed ticket. A model, test plate or drinks
+// trolley cannot physically contain the master file. A pair of torn stubs
+// identifies a separate wallet in the signatory’s care.
+const wallets=[
+  ['canvas satchel','A streak of sealing wax continues from the stub onto the ticket on a canvas satchel.'],
+  ['leather postbag','The ink on a torn ticket runs straight onto the other half tied to a leather postbag.'],
+  ['linen wallet','Two halves of a date stamp meet, one on the slip and one on the tag of a linen wallet.'],
+  ['buff folder','A torn corner completes the ticket on a buff folder, down to the last tooth of paper.'],
+  ['cloth portfolio','Half a round seal is on the chit. The other half is on the tag of a cloth portfolio.']
+];
+const receive=(j,main)=>{
+  if(j.prior)return 'I already had the '+j.document+'.';
+  if(j.inbox.length===2){
+    if(main)return 'I checked the '+j.document+' against the '+j.receipts.find(p=>p!==j.document)+'.';
+    const [a,b]=j.receipts;
+    return (a===b?'Both copies agree.':'I compared the '+a+' with the '+b+'.')+' I signed a comparison slip.';
+  }
+  return 'I initialled the '+j.document+'.';
+};
+
+export function countersign(s,h,e,j){
+  const {request,caption,notes}=approvals.get(s.story);
+  if(letters.has(j.mode))return;
+  const subject='the '+j.document;
+  const incident=s.incident;
+  if(!e.i){
+    j.caption='Circulation slip';
+    j.endorsement=incident.start+' '+request;
+    j.entry=j.endorsement+' I marked '+subject+' with '+incident.wrap+'.';
+    if(e.copies)j.entry+=' '+s.courier+' took '+(e.copies===1?'a copy':'copies')+' for checking.';
+    return;
+  }
+  const receipt=receive(j,e.master);
+  if(!j.final){
+    // A check may precede another branch in play. None of these lines
+    // requires the player to have met another character or read a list.
+    j.caption=caption;
+    j.endorsement=notes[(h.events[0].minute+e.i)%notes.length];
+    j.entry=j.endorsement+' '+receipt;
+    return;
+  }
+  const inside=documents.has(j.mode);
+  j.vault=inside;
+  if(inside){
+    const prep=j.mode==='credit'?'with':'in';
+    j.keeping=prep+' the '+j.fixture;
+    j.entry=receipt+' I left '+subject+' '+j.keeping+'. '+incident.end;
+    return;
+  }
+  const [bag,match]=wallets[(e.minute+e.actor.length)%wallets.length];
+  j.stub={bag,match,by:e.actor,record:e.record};
+  j.keeping='in a '+bag;
+  j.entry=receipt+' At the '+j.fixture+' I kept '+subject+' in my '+bag+'. I attached half the ticket to my '+e.record+'. '+incident.end;
+}
+
+export function collect(j,s){
+  if(!j.keeping)return;
+  const name=j.document;
+  return j.stub?j.stub.match+' Inside is the '+name+'.':
+    'The '+name+' bears the mark of '+s.incident.wrap+'.';
+}
