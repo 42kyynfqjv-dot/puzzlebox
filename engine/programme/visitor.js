@@ -3,6 +3,21 @@
 // A delivery is a parcel, a class contributes to a staff collection, and
 // a family memory gets its own payoff regardless of the public question.
 const parts={
+  invitation1:{
+    arrival:'You set out the chairs this morning. You promised the people who did the hard work a view from the front. The ushers have kept that row empty.'
+  },
+  credit3:{
+    arrival:'You’re closing the subscription book. Two entries are anonymous. Before the committee can thank the donors in public, it’s your job to ask them in private.',
+    turn:'A small platform has been built in hope. The chairman has two speeches ready. One begins “Dear friends”, the other “You know who you are”.',
+    coda:'Both donors gave you permission. Under expenses you enter the cost of a platform just wide enough for two.'
+  },
+  relief3:{
+    arrival:'You’ve brought a repaired pocket watch back from the workshop. Its owner was on duty at the close. Three people have offered to pass it on.',
+    coda:'The keeper tries the watch against one ear. You add one request. “Leave the initials. I know the hand.”'
+  },
+  camera5:{
+    coda:'You leave a thumb’s breadth of space around everybody. The frame goes straight into the window.'
+  },
   voucher1:{
     arrival:'The words “Same Day” are still fresh on your delivery van. This is your first collection for the organisers. You’ve allowed five minutes at the counter.',
     coda:'The clerk’s daughter gives a brisk toot to see you off. There’s still time to keep the promise on the side of the van.'
