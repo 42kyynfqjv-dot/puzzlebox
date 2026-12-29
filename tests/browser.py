@@ -398,7 +398,10 @@ class Player(Explorer):
                     assert pos[0]<=pos[1]+1,('First find below fold',pos,mode,self.size)
                     stats['visible finds']+=1
                 if moment and 'note' in moment:
-                    expect(p.locator('dialog .voice blockquote')).to_have_text(moment['note']['words'])
+                    expect(p.locator('dialog .voice blockquote')).to_have_text(moment.get('margin', moment['note'])['words'])
+                    if 'margin' in moment:
+                        expect(p.locator('dialog .voice figcaption small')).to_have_text(moment['margin']['caption'])
+                        stats['printed margins']+=1
                     stats['visible testimony']+=1
                 if moment and 'prose' in moment:
                     expect(p.locator('dialog .passage p')).to_have_text(moment['prose'])

@@ -10,6 +10,7 @@ import {counterView} from './fittings.js';
 import {conversation} from './conversation.js';
 import {occasion} from './occasions.js';
 import {rehearsal} from './rehearsals.js';
+import {pencilled} from './margins.js';
 import {workOrder} from './carbons.js';
 import {accomplished} from './recovery.js';
 import {speak,testimony,excerpt,grain} from './voices.js';
@@ -75,6 +76,10 @@ function page(s,entry,order,script){
   const prose=script.sequence.get(order)||(!note&&!last&&grain(e));
   if(!prose&&!note)return;
   const page={id:s.display.listing.get(entry).id,...(note?{note}:{}),...(prose?{prose}:{})};
+  // Keep a pencilled aside on the endorsement separate from the
+  // exact signed sentence that a reader can check in the journal.
+  const margin=note&&pencilled(s.world.setting,script.order,e.work);
+  if(margin)page.margin=margin;
   if(!order&&script.order){
     const {by,words}=script.order;
     // Copy only the public packing note. Never expose the contents,

@@ -29,6 +29,7 @@ class Reading:
         self.objects = {}
         self.text = []
         self.carbon = None
+        self.margins = {}
         self.coda = None
         self.recap = None
         assert self.start['pages'] == []
@@ -77,7 +78,7 @@ class Reading:
                 assert new, 'No first scene'
         for page in new:
             assert page['id'] == obj['id']
-            assert set(page) <= {'prose','note','id','carbon'} and len(page) >= 2
+            assert set(page) <= {'prose','note','id','carbon','margin'} and len(page) >= 2
             if 'carbon' in page:
                 assert len(self.opened)==1 and not self.pages and self.carbon is None
                 form=self.carbon=page['carbon']
@@ -85,6 +86,14 @@ class Reading:
                 for part in form.values():
                     line(part)
                 assert game['config']['v']=='3'
+            if 'margin' in page:
+                ink=page['margin']
+                assert game['config']['v']=='3' and 'note' in page
+                assert set(ink)=={'caption','words'} and ink['words']!=page['note']['words']
+                line(ink['caption'])
+                line(ink['words'])
+                assert ink not in self.margins.values()
+                self.margins[page['id']]=ink
             if 'prose' in page:
                 line(page['prose'])
                 self.text.append(page['prose'])
@@ -102,6 +111,11 @@ class Reading:
             for when,(who,words,which) in self.signed.items():
                 author,quote,ident=accounts[when]
                 assert (who,which)==(author,ident) and quote.startswith(words)
+            for i,entry in enumerate(event['leaves']):
+                ink=self.margins.get(self.opened[i])
+                if ink:
+                    assert ink['caption']==entry['caption']
+                    assert ink['words'] not in entry['quote']
             self.journal_size=len(event['leaves'])
         if kind=='recover':
             assert self.journal_size==len(self.opened)

@@ -132,7 +132,7 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
         if(q.type==='apart'){announce('The two sit apart.');return;}
         reading=null;pausedScroll=0;focusButton=null;return object();
       }
-      case 'journal':return page(cmd,pages.journal((await send('journal')).leaves));
+      case 'journal':return page(cmd,pages.journal((await send('journal')).leaves,get().story?.pages));
       case 'hint':return request(1);
       case 'more':return request(2);
       case 'explicit':return page(cmd,pages.explicit());

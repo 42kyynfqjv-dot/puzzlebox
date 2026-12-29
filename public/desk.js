@@ -202,13 +202,17 @@ export function examine(game,previous=false){
     ${a.sealed?btn('recover',esc(a.release||'Open the file')+' '+icon('arrow',18),'primary wide gap'):''}
     <div class="inline-actions">${btn('bag',icon('bag',18)+' Bag','outline')}${btn('hint',icon('bulb',18)+' Hint','outline')}</div>`);
 }
-export function journal(leaves){
+export function journal(leaves,pages=[]){
+  function pencil(q){
+    const found=pages.find(p=>p.margin&&p.margin.caption===q.caption&&p.note?.at===q.time&&p.note.by===q.author);
+    return found?.margin?`<details class="pencil"><summary>In the margin</summary>${esc(found.margin.words)}</details>`:'';
+  }
   return frame('Journal',leaves.length?leaves.slice().sort((a,b)=>a.time.localeCompare(b.time)).map(q=>`<article class="entry">
     <span class="eyebrow">${esc(q.time)} · ${esc(q.place)}</span>
     <h3>${esc(q.caption||q.paper)}</h3>${q.fixture?`<small>${esc(q.fixture)} · ${esc(q.ink)} ink on ${esc(q.paper)}</small>`:
       q.wear?`<small>${esc(q.ink)} ink · ${esc(q.wear)}</small>`:''}
     <blockquote>${esc(q.quote)}<footer>${esc(q.author)}</footer></blockquote>
-    ${q.exhibit?exhibitCard(q.exhibit,false):''}</article>`).join(''):
+    ${pencil(q)}${q.exhibit?exhibitCard(q.exhibit,false):''}</article>`).join(''):
     `<div class="empty">${icon('book',36)}<p>No entries yet.</p></div>`);
 }
 export function hint(q){

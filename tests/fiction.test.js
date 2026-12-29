@@ -30,7 +30,8 @@ import {repairs} from '../engine/third/repairs.js';
 import {witnesses} from '../engine/third/witnesses.js';
 import {workshops,parties,workOrder} from '../engine/fiction/carbons.js';
 import {desks} from '../engine/second/handling.js';
-import {examine,finale} from '../public/desk.js';
+import {marginalia,pencilled} from '../engine/fiction/margins.js';
+import {examine,finale,journal} from '../public/desk.js';
 import {replay} from './explorer.js';
 
 // No internal identifier, walkthrough, or active scene from another case.
@@ -220,12 +221,18 @@ test('each observation is earned, has the right signature and belongs to this pa
         privateWords.add(book.coda);
       }
       let last=-1;
-      for(const {note,id} of book.pages){
+      for(const {note,id,margin} of book.pages){
         assert(seen.indexOf(id)>last);last=seen.indexOf(id);
         if(!note)continue;
         const k=s.display.internal.get(id),ix=s.world.puzzles.findIndex(q=>q.id===k),e=s.world.history.events[ix];
         assert.equal(e.actor,note.by);assert.equal(e.summary.time,note.at);
         assert(e.summary.quote.startsWith(note.words));
+        assert.deepEqual(margin,pencilled(s.world.setting,workOrder(s.world),e.work));
+        if(margin){
+          assert.equal(margin.caption,e.work.caption);
+          assert(margin.words!==note.words);
+          assert.equal(e.work.seen,note.words);
+        }
       }
     };
     replay(view(s),data=>illustrate(s,play(s,data)),check);
@@ -620,4 +627,61 @@ test('all illustrated invitations are brief, clear of the hidden object and suit
   assert.deepEqual(new Set(Object.keys(events)),new Set(business.keys()));
   Object.values(events).forEach(check);
   assert.equal(hooks.size,220);
+});
+
+test('the pencilled notes belong to the exact local repair, witness record or visiting party',()=>{
+  const text=new Set();
+  function check(setting,order){
+    const local=Boolean(order.object);
+    const row=marginalia.get(setting.story+'/'+(local?setting.venue.id:order.by));
+    assert.equal(row.size,local?3:2);
+    for(const [caption,words] of row){
+      assert.deepEqual(pencilled(setting,order,{caption,seen:'signed'}),{caption,words});
+      assert.equal(pencilled(setting,order,{caption}),undefined);
+      assert(!text.has(words),words);
+      text.add(words);
+      assert.match(words,/^[A-Z].+[.!?]”?$/);
+      assert.doesNotMatch(words,pg);
+      assert.doesNotMatch(words,guide);
+      assert.doesNotMatch(words,/[~%@|{}<>]|  /);
+      assert.equal(words.split('“').length,words.split('”').length,words);
+      assert(words.split(' ').length<=23,words);
+      if(local)assert(!matches(words,order.object),words);
+    }
+  }
+  for(const venue of venues)for(const [story,catalog] of [['repair',repairs],['witness',witnesses]]){
+    const setting={venue,story,mission:catalog.get(venue.id)};
+    check(setting,workOrder({setting}));
+  }
+  for(const [story,orders] of parties)for(const order of orders)check({story},order);
+  assert.equal(text.size,664);
+  assert.equal(marginalia.size,232);
+});
+
+test('a pencil note travels with a single discovered document in the book and journal',()=>{
+  const s=begin(generate({...base,venue:'radio'}));
+  let slips=0;
+  replay(view(s),data=>illustrate(s,play(s,data)),(_,result)=>{
+    if(!result.story)return;
+    const {story:book,event}=result;
+    const line='A pound of dried peas for rain.';
+    if(event?.type==='opened'){
+      const entries=act({...s},'journal').event.leaves;
+      const rendered=journal(entries,book.pages);
+      for(const page of book.pages.filter(p=>p.margin)){
+        assert(rendered.includes(page.margin.words));
+        const token={...page,note:{...page.note,by:'A different writer'}};
+        assert(!journal(entries,[token]).includes(page.margin.words));
+      }
+      const latest=book.pages.find(p=>p.id===result.game.focus.id);
+      if(latest?.margin){
+        assert.equal(latest.id,result.game.focus.id);
+        assert(examine({...result.game,story:book}).includes(latest.margin.words));
+        if(latest.margin.caption==='Parts list')assert(latest.margin.words.startsWith(line));
+        slips++;
+      }
+    }
+    if(!slips)assert(!JSON.stringify(book).includes(line));
+  });
+  assert.equal(slips,3);
 });

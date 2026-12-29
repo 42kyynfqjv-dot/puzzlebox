@@ -17,14 +17,15 @@ export function brief(game){
     <h2>${esc(f.title)}</h2>${!s.pages.length?lead(s.arrival):''}${reading(situation)}`;
 }
 function fragment(page,previous=false){
-  const {note,prose,carbon}=page;
+  const {note,prose,carbon,margin}=page;
   const exchange=prose?reading(prose):'';
   const scene=previous&&exchange?`<details class="recollection"><summary>${icon('book',16)} Earlier here</summary>${exchange}</details>`:exchange;
   return `<div class="passage">
     ${carbon?`<div class="carbon"><div class="consignor"><b>${esc(carbon.by)}</b><span>1 ${esc(carbon.parcel)}</span></div>
       <div class="packing-copy">${esc(carbon.words)}</div></div>`:''}
-    ${note?`<figure class="voice"><figcaption>${esc(note.by)} <span>·</span> <time>${esc(note.at)}</time></figcaption>
-    <blockquote>${esc(note.words)}</blockquote></figure>`:''}
+    ${note?`<figure class="voice"><figcaption>${esc(note.by)} <span>·</span> <time>${esc(note.at)}</time>
+      ${margin?`<small>${esc(margin.caption)}</small>`:''}</figcaption>
+    <blockquote>${esc(margin?.words||note.words)}</blockquote></figure>`:''}
     ${scene}</div>`;
 }
 const current=game=>game.story?.pages.find(q=>q.id===game.focus.id);

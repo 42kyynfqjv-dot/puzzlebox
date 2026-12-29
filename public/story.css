@@ -17,6 +17,10 @@
 .voice figcaption{font:700 11px var(--body);color:#844025;letter-spacing:.11em;text-transform:uppercase;display:flex;align-items:center;gap:7px}
 .voice blockquote{font:600 22px/1.13 var(--pen);color:#174b49;margin:5px 0 0}
 .voice figcaption span{font-size:13px}
+.voice figcaption{flex-wrap:wrap;row-gap:2px}
+.voice figcaption small{font:650 10px/1.2 var(--body);letter-spacing:.085em;margin-left:auto}
+.entry .pencil{margin-top:7px;color:#174b49;font:565 21px/1.18 var(--pen)}
+.entry .pencil summary{min-height:42px;align-content:center;font:645 14px/1.4 var(--body)}
 .ending-file .enact{max-width:420px;margin:10px auto 14px;text-wrap:pretty}
 .coda{margin:0 auto 12px;max-width:420px}
 .coda .flourish{color:#966125;margin:0 auto 11px}
