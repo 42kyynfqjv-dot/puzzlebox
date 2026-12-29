@@ -8,13 +8,19 @@ import {card} from './appearance.js';
 // play against the printed words, not a flag supplied by the generator.
 // This catches a neighbouring event, a splice between two programmes, a
 // mismatched guest, and a receipt issued for food instead of its stand.
-export function review(w){
-  const {setting:s,config,history:h}=w;
+export function readDate(config){
   const code=/^([AF])[0-9A-F]{10}-([\dA-Z])([\dA-Z]{3})$/.exec(config.seed);
   const serial=code&&parseInt(code[3],36);
-  const fixed=!!config.venue,absent=!Object.hasOwn(s,'show');
-  if(config.v!=='3'||!code||fixed!==(code[1]==='F')||Math.floor(serial/3900)!==2)return absent;
-  const key=parseInt(code[2],36),turn=serial-7800;
+  const fixed=!!config.venue;
+  if(config.v!=='3'||!code||fixed!==(code[1]==='F')||Math.floor(serial/3900)!==2)return;
+  return {fixed,key:parseInt(code[2],36),turn:serial-7800};
+}
+
+export function review(w){
+  const {setting:s,config,history:h}=w;
+  const dateInfo=readDate(config),absent=!Object.hasOwn(s,'show');
+  if(!dateInfo)return absent;
+  const {fixed,key,turn}=dateInfo;
   // Reconstruct the ten visiting days by counting the intervening
   // assignments since the preceding repair. Never call exhibition().
   let slot,second;

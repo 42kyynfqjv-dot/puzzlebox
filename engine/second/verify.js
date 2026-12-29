@@ -1,5 +1,6 @@
 import {inspectDispatch} from '../third/inspect-dispatch.js';
-import {review} from '../programme/review.js';
+import {review,readDate} from '../programme/review.js';
+import {demonstrationText} from '../programme/local.js';
 import {inspectTransfers} from './inspect-transfers.js';
 import {kindOf} from '../third/read.js';
 import {fieldFace} from '../third/tables.js';
@@ -116,9 +117,11 @@ function inspectHistory(w){
   check(w.config.v==='3'&&job.scene===s.intro&&job.title===s.title&&job.trace===s.incident.start&&
     job.action&&job.object&&job.shape&&h.ending.returnText===job.after&&s.returnText===job.after&&
     s.incident.cause===h.ending.explanation,'unrelated story');
-  if(s.story==='repair'||s.story==='witness')
-    check(eq(job,(s.story==='repair'?repairs:witnesses).get(s.venue.id)),'foreign object');
-  else check(job.id===s.story,'wrong event');
+  if(s.story==='repair'||s.story==='witness'){
+    const local=(s.story==='repair'?repairs:witnesses).get(s.venue.id);
+    const words=s.story==='repair'&&readDate(w.config)&&demonstrationText(s.venue.id);
+    check(local&&eq(job,words?{...local,...words}:local),'foreign object');
+  }else check(job.id===s.story,'wrong event');
   let held=0;
   for(const event of h.events){
     check(held===event.before,'impossible collection');

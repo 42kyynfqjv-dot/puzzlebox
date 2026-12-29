@@ -17,6 +17,11 @@ const demonstrations=new Map([
   }]
 ]);
 
+for(const words of demonstrations.values())Object.freeze(words);
+// Only the printed lines are shared with the reader. It determines the
+// edition and date independently and compares the entire job record.
+export const demonstrationText=venue=>demonstrations.get(venue);
+
 // Pick whole lines. A volunteer can take this part at any building in
 // the family. The room and case still supply the specific incident.
 const visitors=new Map([
