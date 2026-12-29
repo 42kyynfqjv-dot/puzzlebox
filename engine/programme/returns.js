@@ -82,7 +82,7 @@ skyline|The lid slides over the roofs. Underneath, a strip of felt grips ~ by th
 mirrors|The beam catches a strip of paper. # placed ~ in the clip beneath the shutter.
 compassrose|The holes match. The pin goes through the tracing and ~.
 alley|The little barrow nudges the gate. There’s a drawer under the cobbles where # filed ~.
-drains|The flow matches the test chart. # tucked ~ behind the chart to keep it dry.
+drains|The flow matches the test chart. # kept ~ dry in the chart’s waterproof sleeve.
 awning|The awnings line up with the seating plan. # pinned ~ under a shady corner of the plan.
 banquette|The little bench settles in place. # slipped ~ under the joiner’s pattern.
 crossing|The routes meet at a brass pin. # folded ~ round it to mark the spot.

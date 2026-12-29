@@ -112,6 +112,12 @@ function drawing(mark){
   }).join('');
 }
 
+// A second impression can be cut through with a paper perforation.
+export function postalDie(id){
+  const mark=seals.get(id);
+  return mark?drawing(mark):'';
+}
+
 export function postmark(id){
   const mark=seals.get(id);
   if(!mark)return '';

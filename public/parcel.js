@@ -1,4 +1,5 @@
 import {wrappings} from './wrappings.js';
+import {postalDie} from './postmarks.js';
 import {esc} from './ui.js';
 import {repeat,box,dot,path,turn} from './mount.js';
 
@@ -43,10 +44,62 @@ function travel(){
     tab(94,52)+tag(85,88,false);
 }
 const purpose=wrappings({box,dot,stroke,fill,repeat,tag,dark,ivory,shine,brass});
-export function parcelArt(outer,wrap){
+// A counterfoil left with the working paper. The stamp is made once
+// across the card and its detachable tag, then torn at the perforation.
+// Only the final, opened counter has a signed slip for the goods in store.
+const inks=new Map([
+  ['violet','#633a74'],['bottle green','#185345'],['sepia','#704127'],
+  ['navy','#203659'],['slate','#3d515d'],['black','#2b2928'],
+  ['wine red','#833139'],['blue','#244e8b'],['rust','#924226'],['indigo','#383674']
+]);
+function tagged(image,outer,wrap,note,site){
+  const {kind,by,ink,at,record}=note;
+  const dye=inks.get(ink)||'#283f3e';
+  const label=[outer+' with '+wrap,kind,by,at,record,ink+' stamp'].join(' · ');
+  const tear='M150 9l4 8-4 6 6 5-2 5 3 5-5 5 3 5-4 6 7 5-6 8 3 7-4 4 5 5-6 7 5 6-4 6 6 7-4 4 2 7-4 6 3 5-2 9';
+  const mark=`<g transform="translate(154 78) rotate(16)" stroke="${dye}" stroke-width="1.4" fill="none" opacity=".92">
+    <circle r="29" stroke-dasharray="80 1 57 2 30 1"/>
+    <circle r="24" stroke-width=".9"/>
+    <circle r="26.5" stroke-dasharray="1 3"/>
+    <g transform="translate(-20 -20)" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round">${postalDie(site)}</g>
+  </g>`;
+  const face=record.charAt(0).toUpperCase()+record.slice(1);
+  const paper=`<g fill="#40321f" text-anchor="middle">
+    <text x="79" y="30" font-size="12" font-weight="770" letter-spacing=".6">${esc(kind.toUpperCase())}</text>
+    <text x="70" y="55" font-size="13.5" font-family="var(--serif)" font-weight="615" textLength="${Math.min(108,face.length*7.5)}" lengthAdjust="spacingAndGlyphs">${esc(face)}</text>
+    <text x="69" y="90" font-family="var(--pen)" font-size="27" fill="${dye}" transform="rotate(-6 69 90)">${esc(by)}</text>
+    <text x="71" y="119" letter-spacing="1.5" font-weight="700" fill="${dye}" font-size="15">${esc(at)}</text>
+  </g>`;
+  const slip=(left)=>{
+    const id='order-'+(left?'counter':'label');
+    const d=tear+(left?'H11L6 135V83Q15 78 6 72V14L10 9Z':'H183L201 112V38L183 9Z');
+    return `<g class="stub-${left?0:1}" transform="${left?'translate(-2 1) rotate(-1 153 80)':'translate(3 -1) rotate(2 153 80)'}">
+      <clipPath id="${id}"><path d="${d}"/></clipPath>
+      <path d="${d}" fill="${left?'#fff2cd':'#f8dfaa'}" stroke="#9e7946"/>
+      <g clip-path="url(#${id})">
+        <path d="M14 16H182M14 131H182M14 36H187M14 38H187M19 98H117M14 16V131" fill="none" stroke="#ad7e46" stroke-width="1"/>
+        ${left?paper:'<circle cx="191" cy="77" r="5" fill="#6c4017" stroke="#d3a456" stroke-width="3"/>'}
+        ${mark}
+      </g>
+      <path d="${tear}" stroke="#fff3ce" stroke-width="1.5" fill="none"/>
+    </g>`;
+  };
+  return `<svg role="img" aria-label="${esc(label)}" viewBox="0 0 350 153" class="matched-goods">
+    <g transform="translate(169 14) scale(.85)">
+      <ellipse cx="105" cy="125" rx="82" ry="10" fill="#191807" opacity=".25"/>
+      ${turn(-5,105,78,image)}
+    </g>
+    ${slip(true)+slip(false)}
+    <path d="M194 78Q215 115 247 91Q216 104 194 78" fill="none" stroke="#734027" stroke-width="3.8"/>
+    <path d="M194 78Q215 115 247 91Q216 104 194 78" fill="none" stroke="#ffe2a1" stroke-width="1.9"/>
+  </svg>`;
+}
+
+export function parcelArt(outer,wrap,note,site){
   const image=Object.hasOwn(purpose,outer)?purpose[outer]:outer==='parcel'?parcel():outer==='linen bag'?sack('#ecce90','#4b8ab2'):
     outer==='canvas pouch'?sack('#d5af6b','#549065'):outer==='travel case'?travel():
     outer==='sample box'?crate('#e9b56b','#a85f3a','#a23d2c'):crate('#487a6a','#264f4c','#bb905d');
+  if(note)return tagged(image,outer,wrap,note,site);
   return `<svg role="img" aria-label="${esc(outer+' with '+wrap)}" viewBox="0 0 210 150" class="parcel-art">
     <ellipse cx="105" cy="125" rx="82" ry="10" fill="#774223" opacity=".18"/>
     ${turn(-5,105,78,image)}</svg>`;
