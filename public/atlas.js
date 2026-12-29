@@ -1,3 +1,5 @@
+import {frontage} from './streets.js';
+
 // Hand-cut skyline plates. The ten districts share a horizon, paper stock
 // and line weights. Architecture, light and weather change between plates.
 export const regions={
@@ -25,7 +27,7 @@ const line=(d,col,w=1)=>path(d,'none',`stroke="${col}" stroke-width="${w}"`);
 const box=(x,y,w,h,fill,extra='')=>`<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${fill}" ${extra}/>`;
 const circle=(x,y,r,fill)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="${fill}"/>`;
 const night='#0b2530',deep='#071d25',bay='#1b3b42',roof='#16333d',rim='#ebb774';
-function drawFamily(f,p,use,paint,variant){
+function drawFamily(f,p,use,paint,variant,venue){
   const [,,rose,gold,,brick]=p;
   const slate=paint('slate'),glow=paint('glow'),wall=paint('wall');
   const pattern=(x,y,k,dx=25)=>n(k,i=>use((i+variant+Math.floor(y))%5?'window':'shut',x+i*dx,y));
@@ -53,6 +55,11 @@ function drawFamily(f,p,use,paint,variant){
     n(9,i=>line(`M0-64Q${(i-4)*20}-54 ${(i-4)*16} 0V53`,bay,2))+
     line('M-63 0H63 M-63 28H63 M-53-34H53 M-35-52H35',bay,3)+
     n(6,i=>use('tree',-53+i*20,54,.39+(i%3)*.12))+box(-65,47,130,6,night));
+  if(venue){
+    const result=frontage(venue,{n,g,box,circle,path,line,night,deep,bay,roof,rim,wall,glow,slate,gold,brick,
+      pattern,rail,wing,flag,tower,crest,rotunda,glass,use});
+    if(result)return result;
+  }
   switch(f){
     case 'crossing':return wing(85,379,310,78,1)+glass(325,419,.77)+
       box(85,407,300,6,night)+rail(86,393,37)+tower(176,325)+
@@ -139,18 +146,18 @@ export function plate(f='any',id='front',venue=''){
     path('M0 334Q124 358 209 431L389 361L493 321V524H0Z',mid)+
     `<g color="${bay}">${n(42,i=>use('tree',12*i,431+rnd(23),.32+rnd(55)/100))}</g>`+
     path('M0 401Q120 459 238 449L480 391V486H0Z',bay);
-  const house=drawFamily(f,p,use,paint,rnd(9))+line('M70 456H413',night,6)+line('M50 460H421',gold);
-  const water=f==='waterfront'||f==='any'||f==='collections';
-  const landscape=path('M0 441Q62 448 110 461Q320 466 480 442V700H0Z',paint('slate'))+
+  const house=line('M70 456H413',night,6)+line('M50 460H421',gold)+drawFamily(f,p,use,paint,rnd(9),venue);
+  const water=f==='waterfront'||f==='any'||['mill','birds','whales','lido','lily','fish','spa','hotel'].includes(venue);
+  const ground=path('M0 441Q62 448 110 461Q320 466 480 442V700H0Z',paint('slate'))+
     (water?
       n(72,()=>box(40+rnd(345),468+rnd(113),2+rnd(85),1+rnd(2),rnd(3)?gold:rim,'opacity=".'+(1+rnd(4))+'"'))+
       path('M0 456L86 466L161 487L202 493L71 521L14 564Z M480 430L390 466L323 481L461 527L480 543Z',night):
-      path('M230 455Q156 487 249 505T166 566L230 594Q413 553 271 507T254 455Z',rim))+
-    `<g color="${night}">${n(12,i=>use('tree',i%2?388+rnd(120):rnd(94),472+rnd(55),.62+rnd(80)/100))}</g>`+
+      path('M230 455Q156 487 249 505T166 566L230 594Q413 553 271 507T254 455Z',rim));
+  const landscape=`<g color="${night}">${n(12,i=>use('tree',i%2?388+rnd(120):rnd(94),472+rnd(55),.62+rnd(80)/100))}</g>`+
     use('torch',173,415,1.16)+use('torch',306,416,1.16)+
     `<g color="${deep}">${n(12,i=>use('tree',i%2?420+rnd(95):rnd(66)-14,508+rnd(45),1.25+rnd(130)/100))}</g>`+
     path('M0 494Q86 502 112 535Q303 567 393 527L480 502V700H0Z',deep)+
     n(14,()=>use('star',rnd(480),475+rnd(123),.32+rnd(8)/10));
   return `<svg class="vista" aria-hidden="true" viewBox="0 0 480 680" preserveAspectRatio="xMidYMid slice">
-    <defs>${defs}</defs>${sky}${ridges}${house}${landscape}</svg>`;
+    <defs>${defs}</defs>${sky}${ridges}${ground}<g class="elevation">${house}</g>${landscape}</svg>`;
 }
