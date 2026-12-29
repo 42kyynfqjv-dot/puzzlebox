@@ -67,8 +67,7 @@ def check(browser,url):
         }""")
         assert wide==w and length>30 and stamp not in stamps, (venue,w,wide,length)
         stamps.add(stamp)
-        if h>=740:
-            assert bottom<=h, (venue,bottom,h)
+        assert bottom+6<=h, (venue,bottom,h)
         report.append(dict(id=venue['id'],screen=[w,h],button_bottom=round(bottom)))
         if i==1:
             page.locator('[name=remember]').check()
