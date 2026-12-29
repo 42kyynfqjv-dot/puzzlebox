@@ -1,3 +1,4 @@
+import {reveal} from './unpacking.js';
 import {parts} from './parts.js';
 import {exhibits} from './exhibits.js';
 import {visits} from './visits.js';
@@ -111,7 +112,7 @@ export function published(s){
   const {story,venue}=w.setting;
   const plate=action&&(story==='repair'?parts[venue.id]:story==='witness'?exhibits[venue.id]:visits[story]);
   return {arrival,...(incident?{incident}:{}),...(recap?{recap}:{}),pages,
-    ...(action?{action}:{}),...(plate?{plate}:{}),...(s.closed?{coda}:{})};
+    ...(action?{action}:{}),...(plate?{plate,reveal:reveal(w.setting)}:{}),...(s.closed?{coda}:{})};
 }
 
 // Only send the pages on entry, at a new discovery or when explicitly

@@ -26,6 +26,8 @@ import {rehearsals} from '../engine/fiction/rehearsals.js';
 import {equipment,localSurface,samples} from '../engine/fiction/models.js';
 import {fittings,counterView} from '../engine/fiction/fittings.js';
 import {counter} from '../engine/third/service.js';
+import {reveal} from '../engine/fiction/unpacking.js';
+import {closeLabel} from '../engine/second/archive.js';
 import {jobs,visiting,accomplished} from '../engine/fiction/recovery.js';
 import {repairs} from '../engine/third/repairs.js';
 import {witnesses} from '../engine/third/witnesses.js';
@@ -208,6 +210,11 @@ test('each observation is earned, has the right signature and belongs to this pa
       if(!end){
         assert(!('action'in book));
         assert(!('plate'in book));
+        assert(!('reveal'in book));
+        if(game.focus?.sealed&&s.world.setting.mission){
+          assert.equal(game.focus.release,closeLabel(s.world.setting));
+          assert.notEqual(game.focus.release,s.world.setting.mission.action);
+        }
         assert(!copy.includes(call.coda));
         if(s.world.setting.mission)assert(!matches(copy,s.world.setting.mission.object));
         assert.equal(copy.includes(call.turn),seen.length>Math.floor(s.world.puzzles.length/2));
@@ -745,4 +752,46 @@ test('the studio and mill evidence belongs to a particular job, without altering
     assert.equal(seen.size,cfg.v==='3'?6:3);
     assert.deepEqual(s.world,original);
   }
+});
+
+test('a closed parcel reveals the fastening alone, then an observation and a real studio action',()=>{
+  const s=begin(generate({...base,venue:'radio'}));
+  let seal=false;
+  replay(view(s),a=>illustrate(s,play(s,a)),(a,r)=>{
+    if(r.game?.focus?.sealed){
+      assert.equal(r.game.focus.release,'Undo the clips');
+      assert.doesNotMatch(JSON.stringify(r),/Roll the drum|Spiral baffle|"plate":|"reveal":/i);
+      seal=true;
+    }
+  });
+  assert(seal&&s.closed);
+  const book=published(s);
+  assert.equal(book.reveal.verb,'Roll the drum');
+  assert.match(book.reveal.touch,/seed/);
+  assert.deepEqual(act(s,'resume').story,book);
+});
+
+test('the first look at each of the 208 objects belongs to that particular job',()=>{
+  const touches=new Set(),spoilers=/develop the picture|open the margin.*sketch/i;
+  function look(setting){
+    const {touch,verb,visible}=reveal(setting);
+    assert.equal(!!visible,setting.story==='repair');
+    assert.match(touch,/^[A-Z].+[.!?]$/);
+    for(const text of [verb,touch]){
+      assert.doesNotMatch(text,guide);
+      assert.doesNotMatch(text,pg);
+      assert.doesNotMatch(text,spoilers);
+      assert.doesNotMatch(text,/[~%@|{}]|  /);
+    }
+    assert(!touches.has(touch));
+    touches.add(touch);
+  }
+  for(const venue of venues){
+    for(const [story,jobs] of [['repair',repairs],['witness',witnesses]]){
+      look({venue,story,mission:jobs.get(venue.id)});
+    }
+  }
+  for(const story of visiting.keys())look({story,venue:venues[0],mission:{action:'Open'}});
+  assert.equal(touches.size,208);
+  assert.equal(reveal({story:'loan'}),undefined);
 });

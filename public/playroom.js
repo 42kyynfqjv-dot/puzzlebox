@@ -49,6 +49,7 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
     if(g.focus)object();
   }
   async function close(){
+    if(pane==='unwrapped'){closePage();return draw(true);}
     if(get().focus&&pane!=='object')return object();
     if(get().focus)await send('back');
     closePage();
@@ -137,7 +138,14 @@ export function playRoom({main,sheet,show,hide,get,send,announce,home,start,forg
       case 'more':return request(2);
       case 'explicit':return page(cmd,pages.explicit());
       case 'last':return request(3);
-      case 'recover':await send('recover');closePage();return draw(true);
+      case 'recover':{
+        await send('recover');
+        const closed=get();
+        if(closed.story?.reveal&&closed.ending?.archive?.parcel)
+          return page('unwrapped',pages.unpack(closed));
+        closePage();return draw(true);
+      }
+      case 'perform':if(pane==='unwrapped')return close();return;
     }
     if(!s?.board)return;
     const b=s.board,state=draft(s),key=s.id;

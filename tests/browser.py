@@ -420,7 +420,21 @@ class Player(Explorer):
                     snap(p,self.device+'-signed-scene')
             return value
         if cmd=='recover':
+            sealed=self.game['focus']
+            seal=p.locator('dialog [data-do=recover]').inner_text().strip()
             value=self.exchange('dialog [data-do=recover]',cmd)
+            if sealed.get('parcel'):
+                unpack=value['story']['reveal']
+                assert seal==sealed['release'] and seal!=unpack['verb']
+                expect(p.locator('dialog[open] h2')).to_have_text(sealed['parcel'].capitalize())
+                expect(p.locator('dialog .contents h3')).to_have_text(value['game']['ending']['explanation'])
+                expect(p.locator('dialog .contents .scene-copy')).to_have_text(unpack['touch'])
+                expect(p.locator('dialog .intaglio')).to_have_count(int(bool(unpack.get('visible'))))
+                expect(p.locator('dialog [data-do=perform]')).to_have_text(unpack['verb'])
+                expect(p.locator('.ending,.coda')).to_have_count(0)
+                self.check('part' if unpack.get('visible') else 'exhibit',spoiler=False)
+                self.press('dialog [data-do=perform]')
+                stats['opened parcels']+=1
             expect(p.locator('.ending')).to_be_visible()
             expect(p.locator('#toast')).to_have_text('')
             self.check('ending',spoiler=False)

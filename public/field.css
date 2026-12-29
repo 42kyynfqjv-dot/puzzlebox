@@ -65,6 +65,26 @@
 .ending-file .centerpiece .prop-art{width:90px}
 .ending-file .centerpiece.unwrapped{width:166px;height:166px;background:#113132;padding:0;margin-top:-105px;border:1px solid #a47336;box-shadow:0 3px 0 #71401f,0 6px 16px #25170655}
 .intaglio{display:block;width:100%;height:auto}
+.contents{padding:18px 19px 16px;border-radius:4px;background:#fff0c9;box-shadow:0 3px 6px #7c4c2821,inset 0 0 0 4px #fff5dc,inset 0 0 0 5px #d6ba81;border:1px solid #b69562}
+.contents.reverse{margin-block:5px 10px;background:repeating-linear-gradient(45deg,#a66d2007 0 1px,transparent 1px 6px),#fff0c9}
+.new-drawing{width:clamp(139px,27svh,191px);margin:0 auto 12px;filter:drop-shadow(0 3px 3px #78482f40)}
+.goods-ticket{display:flex;align-items:center;justify-content:space-between;gap:8px;border-bottom:1px dashed #c79b64;padding-bottom:12px}
+.goods-ticket .postmark{width:62px;flex:none}
+.goods-ticket .eyebrow{font-size:11px;letter-spacing:.11em;color:#873f21}
+.goods-ticket h3{font:580 clamp(23px,6vw,28px)/1.1 var(--serif);letter-spacing:-.02em;margin-top:5px;text-wrap:balance}
+.contents .scene-copy{margin:13px 0 2px;font-size:18px;line-height:1.45}
+.opening [data-do=perform]{text-wrap:balance;line-height:1.25}
+@media(max-width:375px),(max-height:640px){
+ .contents{padding:14px}
+ .new-drawing{width:124px}
+ .goods-ticket h3{font-size:20px}
+ .goods-ticket .postmark{width:48px}
+ .contents .scene-copy{font-size:16px}
+}
+@media(prefers-reduced-motion:no-preference){
+ .opening .contents{animation:unwrap .34s ease-out both}
+ @keyframes unwrap{from{opacity:0;transform:translateY(8px) rotate(-2deg)}to{opacity:1;transform:none}}
+}
 .plate-caption{font:600 21px/1.15 var(--serif);letter-spacing:-.018em;color:#884322;margin:12px 0 8px}
 @media(max-height:690px){.ending-file .centerpiece.unwrapped{width:136px;height:136px;margin-top:-90px}}
 .ending-file h1{font-size:clamp(28px,5vw,41px);line-height:1.05}

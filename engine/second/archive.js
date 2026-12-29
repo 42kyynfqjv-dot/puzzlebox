@@ -9,7 +9,15 @@ const release={
   credit:'Sign the dedication',relief:'Return the badge',chain:'Untie the ribbon',circuit:'Light the display',
   voucher:'Collect the order',loan:'Draw up the receipt',proof:'Send to print',invitation:'Open the doors'
 };
-export const closeLabel=s=>s.mission?.action||release[s.story];
+// A visitor looking at a sealed parcel can see its fastening. Keep
+// the task involving the contents off that screen and out of the API.
+const fastener={
+  parcel:'Undo the tie','linen bag':'Loosen the drawstring','padded box':'Lift the strap',
+  'travel case':'Undo the clasp','canvas pouch':'Untie the braid','sample box':'Slip off the band',
+  'cork-lined tin':'Undo the clips','wicker carrier':'Turn the toggle','timber crate':'Untie the rope',
+  'rigid folio':'Untie the ribbon','drawing tube':'Pull off the cap'
+};
+export const closeLabel=s=>s.mission?fastener[s.object]||'Open the parcel':release[s.story];
 
 function receipt(s,h){
   const {piece,occasion}=s.venue,cast=s.people;

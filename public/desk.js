@@ -291,6 +291,26 @@ function ledger(archive){
       <p class="filed">${esc(stamp)} · ${esc(clerk)} finished returning the filing slips.</p>
     </details>`;
 }
+// The work order on the reverse can be read before turning a photograph
+// or testing a model. Only a loose repair part is already face up.
+export function unpack(game){
+  const {ending,story,case:file}=game;
+  const {verb,touch,visible}=story.reveal;
+  const origin=story.pages[0]?.carbon?.by;
+  const inside=visible?medallion(story.plate):'';
+  const ticket=`<div class="goods-ticket">
+    <section><div class="eyebrow">${esc(origin||file.date)}</div>
+      <h3>${esc(ending.explanation)}</h3></section>
+      ${postmark(file.site)}
+    </div>`;
+  return frame(esc(ending.archive.parcel[0].toUpperCase()+ending.archive.parcel.slice(1)),`
+    <div class="contents ${inside?'face-up':'reverse'}">
+      ${inside?`<div class="new-drawing">${inside}</div>`:''}
+      ${ticket}
+      <p class="scene-copy">${esc(touch)}</p>
+    </div>
+    ${btn('perform',esc(verb)+' '+icon('arrow',18),'primary wide gap')}`,{style:'opening'});
+}
 export function finale(game){
   const {ending:e,case:v}=game;
   // The previous edition and an older server can still return the
