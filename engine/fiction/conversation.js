@@ -1,6 +1,6 @@
 import {company} from './company.js';
 import {random} from '../random.js';
-import {rotation,expandedProgramme} from '../third/deal.js';
+import {rotation,expandedProgramme,returnVisit} from '../third/deal.js';
 
 // A particular place, a particular public occasion or the personal
 // interests of this visitor. Never mix a question with an unrelated reply.
@@ -286,7 +286,14 @@ function repertory(c,site,work,theme){
 
   // Each of the eight personal interests has six scenes. Skip one
   // slot every tenth day so a return after twelve has a different voice.
-  return company.get(theme)[(day+Math.floor(day/10))%6];
+  const slot=(day+Math.floor(day/10))%6;
+  // In the new programme “the parcel” can identify a unique case object.
+  // Give the biscuits their own wrapping and leave old conversations alone.
+  if(theme==='home'&&slot===5&&returnVisit(c))return {
+    start:'A paper bag of biscuits arrives for ~. On top is a note in a firm hand. “Share.”',
+    finish:'Under the last biscuit ~ finds a second note. “I mean it.” You get exactly half.'
+  };
+  return company.get(theme)[slot];
 }
 
 export function conversation(w,call){

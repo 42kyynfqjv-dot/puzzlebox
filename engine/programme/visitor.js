@@ -3,8 +3,63 @@
 // A delivery is a parcel, a class contributes to a staff collection, and
 // a family memory gets its own payoff regardless of the public question.
 const parts={
+  // A player may have explored several rooms since the last conversation.
+  // Pick up the person as well as the prop before delivering the last line.
+  camera1:{
+    coda:'You put the photograph of your father in the album. His thumb is still there, tucked into the pocket of his coat.'
+  },
+  lantern1:{
+    coda:'You save the elderly guest a chair right against the wall. On the way out she thanks you for the part.'
+  },
+  pressing3:{
+    coda:'You ask your niece if it’s still her favourite day. She writes “Yes” below the picture and lets you add your name.'
+  },
+  miniature5:{
+    coda:'On Monday the girl who missed the outing stands at your desk with a pointer made from a matchstick. You sit in the front row.'
+  },
+  curtain4:{
+    coda:'You ask your father if it was worth the wait. “I’d have waited twice as long,” he says, in quite a different voice.'
+  },
+  curtain6:{
+    coda:'The producer offers your guest a regular spot reviewing local events. You lean over to catch his reply. “About time.”'
+  },
+  capsule8:{
+    coda:'Beside the old master’s flourish you find an apprentice’s uncertain signature. You knew that writing before you could read. It’s your mother’s.'
+  },
+  photograph9:{
+    coda:'You step aside so your brother can see the whole picture. He’s been taller than you for years, and you still do it.'
+  },
+  loan5:{
+    coda:'You get a laugh where the lender marked the pause. In the front row she’s mouthing every word with you.'
+  },
+  loan6:{
+    coda:'You give the lender the first ordinary admission ticket. She puts it in one pocket and the loan receipt in the other.'
+  },
+  loan8:{
+    coda:'The clerk lends your class a pen. All the way home the children practise their signatures on one another’s hands.'
+  },
+  proof2:{
+    coda:'Your mother takes her copy and reads the whole thing backwards. Old habits, she says.'
+  },
+  voucher2:{
+    coda:'You ask the clerk to witness a short statement. “I didn’t ring my sister. She rang me.”'
+  },
+  circuit6:{
+    coda:'After you sign, you hold the door for the first man in the queue. Slowly, for the full enjoyment of the moment, he steps inside.'
+  },
+  chain5:{
+    coda:'You give the girl who usually comes second the job of announcing the name. After all, somebody has to have the second word.'
+  },
+  circuit8:{
+    turn:'You ask your father if this ever happened on his watch. He thinks for a long time. “How much time have we got?”',
+    coda:'Your father tells you about his first day while the two of you stand in the light. You let him have the very last switch.'
+  },
+  circuit9:{
+    coda:'The moment the light comes back the staff spread out for their photograph. From the top of the box the shortest one has a beautiful view.'
+  },
   invitation1:{
-    arrival:'You set out the chairs this morning. You promised the people who did the hard work a view from the front. The ushers have kept that row empty.'
+    arrival:'You set out the chairs this morning. You promised the people who did the hard work a view from the front. The ushers have kept that row empty.',
+    coda:'On your last round you find the man with the polishing cloth sitting beside his wife. She’s admiring her reflection in the arm of the chair.'
   },
   credit3:{
     arrival:'You’re closing the subscription book. Two entries are anonymous. Before the committee can thank the donors in public, it’s your job to ask them in private.',
