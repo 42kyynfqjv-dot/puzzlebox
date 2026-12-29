@@ -111,6 +111,12 @@ export function assignStation(s,h,e,job,desks){
   const desk=counter(job.mode,desks),cargo=h.cargo;
   job.appearance=desk.appearance;
   job.transaction=desk.work;
+  // The sketch records a test with a scale model. A receipt signed early
+  // in the morning cannot attest to shadows measured at noon that day.
+  if(s.show&&job.mode==='awning'){
+    job.transaction='I traced the patches of shade on the little seating plan.';
+    job.note=job.note.replace(desk.work,job.transaction);
+  }
   if(e.i&&job.mode!=='patch'){
     e.record=e.sheet=desk.record;
     e.summary.text=e.actor+' · '+e.at+' · '+e.record;

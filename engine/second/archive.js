@@ -1,4 +1,4 @@
-import {closeStory} from '../third/journey.js';
+import {closeStory,roomName} from '../third/journey.js';
 import {time} from '../history.js';
 import {upper} from '../random.js';
 
@@ -48,15 +48,15 @@ function receipt(s,h){
         explanation:'The electrician replaces the '+join(list)+(list.length===1?' lamp.':' lamps.')+' The others pass the test.'};
     }
     case 'invitation':return {...form,seal:'Front row',people:cast,
-      explanation:'The names were all there. '+last.actor+' signed for the guest list in the '+last.at+'.'};
+      explanation:'The names were all there. '+last.actor+' signed for the guest list in '+roomName(last.at)+'.'};
     case 'voucher':return {...form,seal:'Collected',people:[signed(first.actor)],
       explanation:first.actor===last.actor?
-        last.actor+' checks the voucher in the '+last.at+'. The '+piece+' is ready for collection.':
+        last.actor+' checks the voucher in '+roomName(last.at)+'. The '+piece+' is ready for collection.':
         last.actor+' returns the voucher to '+first.actor+'. The '+piece+' is ready for collection.'};
     case 'proof':return {...form,seal:'Approved',people:[signed(last.actor)],
-      explanation:'The proof in the '+last.at+' bears '+last.actor+'’s signature. The printer can set the entry for the '+piece+' now.'};
+      explanation:'The proof in '+roomName(last.at)+' bears '+last.actor+'’s signature. The printer can set the entry for the '+piece+' now.'};
     case 'loan':return {...form,seal:'Received',people:[signed(last.actor)],
-      explanation:last.actor+' finds the signed agreement in the '+last.at+'. '+s.courier+' lays out a fresh receipt.'};
+      explanation:last.actor+' finds the signed agreement in '+roomName(last.at)+'. '+s.courier+' lays out a fresh receipt.'};
     default:throw Error('No event to close');
   }
 }
@@ -90,7 +90,7 @@ export function completedFile(w){
     sorter:'The flap of the sorting tray had stuck shut.'}[note?.mode];
   let resolved=explanation;
   if(s.story==='loan'&&note){
-    const found=delay?'still in the '+note.fixture:taken+' in the '+h.events.at(-1).at;
+    const found=delay?'still in the '+note.fixture:taken+' in '+roomName(h.events.at(-1).at);
     resolved=(delay?'':why)+'The signed agreement was '+found+'. '+s.courier+' holds the page flat while you copy out the terms.';
   }
   if(delay)resolved=delay+' '+resolved;

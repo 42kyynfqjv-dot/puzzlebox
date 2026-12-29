@@ -124,13 +124,16 @@ export function passage(config,key,s,plan,graph){
   return h;
 }
 
+// Named and labelled stations take no definite article in running prose.
+export const roomName=place=>place==='Studio A'||place==='Reception'?place:'the '+place;
+
 export function closeStory(w,timeline,stamp){
   const {setting:s,history:h}=w,job=s.mission;
   const from=h.events[0],last=h.events.at(-1),cargo=h.cargo;
   const summary=cargo.method==='carry'?
-    from.actor+' handed the '+s.object+' to '+s.courier+'. '+last.actor+' signed for it in the '+last.at+'.':
-    cargo.method==='deposit'?last.actor+' carried the '+s.object+' to the '+last.at+'. Only the claim ticket went round for signatures.':
-    'The '+s.object+' had been in the '+last.at+' since last evening. '+s.courier+' brought the signed release order to '+last.actor+'.';
+    from.actor+' handed the '+s.object+' to '+s.courier+'. '+last.actor+' signed for it in '+roomName(last.at)+'.':
+    cargo.method==='deposit'?last.actor+' carried the '+s.object+' to '+roomName(last.at)+'. Only the claim ticket went round for signatures.':
+    'The '+s.object+' had been in '+roomName(last.at)+' since last evening. '+s.courier+' brought the signed release order to '+last.actor+'.';
   return {headline:s.title,explanation:upper(job.object),returnText:job.after,archive:{
     exhibit:s.venue.exhibit,stamp,timeline,clerk:s.courier,object:job.object,shape:job.shape,
     summary:s.incident.cause+' '+summary,wrap:s.incident.wrap,parcel:s.object,

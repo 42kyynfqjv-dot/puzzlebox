@@ -23,7 +23,7 @@ The sources in `engine/fiction/` contain original, finite building blocks. A sin
 | Staff business | 64 | Eight remarks per kind of business, grounded in the public problem |
 | Details of ordinary objects | 248 | Two per venue and 48 for everyday objects, shown on inspection |
 | Portable fixtures | 30 | Inspection shows why a particular object is in a working room, such as a wallet of staff meal tickets |
-| Local model descriptions | 81 | Four descriptions for each of ten venue families and three specialised sites, plus 29 individual fittings |
+| Local model descriptions | 82 | Four descriptions for each of ten venue families and three specialised sites, plus 30 individual fittings |
 | Invitation lines | 220 | Two local premises for each address and 20 lines for visiting and earlier stories |
 | Packing notes | 232 | A sender, a record of the job and a moment during the working day for each local job and each of four versions of eight visiting events |
 | Notes in the margin | 664 | Three different observations per local job and two per visiting order, each attached to a particular kind of endorsement |

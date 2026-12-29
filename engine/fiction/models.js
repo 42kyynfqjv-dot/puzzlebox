@@ -35,6 +35,7 @@ radio|pulleys|A small cable drive for moving scripts quietly across the studio. 
 radio|barrel|A clockwork cue drum. Metal tabs lift a row of switches without making a sound.
 radio|lantern|A portable projector from the sound booth. A little fan behind the two slots makes a humming noise.
 radio|mirrors|A light table for comparing script copies. The rim is fitted with little shutters.
+radio|awning|A plan for an open-air broadcast. The engineers have marked the canopy posts with pins on a sketch of the courtyard.
 radio|banquette|A plan of the audience seats. The card bench is creased at the knees of a row of pencilled spectators.
 radio|cordial|A drinks dispenser on the studio trolley. A note in the announcer’s hand says “No ice during transmission”.
 radio|paddles|A folding box of silent signals. Small dark and light shutters turn behind the glass.
