@@ -9,10 +9,23 @@ import assert from 'node:assert/strict';
 import {app} from '../server.js';
 import {generate} from '../engine/generate.js';
 import {KINDS} from '../engine/settings.js';
+import {venues} from '../engine/second/catalog.js';
 import {playOverHTTP} from '../tests/player.js';
 
 const edition=process.argv.includes('--legacy')?'1':process.argv.includes('--v2')?'2':'3';
 const kinds=Object.keys(KINDS);
+const visits=process.argv.includes('--visits');
+if(visits&&edition!=='3')throw Error('Choose the third edition for --visits.');
+// Alternate automatic tours and pinned venues using the latest serials.
+// The fixtures contain no real player data. They must fit a 3,900-turn run.
+function draw(label,i){
+  if(!visits)return {seed:label+'-'+i};
+  const offset={WARM:0,PERF:60,LOAD:860,PLAY:1372}[label];
+  const n=offset+i, fixed=n%2===0;
+  const seed=(fixed?'F':'A')+(0x2b01000000+n).toString(16).toUpperCase()+'-9'+
+      (7800+n).toString(36).toUpperCase();
+  return {seed,...(fixed?{venue:venues[(n/2)%100].id}:{})};
+}
 const quant=(ms,p)=>ms[Math.ceil(ms.length*p)-1];
 const round=n=>Math.round(1000*n)/1000;
 const mb=n=>round(n/1048576);
@@ -29,11 +42,11 @@ function snapshot() {
 }
 function direct(level,length,kinds) {
   const options={v:edition,level,length,kinds};
-  for(let i=0;i<60;i++) generate({...options,seed:'WARM-'+i});
+  for(let i=0;i<60;i++) generate({...options,...draw('WARM',i)});
   global.gc?.();
   const times=[],cpuStart=cpu();
   for(let i=0;i<800;i++) {
-    const config={...options,seed:'PERF-'+i};
+    const config={...options,...draw('PERF',i)};
     const t=performance.now();
     generate(config);
     times.push(performance.now()-t);
@@ -54,7 +67,7 @@ if(process.argv.includes('--server')) {
 } else {
   let affinity;
   try {affinity=readFileSync('/proc/self/status','utf8').match(/Cpus_allowed_list:\s+(.*)/)[1];} catch {}
-  const result={platform:process.platform,arch:process.arch,node:process.version,processor:cpus()[0]?.model,
+  const result={series:visits?'calendar':'typed',platform:process.platform,arch:process.arch,node:process.version,processor:cpus()[0]?.model,
     affinity,availableParallelism:availableParallelism(),forcedGC:Boolean(global.gc),
     settings:'Separate HTTP server process with 512 in-memory saves. Benchmark only disables the request-rate limits. Client and server share CPU affinity.',
     generation:[
@@ -72,7 +85,8 @@ if(process.argv.includes('--server')) {
   };
   try {
     const url=await read();
-    const config=seed=>({v:edition,kinds,level:'expert',length:'long',seed});
+    const config=seed=>({v:edition,kinds,level:'expert',length:'long',
+        ...(typeof seed==='string'?{seed}:seed)});
     const start=async seed=>{
       const response=await fetch(url+'/api/start',{method:'POST',headers:{'Content-Type':'application/json'},
         body:JSON.stringify(config(seed))});
@@ -82,13 +96,13 @@ if(process.argv.includes('--server')) {
       return token;
     };
     const base=await read('snapshot');
-    for(let i=0;i<20;i++) await start('WARM-'+i);
+    for(let i=0;i<20;i++) await start(draw('WARM',i));
     const t=performance.now(),cpuStart=await read('cpu');
     const durations=[];
     let oldest;
     for(let i=0;i<512;i++) {
       const t0=performance.now();
-      const token=await start('LOAD-'+i);
+      const token=await start(draw('LOAD',i));
       if(!i) oldest=token;
       durations.push(performance.now()-t0);
     }
@@ -105,7 +119,7 @@ if(process.argv.includes('--server')) {
     await Promise.all(Array.from({length:clients},async(_,j)=>{
       for(let i=0;i<16;i++) {
         const begin=performance.now();
-        const stats=await playOverHTTP(url,config('PLAY-'+j+'-'+i),i%2===0);
+        const stats=await playOverHTTP(url,config(visits?draw('PLAY',16*j+i):'PLAY-'+j+'-'+i),i%2===0);
         completed.push({...stats,elapsed:performance.now()-begin});
       }
     }));
@@ -125,6 +139,6 @@ if(process.argv.includes('--server')) {
   console.log(json);
   if(process.argv.includes('--save')) {
     mkdirSync('reports',{recursive:true});
-    writeFileSync('reports/benchmark'+(edition==='1'?'':'-v'+edition)+'.json',json+'\n');
+    writeFileSync('reports/benchmark'+(visits?'-visits':edition==='1'?'':'-v'+edition)+'.json',json+'\n');
   }
 }
