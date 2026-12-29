@@ -437,6 +437,19 @@ class Player(Explorer):
             return value
         if cmd=='recover':
             sealed=self.game['focus']
+            ticket=sealed.get('collection')
+            split=p.locator('dialog[open] .matched-goods')
+            expect(split).to_have_count(int(bool(ticket)))
+            if ticket:
+                expect(split).to_be_visible()
+                expect(split.locator('clipPath')).to_have_count(2)
+                label=split.get_attribute('aria-label')
+                for word in [*ticket.values(),sealed['parcel'],sealed['wrap']]:
+                    assert word in label
+                expect(split.locator('text')).to_have_text([
+                    ticket['kind'].upper(),ticket['record'][0].upper()+ticket['record'][1:],
+                    ticket['by'],ticket['at']])
+                stats['signed collections']+=1
             seal=p.locator('dialog [data-do=recover]').inner_text().strip()
             value=self.exchange('dialog [data-do=recover]',cmd)
             if sealed.get('parcel'):
@@ -757,6 +770,19 @@ def route():
         yield SIZES[[0,3,1,0,2,3][j]],j==5,cfg
     yield (SIZES[0],False,dict(v='3',seed='9055C704B6',kinds=['keys','maps','order'],
             level='classic',length='regular',venue='mill'))
+
+    # One old invitation and four new ones. Read all three kinds of
+    # collection through the rendered SVG, plus the office counterfoil.
+    for j,(seed,site,kinds,level,length) in enumerate([
+        ('9055C704B6','radio',['keys','maps','order'],'classic','regular'),
+        ('F9AED2095C7-26JL','radio',['keys','maps','order'],'classic','regular'),
+        ('A0000004002-E60P',None,['keys','objects','maps'],'expert','regular'),
+        ('A0000004006-E60T',None,['paper','maps'],'gentle','short'),
+        ('F273769E077-97FT','radio',['keys','maps','order'],'classic','regular')
+    ]):
+        cfg=dict(v='3',seed=seed,kinds=kinds,level=level,length=length)
+        if site:cfg['venue']=site
+        yield SIZES[[0,1,3,0,2][j]],False,cfg
 
 def main():
     with TemporaryDirectory() as directory:

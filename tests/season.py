@@ -33,6 +33,8 @@ def run(port):
     reports={}
     matrix=Counter()
     starts=set()
+    tickets=Counter()
+    stamps=set()
     start=time.monotonic()
     samples=0
     for cfg in configs:
@@ -41,6 +43,10 @@ def run(port):
             visitor.play(cfg)
             case=visitor.game['case']
             starts.add((visitor.reading.role,visitor.reading.scene))
+            note=visitor.reading.ticket
+            if note:
+                tickets[note['kind']]+=1
+                stamps.add((case['site'],note['ink']))
             if visitor.reading.cutting:
                 cut=visitor.reading.cutting
                 site=case['site']
@@ -65,9 +71,12 @@ def run(port):
     assert len(captions)==len({v[1] for v in captions.values()})==500
     assert len(reports)==len({v[2] for v in reports.values()})==1000
     assert set(map(len,at.values()))=={10}
+    assert set(tickets)=={'delivery receipt','claim ticket','release order'}
+    assert {site for site,_ in stamps}==set(places)
     return dict(completed=visitor.calls['recover'],puzzles=visitor.calls['try'],venues=len(places),
                 visitsPerVenue=78,modes=len(visitor.modes),configurationGroups=len(matrix),
                 illustratedFinishes=samples,distinctOpeningPairs=len(starts),
+                collections=dict(tickets),venueInkPairs=len(stamps),
                 exhibits=len(captions),occasions=len(reports),differentLabels=len(orders),
                 actions=dict(visitor.calls),requests=sum(visitor.calls.values())-visitor.calls['blocked'],
                 bytes=visitor.bytes,elapsedSeconds=round(time.monotonic()-start,2),hints=0,retries=0)

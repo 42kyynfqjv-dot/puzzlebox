@@ -33,6 +33,13 @@ class Reading:
         self.coda = None
         self.cutting = None
         self.recap = None
+        cfg = start['game']['config']
+        auto = re.fullmatch(r'([AF])[0-9A-F]{10}-[0-9A-Z]([0-9A-Z]{3})',cfg['seed'])
+        self.calendar = bool(auto and cfg['v']=='3' and
+                             (auto[1]=='F')==bool(cfg.get('venue')) and
+                             7800<=int(auto[2],36)<11700)
+        self.ticket = None
+        self.wrapping = None
         assert self.start['pages'] == []
         assert not set(self.start) - {'arrival', 'incident', 'pages'}
         assert 'aside' not in start
@@ -50,6 +57,22 @@ class Reading:
             line(value['aside'])
             assert self.objects.setdefault(obj['id'], value['aside']) == value['aside']
         kind = event['type']
+        # The visual receipt can only be printed after the final puzzle.
+        # Compare it with two later, independently requested records.
+        packed = self.calendar and obj.get('sealed') and obj.get('parcel')
+        assert ('collection' in obj)==bool(packed)
+        if packed:
+            a=obj['collection']
+            assert set(a)=={'kind','at','by','record','ink'}
+            assert a['kind'] in ('delivery receipt','claim ticket','release order')
+            assert a['kind'] in obj['detail'] and 'other half of the stamp' in obj['detail']
+            assert obj['parcel']+' with '+obj['wrap'] in obj['detail']
+            if kind=='opened':
+                assert self.ticket is None
+                self.ticket=a
+                self.wrapping=(obj['parcel'],obj['wrap'])
+            else:
+                assert a==self.ticket and (obj['parcel'],obj['wrap'])==self.wrapping
         if not game.get('ending'):
             assert 'cutting' not in game and 'cutting' not in value.get('story', {})
         if kind not in ('opened', 'journal', 'recover'):
@@ -131,6 +154,12 @@ class Reading:
                     assert ink['caption']==entry['caption']
                     assert ink['words'] not in entry['quote']
             self.journal_size=len(event['leaves'])
+            if self.ticket:
+                t=self.ticket
+                leaf=event['leaves'][-1]
+                assert (t['by'],t['at'],t['ink'],t['record'])==(
+                    leaf['author'],leaf['time'],leaf['ink'],leaf['paper'])
+                assert t['kind'] in leaf['quote']
         if kind=='recover':
             assert self.journal_size==len(self.opened)
             assert len(self.text)>=2 and self.coda is None
@@ -167,6 +196,25 @@ class Reading:
                     assert subject.removeprefix('display stand for the ').casefold()==cut['caption'].casefold()
             recovered=game['ending'].get('archive',{}).get('object')
             assert ('plate' in book)==bool(recovered)
+            if self.calendar and recovered:
+                t=self.ticket
+                assert t
+                archive=game['ending']['archive']
+                end=archive['timeline'][-1]
+                assert (t['by'],t['at'],t['ink'],t['record'])==(
+                    end['who'],end['time'],end['ink'],end['document'])
+                assert self.wrapping==(archive['parcel'],archive['wrap'])
+                label=archive['label']
+                if 'delivery' in archive:
+                    assert label=='claim ticket for the '+archive['parcel']
+                    assert t['kind']=='claim ticket'
+                elif label==archive['parcel']:
+                    assert t['kind']=='delivery receipt'
+                else:
+                    assert label=='release order for the '+archive['parcel']
+                    assert t['kind']=='release order'
+            else:
+                assert self.ticket is None
             if recovered:
                 assert self.carbon is not None
                 assert self.carbon['parcel']==game['ending']['archive']['parcel']

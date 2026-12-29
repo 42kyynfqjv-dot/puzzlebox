@@ -54,6 +54,12 @@ The assignment must fit its subject. A driver collecting something for the doubl
 
 After a visiting event, the final screen and the completed book include a cutting from *The District Gazette*. Five types of closing action use the same illustration on the object itself. A single picture travels with the closing report. The other engravings remain on the server. The journal never opens a case with tomorrow’s headlines.
 
+### The collection ticket
+
+In a newly dealt delivery, a clerk keeps the return slip. The traveller carries the original, a claim ticket or a release order. If the clerk signs at two desks, the second entry can recognise their own writing. A torn letter uses the same words as the corresponding journal entry. The locations and order of the scraps stay fixed when the text changes.
+
+There are 104 descriptions of physical attachments for the counters used in parcel cases. They appear after the fitting opens. The final receipt shows the time, clerk, ink and working record. One impression of the local stamp spans a tear between that receipt and a tag on the goods. A bulky object can sit on the shelf while its ticket is in a small folder. The four other mechanisms settle staff questions in the office stories.
+
 ## Conversation rotation
 
 Only blank rolls in the browser advance the position. The first character distinguishes an automatic tour (`A`) from a pinned address (`F`). The last three base-36 characters encode a serial. The original range 0–3,899 and the second range 3,900–7,799 keep their earlier programmes. New rolls use 7,800–11,699. An automatic code needs the matching kind of setting to enter the new calendar. Keep the full share link, including the venue if there is one. An ordinary typed seed retains the earlier selection process.
