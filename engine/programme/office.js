@@ -1,3 +1,5 @@
+import {fastening} from './fastenings.js';
+
 // The work in progress when the messenger calls is distinct from the
 // request for a signature. A colleague can check a place on the guest
 // list without filing the guest list as a survey. These are observations
@@ -100,6 +102,19 @@ const documents=new Set(('pins aperture floret boltbank keytrail lining imprint 
 // Each counter can return a signed ticket. A model, test plate or drinks
 // trolley cannot physically contain the master file. A pair of torn stubs
 // identifies a separate wallet in the signatory’s care.
+const special={
+  floret:'in the box with the round lock',
+  slide:'in the tray under the sliding cover',
+  stencil:'in a pocket behind the proof frame',
+  typecase:'in a sleeve under the type drawer',
+  missing:'in a wide drawer of the plan chest',
+  hooks:'in one of the staff pigeonholes',
+  testimony:'in a wallet at the back of the signing book',
+  credit:'inside the card with the dedication',
+  chain:'under the ribbon in the signature book',
+  lining:'under the lining of the stores drawers',
+  keytrail:'in the bottom section of the locker bank'
+};
 const wallets=[
   ['canvas satchel','wax','A fleck of red wax on a torn ticket completes the seal on a canvas satchel.'],
   ['leather postbag','ink','A stroke of ink runs from the torn slip onto its other half, tied to a leather postbag.'],
@@ -149,16 +164,18 @@ export function countersign(s,h,e,j){
   const inside=documents.has(j.mode);
   j.vault=inside;
   if(inside){
-    const prep=j.mode==='credit'?'with':'in';
-    j.keeping=prep+' the '+j.fixture;
-    j.entry=receipt+' I left '+(j.inbox.length===1?'it':subject)+' '+j.keeping+'. '+incident.end;
+    j.keeping=special[j.mode]||'in the '+j.fixture;
+    const action=j.mode==='missing'||j.mode==='sight'?'I kept it flat ':j.mode==='chain'?'I left the sheets in order ':'I put it away ';
+    j.entry=receipt+' '+action+j.keeping+'. '+incident.end;
     return;
   }
   const [bag,mark,match]=wallets[(e.minute+e.actor.length)%wallets.length];
   j.stub={bag,mark,match,by:e.actor,record:e.record};
   j.keeping='in a '+bag;
-  const file=j.inbox.length===1?'it':subject;
-  j.entry=receipt+' I kept '+file+' in my '+bag+' while I worked at the '+j.fixture+'. My half of the ticket stayed with the '+e.record+'. '+incident.end;
+  const body=j.inbox.length===1?
+    'I signed for '+subject+' and kept it in my '+bag+'.':
+    receipt+' The original went in my '+bag+'.';
+  j.entry=body+' '+fastening(j,e.record)+' '+incident.end;
 }
 
 export function collect(j,s){
