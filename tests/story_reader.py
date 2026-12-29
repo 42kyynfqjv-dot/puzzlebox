@@ -152,7 +152,12 @@ class Reading:
                 form=game['ending']['archive'].get('paper')
                 if form:
                     assert form['occasion'].casefold()==cut['headline'].casefold()
-                    assert form['piece'].removeprefix('display stand for the ').casefold()==cut['caption'].casefold()
+                    subject=form['piece']
+                    if form['title']=='collection voucher':
+                        order,link,subject=subject.partition(' for the ')
+                        assert link and order and order.casefold() in self.scene.casefold()
+                        assert order.casefold() in game['ending']['explanation'].casefold()
+                    assert subject.removeprefix('display stand for the ').casefold()==cut['caption'].casefold()
             recovered=game['ending'].get('archive',{}).get('object')
             assert ('plate' in book)==bool(recovered)
             if recovered:

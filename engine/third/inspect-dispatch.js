@@ -31,6 +31,8 @@ function checkFiling(s,e,closing){
   if(!closing){
     verify(!j.stub&&!j.keeping&&j.endorsement&&j.entry.startsWith(j.endorsement),'early collection');
     verify(j.caption===(e.i?approvalLabels[s.story]+' check':'Circulation slip'),'wrong department');
+    if(e.i===1&&s.story==='voucher')verify(j.endorsement.includes(s.show.order)&&
+      j.endorsement.endsWith(s.show.piece+'.'),'wrong order');
     if(!e.i)verify(j.endorsement.includes(s.object)&&j.endorsement.includes(s.incident.wrap),'unmarked original');
     return;
   }

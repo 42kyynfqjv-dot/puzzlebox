@@ -57,9 +57,10 @@ export function review(w){
       (s.mission&&s.intro.toLowerCase().includes(s.mission.object.toLowerCase())))return false;
   if(s.story==='miniature'&&s.mission?.object!=='tiny replica of the '+piece)return false;
   if(s.story==='loan'&&s.intro.includes('display stand for the ')!==stand)return false;
+  if(s.story==='voucher'&&!s.intro.includes(event.order))return false;
   const loan=stand?'display stand for the '+piece:piece;
   const read=(line,name)=>line.replaceAll('%name',name).replaceAll('%day',occasion)
-    .replaceAll('%piece',piece).replaceAll('%loan',loan);
+    .replaceAll('%piece',piece).replaceAll('%loan',loan).replaceAll('%order',event.order);
   const agrees=name=>read(printed.scene,name)===s.intro&&read(printed.after,name)===s.returnText;
   if(s.story!=='medal')return agrees('');
   const working=new Set([s.courier,...s.people.map(p=>p.name),...h.events.map(e=>e.actor)]);

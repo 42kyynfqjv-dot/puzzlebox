@@ -26,6 +26,8 @@ function receipt(s,h){
   const signed=name=>cast.find(x=>x.name===name);
   const title=s.object,form={title,occasion,piece,issued:last.summary.time};
   if(s.story==='loan'&&(s.show?s.show.stand:s.intro.startsWith('The display stand')))form.piece='display stand for the '+piece;
+  const order=s.story==='voucher'&&s.show?s.show.order:null;
+  if(order)form.piece=order+' for the '+piece;
   switch(s.story){
     case 'credit':{
       const names=h.truth.supporters.map(job=>cast.find(x=>x.job===job));
@@ -51,8 +53,8 @@ function receipt(s,h){
       explanation:'The names were all there. '+last.actor+' signed for the guest list in '+roomName(last.at)+'.'};
     case 'voucher':return {...form,seal:'Collected',people:[signed(first.actor)],
       explanation:first.actor===last.actor?
-        last.actor+' checks the voucher in '+roomName(last.at)+'. The '+piece+' is ready for collection.':
-        last.actor+' returns the voucher to '+first.actor+'. The '+piece+' is ready for collection.'};
+        last.actor+' checks the voucher in '+roomName(last.at)+'. The '+(order||piece)+' is ready for collection.':
+        last.actor+' returns the voucher to '+first.actor+'. The '+(order||piece)+' is ready for collection.'};
     case 'proof':return {...form,seal:'Approved',people:[signed(last.actor)],
       explanation:'The proof in '+roomName(last.at)+' bears '+last.actor+'’s signature. The printer can set the entry for the '+piece+' now.'};
     case 'loan':return {...form,seal:'Received',people:[signed(last.actor)],

@@ -43,6 +43,7 @@ test('1000 events with 500 physical exhibits and 80 scripts stay coherent across
   }
   for(const set of [bills,lines,hooks])assert.equal(set.size,80);
   let n=0,stands=0;
+  const orders=new Set();
   const fields=['piece','occasion','coda'].map(k=>new Set());
   for(const v of venues)for(const second of [false,true])for(const [i,e] of diary(v.id,second).entries()){
     assert.equal(e.piece,diary(v.id,!second)[i].piece);
@@ -53,10 +54,13 @@ test('1000 events with 500 physical exhibits and 80 scripts stay coherent across
     assert.match(e.coda,/[.!?”]$/);
     assert(!/^(the|an?) /.test(e.piece));
     if(e.stand)stands++;
+    check(e.order);orders.add(e.order);
+    assert(!e.order.includes(' for the ')&&!e.order.includes(e.piece));
     for(const type of types){
       const {scene,after}=appearance(type,e,'Nell');
       assert(scene.includes(e.piece)&&scene.includes(e.occasion),scene);
       assert.equal(scene.includes('display stand for the '),type==='loan'&&e.stand,scene);
+      if(type==='voucher')assert(scene.includes(e.order),scene);
       if(type==='medal')assert(scene.includes('Nell')&&after.includes('Nell'));
       check(scene);check(after);
       for(const actor of roles.filter(p=>p.id.replace(/\d+$/,'')===type)){
@@ -69,6 +73,7 @@ test('1000 events with 500 physical exhibits and 80 scripts stay coherent across
       }
     }
   }
+  assert.equal(orders.size,500);
   assert.equal(n,160000);assert.equal(stands,10);
   assert.deepEqual(fields.map(f=>f.size),[500,1000,1000]);
 });
@@ -163,7 +168,9 @@ test('the public invitation, opening, receipt, cutting and reread agree without 
     const receipt=ending.archive.paper;
     if(receipt){
       assert.equal(receipt.occasion,show.occasion);
-      assert.equal(receipt.piece,(show.stand&&w.setting.story==='loan'?'display stand for the ':'')+show.piece);
+      const prefix=w.setting.story==='voucher'?show.order+' for the ':
+        show.stand&&w.setting.story==='loan'?'display stand for the ':'';
+      assert.equal(receipt.piece,prefix+show.piece);
     }else assert.equal(ending.archive.object,hidden);
     for(const page of [story(result),finale(result)])assert.equal(page.split(show.coda).length,2);
     assert.deepEqual(view(s).ending.cutting,ending.cutting);

@@ -157,7 +157,9 @@ export function countersign(s,h,e,j){
     // A check may precede another branch in play. None of these lines
     // requires the player to have met another character or read a list.
     j.caption=caption;
-    j.endorsement=notes[(h.events[0].minute+e.i)%notes.length];
+    j.endorsement=s.story==='voucher'&&e.i===1?
+      'I checked the label on the '+s.show.order+'. It’s for the '+s.show.piece+'.':
+      notes[(h.events[0].minute+e.i)%notes.length];
     j.entry=j.endorsement+' '+receipt;
     return;
   }

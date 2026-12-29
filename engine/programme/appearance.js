@@ -21,7 +21,7 @@ export function card(story,slot){return plays.get(story)[slot];}
 export function appearance(story,show,name){
   const {piece,occasion:day,slot,stand}=show;
   const {title,scene,after}=card(story,slot);
-  const words={piece,day,loan:(stand?'display stand for the ':'')+piece,name};
+  const words={piece,day,order:show.order,loan:(stand?'display stand for the ':'')+piece,name};
   const insert=line=>line.replace(/%([a-z]+)/g,(_,key)=>{
     if(!Object.hasOwn(words,key)||!words[key])throw Error('Missing detail for '+story);
     return words[key];

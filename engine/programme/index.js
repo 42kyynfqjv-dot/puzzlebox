@@ -1,3 +1,4 @@
+import {orderFor} from './orders.js';
 import {bookings} from './encore.js';
 import {venues,venueById} from '../second/catalog.js';
 import crossing from './crossing.js';
@@ -26,11 +27,11 @@ for(const [family,script] of Object.entries(material)){
     if(venueById.get(id)?.family!==family||extra.length||!piece||!occasion?.startsWith('the ')||!coda)
       throw Error('Incomplete local programme in '+family);
     const list=rows.get(id);
-    const revisit=second.get(piece),slot=list.length,stand=plinths.has(piece);
+    const revisit=second.get(piece),slot=list.length,stand=plinths.has(piece),order=orderFor(piece);
     if(!revisit||revisit.occasion===occasion||revisit.coda===coda)throw Error('Mismatched return for '+piece);
     second.delete(piece);
-    list.push(Object.freeze({piece,occasion,coda,slot,stand}));
-    repeat.get(id).push(Object.freeze({piece,...revisit,slot,stand}));
+    list.push(Object.freeze({piece,occasion,coda,slot,stand,order}));
+    repeat.get(id).push(Object.freeze({piece,...revisit,slot,stand,order}));
   }
 }
 for(const [id,list] of rows){
