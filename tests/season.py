@@ -34,6 +34,7 @@ def run(port):
     matrix=Counter()
     starts=set()
     tickets=Counter()
+    decisions=Counter()
     stamps=set()
     start=time.monotonic()
     samples=0
@@ -43,6 +44,8 @@ def run(port):
             visitor.play(cfg)
             case=visitor.game['case']
             starts.add((visitor.reading.role,visitor.reading.scene))
+            if visitor.reading.desk:
+                decisions[visitor.reading.desk]+=1
             note=visitor.reading.ticket
             if note:
                 tickets[note['kind']]+=1
@@ -73,10 +76,11 @@ def run(port):
     assert set(map(len,at.values()))=={10}
     assert set(tickets)=={'delivery receipt','claim ticket','release order'}
     assert {site for site,_ in stamps}==set(places)
+    assert set(decisions)=={'subscription ledger','lighting inspection','duty card','stack of signatures'}
     return dict(completed=visitor.calls['recover'],puzzles=visitor.calls['try'],venues=len(places),
                 visitsPerVenue=78,modes=len(visitor.modes),configurationGroups=len(matrix),
                 illustratedFinishes=samples,distinctOpeningPairs=len(starts),
-                collections=dict(tickets),venueInkPairs=len(stamps),
+                collections=dict(tickets),venueInkPairs=len(stamps),staffDecisions=dict(decisions),
                 exhibits=len(captions),occasions=len(reports),differentLabels=len(orders),
                 actions=dict(visitor.calls),requests=sum(visitor.calls.values())-visitor.calls['blocked'],
                 bytes=visitor.bytes,elapsedSeconds=round(time.monotonic()-start,2),hints=0,retries=0)

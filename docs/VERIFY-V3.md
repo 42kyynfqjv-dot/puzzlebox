@@ -1,6 +1,6 @@
 # Release verification
 
-The full run of `tests/browser.py` plays 40 cases per browser, including the original radio rehearsal, the paper mill loan, three types of parcel collection and an office ticket. The independent reader in `tests/story_reader.py` checks each new collection against a second request for the journal and the completed timeline. `tests/season.py` reports the combinations of venue and stamp ink it encountered. The engine tests include corrupt signature, time, colour, custody and placement examples.
+The full run of `tests/browser.py` plays 41 cases per browser, including the original radio rehearsal, the paper mill loan, three types of parcel collection, an office ticket and the cycle club dedication. The independent reader in `tests/story_reader.py` checks each new collection against a second request for the journal and the completed timeline. `tests/season.py` reports the combinations of venue and stamp ink it encountered. The engine tests include corrupt signature, time, colour, custody and placement examples.
 
 Use a disposable copy of the source, Node 24 and Python 3.11 or later. Keep real save files and environment secrets out of the checkout and test processes. The game itself only requires Node. The commands below run locally. They do not deploy, contact players or need a login.
 

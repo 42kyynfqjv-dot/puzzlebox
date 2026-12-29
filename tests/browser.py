@@ -771,18 +771,19 @@ def route():
     yield (SIZES[0],False,dict(v='3',seed='9055C704B6',kinds=['keys','maps','order'],
             level='classic',length='regular',venue='mill'))
 
-    # One old invitation and four new ones. Read all three kinds of
-    # collection through the rendered SVG, plus the office counterfoil.
+    # One old invitation and five new ones. Read all three kinds of
+    # collection through the rendered SVG, the counterfoil and the cycle club ledger.
     for j,(seed,site,kinds,level,length) in enumerate([
         ('9055C704B6','radio',['keys','maps','order'],'classic','regular'),
         ('F9AED2095C7-26JL','radio',['keys','maps','order'],'classic','regular'),
         ('A0000004002-E60P',None,['keys','objects','maps'],'expert','regular'),
         ('A0000004006-E60T',None,['paper','maps'],'gentle','short'),
-        ('F273769E077-97FT','radio',['keys','maps','order'],'classic','regular')
+        ('F273769E077-97FT','radio',['keys','maps','order'],'classic','regular'),
+        ('A2AD1970113-R7FZ',None,['logic','words','numbers'],'expert','regular')
     ]):
         cfg=dict(v='3',seed=seed,kinds=kinds,level=level,length=length)
         if site:cfg['venue']=site
-        yield SIZES[[0,1,3,0,2][j]],False,cfg
+        yield SIZES[[0,1,3,0,2,3][j]],False,cfg
 
 def main():
     with TemporaryDirectory() as directory:

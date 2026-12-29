@@ -40,6 +40,8 @@ class Reading:
                              7800<=int(auto[2],36)<11700)
         self.ticket = None
         self.wrapping = None
+        self.final_detail = None
+        self.desk = None
         assert self.start['pages'] == []
         assert not set(self.start) - {'arrival', 'incident', 'pages'}
         assert 'aside' not in start
@@ -111,6 +113,11 @@ class Reading:
         if kind == 'opened':
             assert obj['leaf'] and obj['id'] not in self.opened
             self.opened.append(obj['id'])
+            if self.calendar:
+                if obj.get('sealed'):
+                    self.final_detail=obj['detail']
+                else:
+                    assert re.search(r'return slip|receipts',obj['detail']),obj['detail']
             if len(self.opened)==1:
                 assert new, 'No first scene'
         for page in new:
@@ -188,6 +195,19 @@ class Reading:
                 form=game['ending']['archive'].get('paper')
                 if form:
                     assert form['occasion'].casefold()==cut['headline'].casefold()
+                    # Read the size and physical placement implied by the
+                    # final scene, then compare with the staff member’s words.
+                    places={
+                        'subscription ledger':('under the guest book','under the guest book'),
+                        'lighting inspection':('first page','first page'),
+                        'duty card':('pocket inside the back cover','back pocket'),
+                        'stack of signatures':('ribbon. Beneath it','under the ribbon')}
+                    if form['title'] in places:
+                        self.desk=form['title']
+                        outside,entry=places[self.desk]
+                        words=game['ending']['archive']['timeline'][-1]['quote']
+                        assert outside in self.final_detail and entry in words
+                        assert 'inside the card' not in words+self.final_detail
                     subject=form['piece']
                     if form['title']=='collection voucher':
                         order,link,subject=subject.partition(' for the ')

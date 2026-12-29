@@ -58,7 +58,7 @@ After a visiting event, the final screen and the completed book include a cuttin
 
 In a newly dealt delivery, a clerk keeps the return slip. The traveller carries the original, a claim ticket or a release order. If the clerk signs at two desks, the second entry can recognise their own writing. A torn letter uses the same words as the corresponding journal entry. The locations and order of the scraps stay fixed when the text changes.
 
-There are 104 descriptions of physical attachments for the counters used in parcel cases. They appear after the fitting opens. The final receipt shows the time, clerk, ink and working record. One impression of the local stamp spans a tear between that receipt and a tag on the goods. A bulky object can sit on the shelf while its ticket is in a small folder. The four other mechanisms settle staff questions in the office stories.
+There are 104 descriptions of physical attachments for the counters used in parcel cases. They appear after the fitting opens. The final receipt shows the time, clerk, ink and working record. One impression of the local stamp spans a tear between that receipt and a tag on the goods. A bulky object can sit on the shelf while its ticket is in a small folder. The four other mechanisms settle staff questions in the office stories. In [Two Lines of Thanks](http://127.0.0.1:3000/?v=3&seed=A2AD1970113-R7FZ&kinds=logic.words.numbers&level=expert&length=regular) you made the cycle club’s anonymous donation box. Now the committee wants to thank two people by name. The clerk’s account and the last physical discovery distinguish the dedication card from the much larger subscription ledger.
 
 ## Conversation rotation
 

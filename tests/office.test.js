@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {generate} from '../engine/generate.js';
 import {validate} from '../engine/validate.js';
+import {inspectDispatch} from '../engine/third/inspect-dispatch.js';
 import {desks} from '../engine/second/handling.js';
 import {counter,countersByName} from '../engine/third/service.js';
 import {countersign,collect} from '../engine/programme/office.js';
@@ -115,5 +116,58 @@ test('a valid puzzle cannot disguise a swapped signer, department, ticket, recor
     const w=structuredClone(source),events=w.history.events;
     wrong(events.at(-1).work,events);
     assert.throws(()=>validate(w),/Inconsistent dispatch|Invalid transfer|programme/);
+  }
+});
+
+test('the cycle club ledger is as large as a book even when a smaller card carries the dedication',()=>{
+  const w=generate({v:'3',seed:'A2AD1970113-R7FZ',kinds:['logic','words','numbers'],level:'expert',length:'regular'});
+  const s=begin(w),first=illustrate(s,{game:view(s)});
+  assert.equal(w.setting.story,'credit');
+  assert.match(first.story.arrival,/box for the donations/);
+  assert(!JSON.stringify(first).includes('under the guest book'));
+  assert.equal(w.redraws,0);
+  const found=[];
+  const finish=replay(first.game,a=>illustrate(s,play(s,a)),(cmd,r)=>{
+    if(r.error||r.event.type!=='opened')return;
+    const f=r.game.focus;
+    if(!f.sealed){
+      assert.match(f.detail,/return slip|receipts/);
+      assert.doesNotMatch(f.detail,/under the guest book|folded receipt is attached to/);
+    }else{
+      assert.match(f.detail,/ledger lies under the guest book.+blotting paper/);
+      assert(!f.ticket&&!f.collection);
+    }
+    found.push(f.detail);
+  });
+  assert.equal(found.length,6);
+  const end=finish.game.ending;
+  assert.match(end.archive.timeline.at(-1).quote,/ledger under the guest book/);
+  assert.doesNotMatch(JSON.stringify(end),/inside the card/);
+  assert.match(illustrate(s,{game:view(s)}).story.coda,/next donation box/);
+  assert.equal(end.archive.paper.people.length,2);
+  const j=w.history.events.at(-1).work,old=j.keeping;
+  j.keeping='inside the card with the dedication';
+  j.entry=j.entry.replace(old,j.keeping);
+  w.history.events.at(-1).summary.quote=j.entry;
+  assert.throws(()=>validate(w),/bound ledger cannot fit in a card/);
+});
+
+test('the four staff decisions keep the original as well as its wrappers in the right place',()=>{
+  for(const [suffix,story,where] of [
+    ['617','credit','under the guest book'],
+    ['62A','circuit','first page'],
+    ['64G','relief','back cover'],
+    ['67P','chain','Beneath it']
+  ]){
+    const w=generate({v:'3',seed:'A00887463B2-9'+suffix,kinds:['logic','paper','numbers'],level:'expert',length:'short'});
+    const last=w.history.events.at(-1),j=last.work;
+    assert.equal(w.setting.story,story);
+    assert.equal(j.mode,story);
+    assert.equal(w.redraws,0);
+    assert(j.opened.includes(where)&&j.opened.includes(w.setting.incident.wrap));
+    assert(j.entry.includes(j.keeping));
+    j.opened=j.opened.replace(where,'on the coat rack');
+    assert.throws(()=>inspectDispatch(w),/Inconsistent dispatch/);
+    assert.throws(()=>validate(w),/Inconsistent dispatch/);
   }
 });

@@ -44,7 +44,7 @@ function checkFiling(s,e,closing){
     'a bound ledger cannot fit in a card');
   if(j.mode==='circuit')verify(j.keeping.includes('first page')&&j.opened.includes('inspection sheet is on the first page'),
     'missing lamp test');
-  if(j.mode==='chain')verify(j.keeping.includes('under the ribbon')&&j.opened.includes('stack of signatures, still in order'),
+  if(j.mode==='chain')verify(j.keeping.includes('under the ribbon')&&j.opened.includes('ribbon. Beneath it lies the stack of signatures, still in order'),
     'misplaced signature stack');
   if(j.mode==='relief')verify(j.keeping.includes('back pocket')&&j.opened.includes('pocket inside the back cover'),
     'misplaced duty card');
