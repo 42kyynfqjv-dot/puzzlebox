@@ -154,7 +154,7 @@ legend{padding:0;font-size:clamp(22px,2.15vw,32px);letter-spacing:-.034em;line-h
 }
 @media(max-width:365px){
  .imprint{font-size:9px;letter-spacing:.12em}.headband:has(nav button+button) .imprint>span+span{display:none}
- .face strong{font-size:14px}.face{gap:3px;padding-inline:5px 13px}.vignette svg{height:31px}.tick{top:3px;right:3px}
+ .face strong{font-size:14px}
  .place-name b{font-size:15px}.picks legend{font-size:21px}
  .remember,.extra button{font-size:12px}
 }
@@ -170,7 +170,12 @@ legend{padding:0;font-size:clamp(22px,2.15vw,32px);letter-spacing:-.034em;line-h
 .headband nav .ghost{white-space:nowrap}
 @media(max-width:425px){
   .headband:has(nav button+button) .imprint>span+span{display:none}
-  .face strong{overflow-wrap:normal}
+  /* A narrow two-column sheet needs the upper corner for the tick.
+     Centre each drawing above its caption, including the longest words. */
+  .face{flex-direction:column;justify-content:center;gap:2px;padding:4px}
+  .face strong{text-align:center;overflow-wrap:anywhere}
+  .vignette svg{height:clamp(30px,9vw,35px)}
+  .tick{top:6px;right:6px}
 }
 @media(min-width:600px) and (max-width:875px){.vignette svg{max-height:65px}}
 

@@ -13,6 +13,30 @@ SIZES = [(320, 568), (360, 640), (375, 667), (430, 932),
          (568, 320), (740, 360), (844, 390), (768, 1024),
          (1024, 768), (1440, 900), (1920, 1080), (390, 844)]
 
+# Labels can fit the whole page and still touch the selection mark.
+# Include both sides of the mobile layout changes and the widths where
+# Hidden objects and Mechanisms first fit on a single line.
+PICKER_WIDTHS = (320, 330, 345, 365, 366, 375, 390, 400, 412, 414, 416,
+                 418, 420, 425, 426, 430, 599, 600, 601, 875, 876)
+PICKER = """async () => {
+    await document.fonts.ready;
+    return [...document.querySelectorAll('.pick>.face')].map(face => {
+        const frame = face.getBoundingClientRect();
+        const tick = face.querySelector('.tick').getBoundingClientRect();
+        const art = face.querySelector('.vignette svg').getBoundingClientRect();
+        const range = document.createRange();
+        range.selectNodeContents(face.querySelector('strong'));
+        const lines = [...range.getClientRects()].filter(rect => rect.width);
+        const clear = rect => rect.right <= tick.left || rect.top >= tick.bottom
+            || rect.bottom <= tick.top || rect.left >= tick.right;
+        const fits = lines.length && lines.every(rect => rect.left >= frame.left &&
+            rect.right <= frame.right && rect.top >= frame.top && rect.bottom <= frame.bottom &&
+            clear(rect));
+        return fits && clear(art) && face.scrollWidth <= face.clientWidth + 1
+            && frame.height >= 44 ? null : face.innerText;
+    });
+}"""
+
 # Keep the current panel open during each switch. Vertical reading is normal,
 # but a player must be able to dismiss the sheet without a sideways scroll.
 FIT = """async () => {
@@ -59,9 +83,20 @@ def check(page, url):
         target.tap()
         page.locator('#app[aria-busy=true]').wait_for(state='detached')
 
+    def check_choices():
+        for w in PICKER_WIDTHS:
+            page.set_viewport_size(dict(width=w, height=667))
+            findings = page.evaluate(PICKER)
+            if findings != [None] * 8:
+                errors.append(('category labels', w, findings))
+
+    check_choices()
     rotate('picker', False)
     tap('[data-do=all]')
     expect(page.locator('[name=kinds]:checked')).to_have_count(8)
+    check_choices()
+    page.set_viewport_size(dict(width=SIZES[-1][0], height=SIZES[-1][1]))
+    print(2 * len(PICKER_WIDTHS) * 8, 'label and checkmark pairs checked')
     tap('[data-do=code]')
     page.locator('[name=seed]').fill('ORIENTATION')
     tap('.generate')
