@@ -178,6 +178,29 @@ test('the public invitation, opening, receipt, cutting and reread agree without 
   }
   assert(played.size>=12,JSON.stringify([...played]));assert.equal(seen.size,5);
 });
+test('the delivery driver collects the route board for the double-decker',()=>{
+  const w=generate({...base,venue:'bus',seed:'F00000000C8-C668'});
+  assert.equal(w.setting.story,'voucher');
+  const playState=begin(w),open=illustrate(playState,{game:view(playState)});
+  assert.match(open.story.arrival,/delivery van/);
+  assert.match(open.story.incident,/red double-decker.+painted route board/);
+  assert.equal(w.setting.show.order,'painted route board');
+  const notes=[],bad=structuredClone(w);
+  const after=replay(open.game,cmd=>illustrate(playState,play(playState,cmd)),(_,r)=>{
+    if(r.error||!r.story)return;
+    for(const p of r.story.pages)if(p.note)notes.push(p.note.words);
+  });
+  assert.match(notes.join(' '),/label on the painted route board.+red double-decker/);
+  const {archive,explanation,cutting}=after.ending;
+  assert.equal(archive.paper.piece,'painted route board for the red double-decker');
+  assert.equal(cutting.caption,'Red double-decker');
+  assert.match(explanation,/painted route board is ready for collection/);
+  assert(!explanation.includes('double-decker is ready'));
+  const job=bad.history.events[1].work;
+  job.endorsement=job.endorsement.replace('route board','chimney');
+  job.entry=job.entry.replace('route board','chimney');
+  assert.throws(()=>validate(bad),/Inconsistent dispatch|Invalid transfer|history|Mismatch/i);
+});
 test('the surprise recipient never sends, carries or signs for the gift',()=>{
   // This particular illustrator used to watch June process her own surprise.
   const first='F273769E077-97FY';

@@ -113,7 +113,7 @@ glass prism drum|packet of coloured filters
 striped signal mast|pair of signal flags
 keeper’s travelling desk|brass inkstand
 painted relief of the reef|set of miniature buoys
-club launch|pennant for the bow
+club launch|triangular bow pennant
 striped winner’s blazer|embroidered club badge
 wooden training seat|leather seat pad
 blue enamel course map|set of course markers
