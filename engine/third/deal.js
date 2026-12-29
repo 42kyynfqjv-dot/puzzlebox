@@ -1,6 +1,7 @@
 import {random} from '../random.js';
 import {venues,venueById} from '../second/catalog.js';
 import {diary} from '../programme/index.js';
+import {stops} from '../programme/itinerary.js';
 
 const groups=new Map();
 for(const v of venues){
@@ -30,7 +31,6 @@ const fixed=['repair','witness','camera','capsule','lantern','medal','pressing',
 // when the location returns a hundred rolls later. Entries 0 and 1
 // alternate the two individually written stories. 2 draws a guest feature.
 const programme='201012010201210102122021010120212202101';
-const specials=['camera','capsule','lantern','office','medal','curtain','miniature','photograph','staff','pressing','camera','lantern','office'];
 export function episode(config){
   const {deck,turn,fixed:pinned}=rotation(config.seed);
   const key=parseInt(deck,36);
@@ -43,8 +43,7 @@ export function episode(config){
   const i=(step+key)%programme.length;
   const j=Number(programme[i]);
   if(j<2)return (key%4<2)!==Boolean(j)?'repair':'witness';
-  const feature=(programme.slice(0,i).match(/2/g)||[]).length;
-  return specials[feature];
+  return stops[i][0];
 }
 
 // A row indexes a shuffled pack of thirteen different rules. Read a row a
@@ -124,19 +123,24 @@ export function expandedProgramme(config){
   return serial>=3900&&(serial<7800||returnVisit(config));
 }
 
-// Every newly dealt visit to a pinned address gets a different centrepiece.
-// Stepping 12 places to the same episode steps 2 places through its five
-// exhibits, so that a complete cycle visits all five. Neither existing
-// automatic band changes, even at the wrap from turn 3899 back to zero.
+// Only newly dealt serials use the calendar. Entering an old code or
+// changing its venue can never recast an existing automatic campaign.
 function returnVisit({seed,v,venue}){
-  if(v!=='3'||!venue||!seed.startsWith('F')||!auto.test(seed))return false;
+  if(v!=='3'||!auto.test(seed)||Boolean(venue)!==seed.startsWith('F'))return false;
   const n=parseInt(seed.slice(-3),36);
   return n>=7800&&n<11700;
 }
-export function exhibition(config,kind){
+export function exhibition(config,kind,site=config.venue){
   if(!returnVisit(config)||kind==='repair'||kind==='witness')return;
-  const {deck,turn}=rotation(config.seed);
-  return diary(config.venue)[(turn+parseInt(deck,36))%5];
+  const {deck,turn,fixed}=rotation(config.seed),key=parseInt(deck,36);
+  // At a pinned address the same situation returns after twelve draws,
+  // advancing two of five exhibits each time. Away from home each stop
+  // has its own offset, since the same address only comes up every 100.
+  if(fixed)return diary(site)[(turn+key)%5];
+  const day=(key%2?3899-turn:turn)+key;
+  const [feature,offset]=stops[day%programme.length];
+  if(feature!==kind)throw Error('Wrong visiting programme');
+  return diary(site)[(day+offset)%5];
 }
 function freshHand(pack,width,size,turn,lane,r){
   if(size<=6)return r.shuffle(slots(width,turn,lane).map(i=>pack[i])).slice(0,size);

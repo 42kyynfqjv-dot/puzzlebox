@@ -18,9 +18,9 @@ export function nextRoll(fixed=false,env=globalThis){
   }
   const serial=x=>x.toString(36).padStart(3,'0').toUpperCase();
   const fresh=[...raw.slice(3)].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
-  // The second band has rotating dialogue. A third band adds a calendar
-  // of changing exhibits for freshly generated cases at a pinned site.
-  const seed=(fixed?'F':'A')+fresh+'-'+shuffle+serial(step+width*(fixed?2:1));
+  // Both house and travelling programmes now use the third serial band.
+  // The previous two bands still replay the programmes they were issued.
+  const seed=(fixed?'F':'A')+fresh+'-'+shuffle+serial(step+width*2);
   fallback=shuffle+serial((step+1)%width);
   try{env.localStorage.setItem(memoryKey,fallback);}catch{}
   return seed;

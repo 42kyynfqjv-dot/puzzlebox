@@ -89,7 +89,7 @@ const contain=(r,job)=>cases[r.pick(selection[job.shape])];
 export function prepare(config,key,d,logic){
   const r=random(key+'/cast'),v=venueFor(config);
   const s=commission(r,v,d,logic),kind=episode(config);
-  const show=exhibition(config,kind);
+  const show=exhibition(config,kind,v.id);
   if(show)s.show=show;
   if(kind==='office'||kind==='staff'){
     if(show){

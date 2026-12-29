@@ -12,7 +12,7 @@ import {venues} from '../engine/second/catalog.js';
 import {incidents} from '../engine/second/incidents.js';
 import {witnesses} from '../engine/third/witnesses.js';
 import {repairs} from '../engine/third/repairs.js';
-import {episode,exhibition} from '../engine/third/deal.js';
+import {episode,exhibition,venueFor} from '../engine/third/deal.js';
 import {diary} from '../engine/programme/index.js';
 import {card,appearance} from '../engine/programme/appearance.js';
 import {review} from '../engine/programme/review.js';
@@ -99,6 +99,26 @@ test('only the third pinned band deals the five exhibitions, across each seam an
   }
   assert.equal(count.size,10);
   for(const a of count.values())assert.deepEqual(a,Array(5).fill(2340));
+});
+test('an automatic tour brings all five shows to every address and spaces their returns',()=>{
+  for(let k=0;k<36;k++){
+    const lists=new Map();
+    for(let i=0;i<3900;i++){
+      const cfg={...base,venue:undefined,seed:seed(i+7800,k.toString(36).toUpperCase()).replace(/^F/,'A')};
+      const site=venueFor(cfg).id,kind=episode(cfg),show=exhibition(cfg,kind,site);
+      if(!show){assert(['repair','witness'].includes(kind));continue;}
+      if(!lists.has(site))lists.set(site,[]);
+      lists.get(site).push(show.piece);
+    }
+    assert.equal(lists.size,100);
+    for(const list of lists.values()){
+      assert.equal(list.length,13);assert.equal(new Set(list).size,5);
+      for(let j=0;j<13;j++){
+        assert.notEqual(list[j],list[(j+1)%13]);
+        assert.notEqual(list[j],list[(j+2)%13]);
+      }
+    }
+  }
 });
 test('the public invitation, opening, receipt, cutting and reread agree without a preview of the ending',()=>{
   const played=new Set(),seen=new Set();

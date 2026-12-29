@@ -23,7 +23,7 @@ test('new rolls separate exchanges on daily visits and in a fixed building',()=>
     const env=desk(3897,'Z'),turns=[],used=new Set();
     for(let i=0;i<3907;i++){
       const seed=nextRoll(pinned,env);
-      const band=pinned?7800:3900;
+      const band=7800;
       assert(parseInt(seed.slice(-3),36)>=band&&parseInt(seed.slice(-3),36)<band+3900);
       assert.equal(rotation(seed).turn,(3897+i)%3900);
       const config={seed,v:'3',...(pinned?{venue:'radio'}:{})},venue=venueFor(config);
