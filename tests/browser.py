@@ -290,6 +290,7 @@ class Player(Explorer):
         if cmd=='read':
             press(prefix+'[data-do=bag]')
             self.check('bag')
+            expect(p.locator('dialog .notice')).to_be_empty()
             held=self.game['inventory']
             if len({q['name'] for q in held})<len(held):
                 rows=p.locator('dialog [data-do=read]').all_inner_texts()
@@ -339,8 +340,27 @@ class Player(Explorer):
             self.close()
             return value
         if cmd in ('take','place'):
+            if cmd=='take':
+                items=self.game['focus']['inside']
+                if len({q['name'] for q in items})<len(items):
+                    labels=p.locator('dialog [data-do=take]').all_inner_texts()
+                    assert len(labels)==len(set(labels))==len(items),labels
+                    stats['distinct pickup labels']+=1
             value=self.exchange(f'dialog [data-do={cmd}]'+ident,cmd)
             self.check('taken')
+            key=self.device+' steady pickup'
+            if cmd=='take' and value['game'].get('focus') and not stats[key]:
+                # Hold the pointer still past the old 3.4s timeout. Removing
+                # the notice used to shift a centred sheet by half a button.
+                row=p.locator('dialog [data-do=bag]')
+                row.scroll_into_view_if_needed()
+                expect(p.locator('dialog .notice')).to_contain_text('taken.')
+                before=row.bounding_box()
+                assert before
+                p.wait_for_timeout(3650)
+                assert row.bounding_box()==before
+                expect(p.locator('dialog .notice')).to_contain_text('taken.')
+                stats[key]+=1
             return value
         if cmd=='sample':
             action='sample' if 'side' in d else 'pick'
@@ -833,6 +853,7 @@ def main():
         print('Accessibility samples',len(checked),'violations',len(violations))
     if not QUICK and not MENU and not only:
         assert set(observed)==set(MODES),set(MODES)-set(observed)
+        assert stats['distinct pickup labels'] and stats['desktop steady pickup']==stats['phone steady pickup']==1
     if REPORT:
         Path(REPORT).write_text(json.dumps({
             ENGINE:version,'solver':'Python evidence reader','stats':dict(stats),'mode_counts':dict(sorted(observed.items())),
