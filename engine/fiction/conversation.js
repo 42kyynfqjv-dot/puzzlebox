@@ -1,6 +1,6 @@
 import {company} from './company.js';
 import {random} from '../random.js';
-import {rotation,rotating} from '../third/deal.js';
+import {rotation,expandedProgramme} from '../third/deal.js';
 
 // A particular place, a particular public occasion or the personal
 // interests of this visitor. Never mix a question with an unrelated reply.
@@ -268,9 +268,7 @@ keepsake|“I once put a letter to my future self in a winter coat,” ~ says. �
 // bands share the same place, episode and rule counter modulo 3,900.
 // No history is stored. A guest opening a shared link gets the same pair.
 function repertory(c,site,work,theme){
-  if(c.v!=='3'||!rotating(c))return;
-  const serial=parseInt(c.seed.slice(-3),36);
-  if(serial<3900||serial>=7800)return;
+  if(!expandedProgramme(c))return;
   const {fixed,turn,deck}=rotation(c.seed);
   const day=(turn+101*parseInt(deck,36))%3900;
 
@@ -278,8 +276,12 @@ function repertory(c,site,work,theme){
   // cast. A visitor staying at one address hears each local pair just
   // once per thirteen rolls. Each job has two different exchanges.
   const house=day%13;
-  if(house===1||house===10||(!fixed&&!c.venue&&(house===4||house===7)))
-    return site[house===1||house===7?0:1];
+  // The automatic itinerary changes building on every roll. Give it
+  // more local voices, leaving four clear turns on either side of a
+  // fixed local scene even if a visitor starts pinning that building.
+  const travelling=!fixed&&!c.venue;
+  if(house===1||(travelling&&house>=6&&house<=8))return site[0];
+  if(house===10||(travelling&&house>=2&&house<=4))return site[1];
   if(work&&(day%5===0||day%5===2))return work[day%5===0?0:1];
 
   // Each of the eight personal interests has six scenes. Skip one

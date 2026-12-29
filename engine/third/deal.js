@@ -115,6 +115,13 @@ export function slots(width,turn,lane=0){
 
 const auto=/^[FA][A-F0-9]{10}-[A-Z0-9]{4}$/;
 export const rotating=config=>auto.test(config.seed);
+// Existing automatic codes keep their first programme. The next serial
+// band uses the same 3,900-turn rotation with new playbills and dialogue.
+export function expandedProgramme(config){
+  if(config.v!=='3'||!rotating(config))return false;
+  const serial=parseInt(config.seed.slice(-3),36);
+  return serial>=3900&&serial<7800;
+}
 function freshHand(pack,width,size,turn,lane,r){
   if(size<=6)return r.shuffle(slots(width,turn,lane).map(i=>pack[i])).slice(0,size);
   // For ten of thirteen, exclude a different triple each time. Every one

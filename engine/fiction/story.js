@@ -1,4 +1,5 @@
 import {reveal} from './unpacking.js';
+import {playbill} from './bills.js';
 import {parts} from './parts.js';
 import {exhibits} from './exhibits.js';
 import {visits} from './visits.js';
@@ -119,7 +120,10 @@ export function published(s){
 // rereading. An older browser can ignore this sibling of game. A client
 // may not supply a page number, a voice or an ending to this projection.
 export function illustrate(s,response){
-  const game=counterView(s,response.game);
+  let game=counterView(s,response.game);
+  const title=playbill(s.world);
+  if(game.case.title!==title)game={...game,case:{...game.case,title},
+    ...(game.ending?{ending:{...game.ending,headline:title}}:{})};
   if(game!==response.game)response={...response,game};
   const detail=aside(s,response.game);
   if(detail)response={...response,aside:detail};

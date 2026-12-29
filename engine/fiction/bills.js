@@ -1,6 +1,7 @@
 // Text printed on a shared invitation. This is the premise in a line,
 // distinct from the first-person job or dialogue in the opening scene.
 // No inspection of objects, event sequence, or solved state belongs here.
+import {expandedProgramme} from '../third/deal.js';
 export const localBills=new Map();
 for(const row of `
 rail|Everyone is dressed for the seaside. The station has other ideas.|The guard is retiring, and one of his colleagues has been left out of the speeches.
@@ -134,7 +135,14 @@ export const events={
 
 // Deliberately accept only public setting information. Never serialize
 // the setting, which also carries the private item and the resolution.
-export function invitation({setting:{venue,title,date,story},config:{v}}){
+export function playbill({setting:{venue,title,story},config}){
+  // A loose insert and a slipping coastline used to share a title.
+  // A new reader can tell the two Portolan commissions apart.
+  if(venue.id==='maps'&&story==='repair'&&expandedProgramme(config))return 'The Village at Sea';
+  return title;
+}
+export function invitation(w){
+  const {setting:{venue,date,story},config:{v}}=w,title=playbill(w);
   const hook=story==='repair'||story==='witness'?localBills.get(venue.id)?.[story]:
     events[v==='1'&&story==='loan'?'borrowed':story];
   if(!hook)throw Error('Missing playbill');
