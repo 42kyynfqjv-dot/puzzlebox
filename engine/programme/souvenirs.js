@@ -23,13 +23,26 @@ function position(path){
 const paint=(plate,color,shadow,stroke='ink')=>[
   p(color,plate[0]),p(stroke,plate[1]),p(shadow,plate[2])
 ];
+// Monochrome cards stay in ink. For a coloured object, use the material
+// or colour given on its public label, across all of its appearances.
+function finish(piece){
+  for(const [test,colour] of finishes)if(test.test(piece))return colour;
+}
+const finishes=[
+  [/\bred\b/,'red'],[/\b(?:blue|indigo)\b/,'blue'],[/\bgreen\b/,'leaf'],
+  [/\b(?:silver|steel|galvanised)\b/,'steel'],[/\bblack\b/,'grey'],[/\bwhite\b/,'ivory'],
+  [/\b(?:cream|ivory)\b/,'cream'],[/\b(?:purple|violet|pink)\b/,'lilac'],
+  [/\b(?:gold|gilt|brass|amber|yellow)\b/,'gold'],[/\b(?:copper|bronze)\b/,'clay'],
+  [/\b(?:wooden|oak|timber|walnut|willow|wicker|cedar|bamboo|pine|leather)\b/,'dust']
+];
 const frames={
-  miniature:art=>[
+  miniature:(art,colour)=>[
     // A model under a bell jar on a labelled wooden plinth.
     dot('ochre',50,79,39,9),rect('wood',11,72,78,9,3),
     p('glass','M15 69V43Q15 9 50 9Q85 9 85 43V69Q50 82 15 69Z'),
     p('cream','M17 65Q50 58 83 65V70Q50 78 17 70Z'),
-    ...paint(art,'gold','green'),
+    rect('foil',47,48,6,19,1),dot('ochre',50,66,13,2),
+    ...paint(art,colour||'gold','green'),
     shine('M19 44Q19 23 38 17M75 24Q80 31 81 40M19 48V55'),
     rect('foil',35,75,30,8,2),hole(39,79,1),hole(61,79,1),hatch('M44 79H56')],
   pressing:art=>[
@@ -42,28 +55,28 @@ const frames={
     hatch('M29 15H35M65 15H71'),pin(32,15),pin(68,15),
     p('dark','M20 74L39 78 37 88 18 84Z'),p('clay','M21 70L40 74 39 79 20 75Z'),
     p('wood','M24 71L26 65 38 68 36 73Z'),shine('M27 68L34 70')],
-  lantern:art=>[
+  lantern:(art,colour)=>[
     // A mounted glass slide viewed against the lamp.
     rect('dark',8,17,84,62,5),rect('wood',7,13,86,61,5),
     rect('gold',11,16,78,54,4),rect('glass',16,17,68,52,2),
-    dot('foil',50,43,25),...paint(art,'coral','teal'),
+    dot('foil',50,43,25),...paint(art,colour||'coral','teal'),
     pin(12,19),pin(88,19),pin(12,68),pin(88,68),
     shine('M18 32L30 20M21 35L26 30M68 66L81 53M76 64L81 59'),
     p('ochre','M37 74H63V81Q50 88 37 81Z'),hatch('M43 79H57')],
-  capsule:art=>[
+  capsule:(art,colour)=>[
     // A new postcard propped inside the open lid.
     rect('wood',13,12,74,60,5),rect('green',17,16,66,52,3),
     p('dust','M17 62L29 13 88 29 75 78Z'),
-    rect('ivory',17,17,66,51,1),...paint(art,'mint','navy'),
+    rect('ivory',17,17,66,51,1),...paint(art,colour||'mint','navy'),
     p('wood','M13 65H87L91 73 85 85H15L9 73Z'),
     p('green','M16 65H84L88 72H12Z'),
     p('cream','M30 71L44 62 70 66 67 71Z'),hatch('M40 69L45 66 56 68'),
     line('M10 73H90'),rect('gold',43,72,14,12,2),hole(50,77,2),
     hatch('M50 78V81'),shine('M18 77H28M65 77H81')],
-  curtain:art=>[
+  curtain:(art,colour)=>[
     // The rails have parted. The exhibit can finally be seen.
     rect('wood',12,15,76,65,3),rect('cream',15,18,70,57,2),
-    ...paint(art,'gold','navy'),
+    ...paint(art,colour||'gold','navy'),
     ...[false,true].flatMap(right=>{
       const draw=d=>right?d.replace(/([MLQ])([0-9 ]+)/g,(_,key,pts)=>
         key+pts.split(' ').map((n,i)=>i%2?n:100-Number(n)).join(' ')):d;
@@ -78,5 +91,5 @@ const frames={
 
 export function souvenir(setting,fallback){
   if(!setting.show||!Object.hasOwn(frames,setting.story))return fallback;
-  return frames[setting.story](engraving(setting.show.piece).map(position));
+  return frames[setting.story](engraving(setting.show.piece).map(position),finish(setting.show.piece));
 }

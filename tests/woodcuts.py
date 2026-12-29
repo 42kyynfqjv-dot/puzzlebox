@@ -12,6 +12,8 @@ MAKE=r"""
 import {diary} from './engine/programme/index.js';
 import {venues} from './engine/second/catalog.js';
 import {press} from './engine/programme/press.js';
+import {medallion} from './public/medallion.js';
+import {souvenir} from './engine/programme/souvenirs.js';
 import {woodcut} from './public/woodcut.js';
 const book={};
 const keys=process.argv.slice(1);
@@ -20,7 +22,9 @@ for(const group of (keys.length?keys:new Set(venues.map(v=>v.family)))){
   const stamp=press([script.default]);
   book[group]=venues.filter(v=>v.family===group).flatMap(v=>diary(v.id).map(e=>{
     const markup=woodcut(stamp(e.piece));
-    return [e.piece,markup];
+    const plates=['miniature','pressing','lantern','capsule','curtain']
+      .map(story=>medallion(souvenir({show:e,story})));
+    return [e.piece,markup,plates];
   }));
 }
 console.log(JSON.stringify(book));
@@ -41,6 +45,37 @@ GEOMETRY="""() => [...document.querySelectorAll('div')].map(div=>{
   return {name,bounds,total,empty:sizes.includes(0),width,height};
 })"""
 
+MOUNTS="""rows=>{
+  const failures=[]
+  const host=document.createElement("div")
+  document.body.append(host)
+  const shape=p=>{
+    const {x,y,width,height}=p.getBBox()
+    const pts=[0,.1,.3,.7,.9,1].map(f=>p.getPointAtLength(p.getTotalLength()*f))
+    return [x,y,width,height,p.getTotalLength(),...pts.flatMap(t=>[t.x,t.y])]
+  }
+  const inside=(src,dst)=>src.every((v,i)=>{
+    const delta=i===0||i>=5&&i%2===1?18:i===1||i>=5&&i%2===0?14:0
+    return Math.abs(dst[i]-v-delta)<.06
+  })
+  for(const [name,art,plates] of rows){
+    host.innerHTML=art+plates.join('')
+    const [cut,...frames]=host.querySelectorAll('svg')
+    const shapes=[...cut.querySelectorAll('path')].map(shape)
+    if(frames.length!==5)failures.push([name,'missing frame'])
+    frames.forEach((svg,i)=>{
+      const paths=[...svg.querySelectorAll('g path')].map(shape)
+      // No knowledge of the server path language or layer order is needed.
+      if(!shapes.every(ref=>paths.some(path=>inside(ref,path))))failures.push([name,i,'changed art'])
+      const {x,y,width,height}=svg.querySelector('g').getBBox()
+      if(x<0||y<0||x+width>100||y+height>100)failures.push([name,i,'overrun'])
+    })
+  }
+  host.remove()
+  return failures
+}"""
+
+
 def run():
     root=Path(__file__).resolve().parents[1]
     if not (root/'engine').is_dir():
@@ -60,7 +95,7 @@ def run():
         for family,rows in sets.items():
             assert len(rows)==50
             html=LAYOUT
-            for name,art in rows:
+            for name,art,mounts in rows:
                 assert art not in all_pictures and art
                 all_pictures.add(art)
                 html+='<div>'+art+'<span>'+name+'</span></div>'
@@ -74,12 +109,21 @@ def run():
                 x,y,u,v=s['bounds']
                 if x<0.5 or y<0.5 or u>63.5 or v>55.5 or s['total']<160 or s['width']<17 or s['height']<17:
                     failures.append(s)
-            if out:page.screenshot(path=str(Path(out)/(family+'.png')))
+            failures.extend(page.evaluate(MOUNTS,rows))
+            if out:
+                page.screenshot(path=str(Path(out)/(family+'.png')))
+                sheet=LAYOUT+'<style>body{align-content:start}div{height:200px}svg{height:166px;width:166px}</style>'
+                for j in range(5):
+                    for name,_,plates in rows[j*9:j*9+5]:
+                        sheet+='<div>'+plates[j]+'<span>'+name+'</span></div>'
+                page.set_content(sheet)
+                page.screenshot(path=str(Path(out)/(family+'-mounts.png')),
+                                clip={'x':0,'y':0,'width':1100,'height':1000})
             print(family,len(scans),'shortest linework',round(min(s['total'] for s in scans)))
         browser.close()
     if failures:
         print(*failures[:12],sep='\n')
         raise AssertionError(len(failures))
-    print(engine,len(all_pictures),'different woodcuts')
+    print(engine,len(all_pictures),'different woodcuts,',5*len(all_pictures),'mounted impressions')
 if __name__=='__main__':
     run()

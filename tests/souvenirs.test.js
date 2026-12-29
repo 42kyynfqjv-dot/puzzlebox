@@ -14,6 +14,9 @@ test('each of five gestures produces the right picture for all five hundred subj
     for(const site of venues)for(const show of diary(site.id)){
       const q=souvenir({story,show},fallback);
       assert(q!==fallback&&q.length<=70);
+      const colours={blue:'blue',green:'leaf',red:'red',silver:'steel',white:'ivory'};
+      const colour=colours[show.piece.split(' ')[0]];
+      if(colour&&story!=='pressing')assert(q.some(([ink])=>ink===colour),show.piece);
       const again=diary(site.id,true)[show.slot];
       assert.deepEqual(souvenir({story,show:again},fallback),q);
       const html=medallion(q);
