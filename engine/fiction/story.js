@@ -1,4 +1,5 @@
 import {guestPart} from '../programme/visitor.js';
+import {dayPart} from '../programme/local.js';
 import {souvenir} from '../programme/souvenirs.js';
 import {reveal} from './unpacking.js';
 import {playbill} from './bills.js';
@@ -37,8 +38,10 @@ for(const part of [...papers,...guests,...first.filter(part=>!deliveries.has(par
 function cast(w,r){
   const {setting:s,config:c}=w;
   if(c.v==='1'&&s.story==='delivery')return deliveries.get(s.object);
-  if(s.story==='repair')return regionalCall(w,house.get(s.venue.id));
-  if(s.story==='witness')return regionalCall(w,localTales.get(s.venue.id));
+  if(s.story==='repair'||s.story==='witness'){
+    const roles=s.story==='repair'?house:localTales;
+    return dayPart(c,s.story,regionalCall(w,roles.get(s.venue.id)));
+  }
   const list=visitors.get(c.v==='1'&&s.story==='loan'?'borrowed':s.story);
   if(!list?.length)throw Error('No commission for this case');
   const role=visitingCall(w,list,r);

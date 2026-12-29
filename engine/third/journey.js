@@ -7,6 +7,7 @@ import {repairs} from './repairs.js';
 import {witnesses} from './witnesses.js';
 import {episode,venueFor,exhibition} from './deal.js';
 import {appearance} from '../programme/appearance.js';
+import {dayJob} from '../programme/local.js';
 
 // The public question is always separate from the thing being moved. Even
 // scraps of the first staff letter can only identify the OUTER container.
@@ -106,7 +107,7 @@ export function prepare(config,key,d,logic){
     }
     return s;
   }
-  const job=kind==='repair'?repairs.get(v.id):kind==='witness'?witnesses.get(v.id):specials(kind,s,r);
+  const job=kind==='repair'?dayJob(config,repairs.get(v.id)):kind==='witness'?witnesses.get(v.id):specials(kind,s,r);
   const [object,wrap,finish]=contain(r,job),[id,reason,detail]=r.pick(transport);
   Object.assign(s,{title:job.title,story:kind,object,mission:{...job},intro:job.scene,returnText:job.after,
     incident:{id:'carry-'+id,cause:reason,wrap,start:job.trace,detail,end:finish}});

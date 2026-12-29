@@ -16,7 +16,7 @@ cycle|The audience came for the swallows. So far they’ve seen a circle of ligh
 bus|A class trip, a new route and a list of stops that won’t stay put.|The first bus came out of winter smelling very strongly of apples.
 airmail|The post is supposed to fly over the courtyard. The letters are still on the ground.|Before there was a bridge, a child sent a letter across the water by air.
 port|The new ferry has a name. Two very small curtains are keeping it to themselves.|A passenger took a return ticket and beat the ferry home.
-beacon|Tonight the harbour is no bigger than a tea tray. Its light won’t stay in one place.|Sailors remember an evening signal that never made it onto a single chart.
+beacon|The keeper’s harbour fits on a tea tray. Its light keeps wandering up the wall.|Sailors remember an evening signal that never made it onto a single chart.
 rowing|The crews are ready. On the prize table the rowers can’t quite agree on a stroke.|The photograph shows an empty seat. The crew insist the cox was in the picture.
 canal|On a little patch of moss, a day of gentle showers has gone badly off course.|A house painted upside down took first prize along the canal.
 baths|Just one short stretch of blue keeps the dolphin from its reflection.|The very first swimmers left a welcome. You can’t read it from the water.
@@ -44,12 +44,12 @@ arboretum|The pine has had a great many birthdays. Half of them are out of reach
 plots|Supper is nearly ready. A gap is opening up between the guests.|The garden judges once awarded a prize with their eyes closed.
 lily|Each turn of the handle sends another water lily out of the picture.|There was a bridge over the lilies. No visitor was ever allowed to cross it.
 seed|At this rate the first few pupils will have beans enough for the entire school.|One little bean has seen more of the world than any of its gardeners.
-blooms|A long string of daisies is supposed to be a perfect circle by noon.|The flower hall once kept an entire wall of daisies in bloom through the snow.
+blooms|A photographer is here for a perfect circle of daisies. Somebody’s holding one end.|The flower hall once kept an entire wall of daisies in bloom through the snow.
 press|All the old square is there in ink except the very top of the town.|There’s a story about a cat that slept inside a single letter of the town paper.
 pottery|Three bowls in a window have been making a very polite knocking sound.|Someone very small helped make the oldest bowl in the workshop.
 loom|A golden thread has reached the river. The reunion is on the other bank.|The weavers remember a whole street in the border. The new guide sees stripes.
 glass|A single white bar of sunlight has cut the sea-green window in two.|The old library window told the time exactly once a day.
-clock|Noon is coming. The little procession appears to have changed its plans.|The clockmaker kept one minute of every Saturday for a very particular appointment.
+clock|Twelve strokes on a miniature clock. The little procession appears to have changed its plans.|The clockmaker kept one minute of every Saturday for a very particular appointment.
 mill|Hold the new paper up to the light. The border is perfect. Where’s the fern?|The proudest moment at the mill was the day a beautiful sheet of paper sank.
 violin|The apprentice is ready to leave. The bow won’t stay put for the journey.|Four musicians signed their names. All you can see is the maker’s.
 tin|The apple cart is leading the toy parade in a very small circle.|The catalogue promises a fifth wheel. Every count so far has stopped at four.
@@ -84,7 +84,7 @@ prism|Everything is ready for a demonstration of colour. So far the screen is wh
 whales|The sea is rolling by. Everyone on the pier is waiting for the whale to dive.|A roomful of listeners remember sitting in a boat far too big for the door.
 dish|The recorder has drawn a very fine straight line where the sky should be.|Every lunchtime the observatory picked up a signal a little closer to home.
 wings|There should be a flash of colour at every turn. The butterfly’s wing is stubbornly grey.|The quietest butterfly in the collection sat on the same flower all summer.
-time|The model harbour’s flag is only halfway up. Noon won’t wait.|The clock kept perfect time. At the harbour, noon always came early.
+time|The harbour’s noonday signal is a grand sight. On the model it gets halfway there.|The clock kept perfect time. At the harbour, noon always came early.
 auction|A children’s sale is about to begin. The board has forgotten how to show a bid.|The highest price at the very first sale was paid for a box that appeared to be empty.
 fish|The new counter is ready. For the first time the gulls have the last word.|The market’s first customer arrived by air.
 books|Halfway along the author’s proof, the reading glass skips a line.|The author promised a place in the book to its first reader. The printer can’t find her.
