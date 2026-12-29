@@ -27,6 +27,8 @@ import {fittings,counterView} from '../engine/fiction/fittings.js';
 import {counter} from '../engine/third/service.js';
 import {jobs,visiting,accomplished} from '../engine/fiction/recovery.js';
 import {repairs} from '../engine/third/repairs.js';
+import {witnesses} from '../engine/third/witnesses.js';
+import {workshops,parties,workOrder} from '../engine/fiction/carbons.js';
 import {desks} from '../engine/second/handling.js';
 import {examine,finale} from '../public/desk.js';
 import {replay} from './explorer.js';
@@ -430,14 +432,19 @@ test('recovery descriptions match each workshop part and visiting event',()=>{
   }
   assert.deepEqual(new Set(visiting.keys()),new Set(['camera','capsule','lantern','medal','pressing','miniature','curtain','photograph']));
   for(const story of visiting.keys())actions.add(accomplished({story,mission:{}}));
-  assert.equal(actions.size,108);
+  for(const [id,mission] of witnesses){
+    const situation={story:'witness',venue:{id},mission};
+    assert.throws(()=>accomplished({...situation,mission:{object:'wrong exhibit'}}));
+    actions.add(accomplished(situation));
+  }
+  assert.equal(actions.size,208);
   for(const action of actions){
     assert.match(action,/\byou\b/i);
     assert.doesNotMatch(action,guide);
     assert.doesNotMatch(action,pg);
     assert.doesNotMatch(action,/[~%@|{}]|  /);
   }
-  assert.equal(accomplished({story:'witness',mission:{}}),undefined);
+  assert.throws(()=>accomplished({story:'witness',mission:{}}));
   assert.equal(accomplished({story:'loan'}),undefined);
 });
 
@@ -509,4 +516,64 @@ test('the Whitebrook receipt stays with the secretary until it can be stamped',(
     assert.match(response.story.coda,/before stamping it/);
   });
   assert(state.closed);
+});
+
+test('each packing note belongs to the actual job, without its answer or later scene',()=>{
+  const slips=new Set(),scenes=new Set();
+  const printable=row=>{
+    for(const t of [row.words,row.by,row.scene]){
+      assert(t&&t===t.trim());
+      assert.doesNotMatch(t,guide);
+      assert.doesNotMatch(t,pg);
+      assert.doesNotMatch(t,/[~%@|{}]|  /);
+      assert.equal(t.split('“').length,t.split('”').length,t);
+      assert(t.split(' ').length<=25,t);
+      if(row.object)assert(!matches(t,row.object),t);
+    }
+    slips.add(row.words);
+    scenes.add(row.scene);
+  };
+  assert.equal(workshops.size,100);
+  for(const venue of venues){
+    for(const [story,shelf] of [['repair',repairs],['witness',witnesses]]){
+      const mission=shelf.get(venue.id);
+      const setting={story,venue,mission};
+      const row=workOrder({setting});
+      assert.equal(row.object,mission.object);
+      assert.throws(()=>workOrder({setting:{...setting,mission:{object:'wrong parcel'}}}));
+      printable(row);
+    }
+  }
+  assert.deepEqual(new Set(parties.keys()),new Set(visiting.keys()));
+  for(const rows of parties.values()){
+    assert.equal(rows.length,4);
+    rows.forEach(printable);
+  }
+  assert.equal(slips.size,232);
+  assert.equal(scenes.size,232);
+});
+
+test('the first copy links each radio handover to the play without naming the part or directing the player',()=>{
+  const s=begin(generate({...base,venue:'radio'})),g=view(s);
+  assert.doesNotMatch(JSON.stringify(published(s)),/last fitting|saucer|cork-lined|spiral baffle/i);
+  let count=0;
+  replay(g,data=>illustrate(s,play(s,data)),(_,response)=>{
+    if(response.event?.type!=='opened')return;
+    count++;
+    const {game,story:book}=response;
+    const copy=book.pages[0].carbon;
+    assert.equal(copy.by,'Sound effects');
+    assert.equal(copy.parcel,'cork-lined tin');
+    assert.match(copy.words,/Picnic scene.*rain drum.*separately/);
+    assert.deepEqual(Object.keys(copy).sort(),['by','parcel','words']);
+    assert.doesNotMatch(JSON.stringify(copy),/Effects Room|baffle|cap|lift|lock|hooks|rail|try|need/i);
+    assert.equal(book.pages.filter(p=>p.carbon).length,1);
+    const scene=examine({...game,story:book});
+    assert.equal(scene.includes(copy.words),count===1);
+    assert.equal(scene.includes('saucer'),count===3);
+  });
+  const game=view(s),book=published(s),full=story({...game,story:book});
+  assert(full.includes(game.ending.archive.summary));
+  assert.equal(book.pages[0].carbon.parcel,game.ending.archive.parcel);
+  assert.equal(count,6);
 });

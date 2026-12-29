@@ -10,6 +10,7 @@ import {counterView} from './fittings.js';
 import {conversation} from './conversation.js';
 import {occasion} from './occasions.js';
 import {rehearsal} from './rehearsals.js';
+import {workOrder} from './carbons.js';
 import {accomplished} from './recovery.js';
 import {speak,testimony,excerpt,grain} from './voices.js';
 
@@ -55,7 +56,15 @@ export function compose(w){
     sequence.set(n-2,speak(companyVoice.finish,speaker));
   }
   if(n>=7&&round)sequence.set(Math.floor(n/2)-1,round);
-  return {call,companyVoice,sequence};
+  const order=workOrder(w);
+  // No time or place is assumed here. Even if a side copy is the
+  // first thing found, the package on its docket is the same one.
+  if(order&&n>=6){
+    const i=n===7?4:2;
+    if(sequence.has(i))throw Error('Two scenes compete for a discovery');
+    sequence.set(i,order.scene);
+  }
+  return {call,companyVoice,sequence,order};
 }
 
 function page(s,entry,order,script){
@@ -65,7 +74,14 @@ function page(s,entry,order,script){
   const last=index===s.world.goal;
   const prose=script.sequence.get(order)||(!note&&!last&&grain(e));
   if(!prose&&!note)return;
-  return {id:s.display.listing.get(entry).id,...(note?{note}:{}),...(prose?{prose}:{})};
+  const page={id:s.display.listing.get(entry).id,...(note?{note}:{}),...(prose?{prose}:{})};
+  if(!order&&script.order){
+    const {by,words}=script.order;
+    // Copy only the public packing note. Never expose the contents,
+    // a destination, the rest of the order or its eventual outcome.
+    page.carbon={by,words,parcel:s.world.history.cargo.outer};
+  }
+  return page;
 }
 
 // Some early case introductions were written like an assignment.

@@ -17,8 +17,10 @@ export function brief(game){
     <h2>${esc(f.title)}</h2>${!s.pages.length?lead(s.arrival):''}${reading(situation)}`;
 }
 function fragment(page){
-  const {note,prose}=page;
+  const {note,prose,carbon}=page;
   return `<div class="passage">
+    ${carbon?`<div class="carbon"><div class="consignor">${esc(carbon.by)}<span>1 ${esc(carbon.parcel)}</span></div>
+      <div class="instruction-copy">${esc(carbon.words)}</div></div>`:''}
     ${note?`<figure class="voice"><figcaption>${esc(note.by)} <span>·</span> <time>${esc(note.at)}</time></figcaption>
     <blockquote>${esc(note.words)}</blockquote></figure>`:''}
     ${prose?reading(prose):''}</div>`;
@@ -55,6 +57,7 @@ export function story(game){
     <div class="chapter-view">${plate(f.family,'story',f.site)}</div>
     ${date(f)}<h3>${esc(f.venue)}</h3>${lead(s.arrival)}${reading(s.incident||f.intro)}
     ${s.pages.map(fragment).join('')}
+    ${s.coda&&e?.archive?.summary?`<details class="whereabouts"><summary>How it got here</summary>${reading(e.archive.summary)}</details>`:''}
     ${s.coda&&e?ornament+reading(e.explanation)+(s.action?reading(s.action):'')+reading(e.returnText)+reading(s.coda):''}
   </article>`;
   return frame(esc(f.title),body,{style:'chapter-sheet'});

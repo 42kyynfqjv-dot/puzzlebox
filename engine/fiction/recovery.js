@@ -1,3 +1,5 @@
+import {workshops} from './carbons.js';
+
 // Each repair shows how the recovered part fits the earlier physical
 // observations. Each row binds an action to one workshop and its part.
 // None of these lines is ever sent with an uncompleted case.
@@ -127,7 +129,10 @@ export function accomplished(setting){
     if(!job||job.part!==setting.mission.object)throw Error('Wrong part on the workbench');
     return job.action;
   }
-  // Old mysteries with a physical witness already describe what the
-  // photograph, record or artefact reveals in the original ending.
+  if(setting.story==='witness'){
+    const record=workshops.get(setting.venue?.id)?.witness;
+    if(!record||record.object!==setting.mission.object)throw Error('Wrong exhibit on the table');
+    return record.action;
+  }
   return visiting.get(setting.story);
 }

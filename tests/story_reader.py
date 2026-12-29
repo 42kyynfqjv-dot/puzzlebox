@@ -28,6 +28,7 @@ class Reading:
         self.opened = []
         self.objects = {}
         self.text = []
+        self.carbon = None
         self.coda = None
         self.recap = None
         assert self.start['pages'] == []
@@ -76,7 +77,14 @@ class Reading:
                 assert new, 'No first scene'
         for page in new:
             assert page['id'] == obj['id']
-            assert set(page) <= {'prose','note','id'} and len(page) >= 2
+            assert set(page) <= {'prose','note','id','carbon'} and len(page) >= 2
+            if 'carbon' in page:
+                assert len(self.opened)==1 and not self.pages and self.carbon is None
+                form=self.carbon=page['carbon']
+                assert set(form)=={'by','words','parcel'}
+                for part in form.values():
+                    line(part)
+                assert game['config']['v']=='3'
             if 'prose' in page:
                 line(page['prose'])
                 self.text.append(page['prose'])
@@ -105,6 +113,20 @@ class Reading:
             # after the game itself has revealed the object.
             recovered=game['ending'].get('archive',{}).get('object')
             if recovered:
+                assert self.carbon is not None
+                assert self.carbon['parcel']==game['ending']['archive']['parcel']
+                assert completed_carbon(self.carbon,game['ending']['archive'])
+                assert book['action']
                 prose=[self.role,self.scene,self.recap or '',*self.text,*self.objects.values()]
                 prose.extend(w for _,w,_ in self.signed.values())
                 assert not any(recovered.casefold() in s.casefold() for s in prose), recovered
+            else:
+                assert self.carbon is None
+
+
+def completed_carbon(form,archive):
+    # Compare the issued copy with two pieces of later public evidence.
+    # The shipping label and the closed register came from the game.
+    return (archive['parcel'] in archive['label'] and
+            archive['parcel'] in archive['summary'] and
+            archive['object'].casefold() not in ' '.join(form.values()).casefold())

@@ -46,3 +46,19 @@
 }
 .glimpse{max-width:29em;margin:1rem auto;padding:1rem 0 .25rem;border-top:1px solid #d9c89f;text-align:left}
 .glimpse p.scene-copy{font-size:17px;line-height:1.46}
+
+/* The duplicate at the head of the first receipt is a carbon copy,
+   separate from the signed extract below it. */
+.carbon{position:relative;margin:0 0 12px;padding:10px 14px 12px 20px;
+ background:radial-gradient(circle at 6px 6px,#fff8e9 2px,#6d918d 2.3px,transparent 2.9px) 0 3px/12px 14px repeat-y,
+ linear-gradient(108deg,#d8ebe6,#f0f5e9 95%);border-block:1px solid #98b4aa;color:#17413f;
+ box-shadow:0 2px 3px #153e2b12}
+.consignor{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 9px;align-items:baseline;
+ font:750 11px/1.35 var(--body);letter-spacing:.09em;text-transform:uppercase;
+ border-bottom:1px dotted #699083;padding:0 0 5px;margin:0 0 5px}
+.consignor span{font-weight:650;color:#355752;letter-spacing:.02em;text-transform:none;font-size:12px}
+.instruction-copy{font:500 15px/1.31 var(--body);text-wrap:pretty}
+.carbon+.voice{margin-top:-12px;border-top:1px dashed #a38a5c}
+.whereabouts{border-block:1px solid #d9c89f}
+.whereabouts summary{min-height:44px;padding-block:12px;color:#135655;font:700 15px/1.3 var(--body);cursor:pointer}
+.whereabouts p{padding-bottom:14px}
