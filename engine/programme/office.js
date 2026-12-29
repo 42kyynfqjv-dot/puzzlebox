@@ -151,13 +151,14 @@ export function countersign(s,h,e,j){
   if(inside){
     const prep=j.mode==='credit'?'with':'in';
     j.keeping=prep+' the '+j.fixture;
-    j.entry=receipt+' I left '+subject+' '+j.keeping+'. '+incident.end;
+    j.entry=receipt+' I left '+(j.inbox.length===1?'it':subject)+' '+j.keeping+'. '+incident.end;
     return;
   }
   const [bag,mark,match]=wallets[(e.minute+e.actor.length)%wallets.length];
   j.stub={bag,mark,match,by:e.actor,record:e.record};
   j.keeping='in a '+bag;
-  j.entry=receipt+' I kept '+subject+' in my '+bag+' while I worked at the '+j.fixture+'. My half of the ticket stayed with the '+e.record+'. '+incident.end;
+  const file=j.inbox.length===1?'it':subject;
+  j.entry=receipt+' I kept '+file+' in my '+bag+' while I worked at the '+j.fixture+'. My half of the ticket stayed with the '+e.record+'. '+incident.end;
 }
 
 export function collect(j,s){

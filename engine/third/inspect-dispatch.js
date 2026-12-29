@@ -5,6 +5,51 @@ const same=(a,b)=>JSON.stringify(a)===JSON.stringify(b);
 const small=new Set(['hinge','gear','piece','cap','coil','token','photo']);
 const broad=new Set(['ward','aperture','split','latches','boltbank']);
 const fronts=new Set([...broad,'hollow','cupboard','register','lining']);
+
+// Read the two physical halves and the signed line independently of the
+// authoring lists. Poisoned ticket identities and impossible storage
+// should fail even when every puzzle still has exactly one answer.
+const collections={
+  wax:['canvas satchel',/red wax/],ink:['leather postbag',/stroke of ink/],
+  date:['linen wallet',/date stamp/],edge:['buff folder',/torn corner/],
+  seal:['cloth portfolio',/round seal/]
+};
+const filing=new Set(('ward hollow cupboard split register latches aperture boltbank lining '+
+  'pins floret keytrail imprint toolkit slide slider missing trail sight braid roster dispute hooks alibi testimony '+
+  'acrostic wheel stencil typecase ledger circuit credit relief chain').split(' '));
+const approvalLabels={
+  credit:'Accounts',circuit:'Lamp',invitation:'Seat',chain:'Register',
+  proof:'Proof',relief:'Shift',loan:'Loan',voucher:'Order'
+};
+function checkFiling(s,e,closing){
+  const j=e.work;
+  const letter=['tear','carbon'].includes(j.mode);
+  if(!s.show||s.mission||letter){
+    verify(!j.stub&&!j.keeping&&!j.endorsement,'unrelated ticket');
+    return;
+  }
+  if(!closing){
+    verify(!j.stub&&!j.keeping&&j.endorsement&&j.entry.startsWith(j.endorsement),'early collection');
+    verify(j.caption===(e.i?approvalLabels[s.story]+' check':'Circulation slip'),'wrong department');
+    if(!e.i)verify(j.endorsement.includes(s.object)&&j.endorsement.includes(s.incident.wrap),'unmarked original');
+    return;
+  }
+  verify(!j.endorsement&&e.master&&j.keeping&&j.opened.includes(s.object)&&
+    j.entry.includes(j.fixture)&&j.entry.endsWith(s.incident.end),'incomplete receipt');
+  if(filing.has(j.mode)){
+    verify(!j.stub&&j.vault&&j.keeping.endsWith('the '+j.fixture)&&
+      j.entry.includes(j.keeping)&&j.opened.includes(s.incident.wrap),'wrong cabinet');
+    return;
+  }
+  const evidence=j.stub;
+  verify(!j.vault&&evidence&&Object.hasOwn(collections,evidence.mark),'missing matching ticket');
+  const [bag,feature]=collections[evidence.mark];
+  verify(evidence.record===e.record&&evidence.by===e.actor&&evidence.bag===bag&&
+    j.keeping==='in a '+bag&&j.entry.includes(bag)&&j.entry.includes(e.record)&&
+    j.opened.includes(evidence.match)&&evidence.match.includes(bag)&&feature.test(evidence.match),
+    'collection mismatch');
+}
+
 export function inspectDispatch(w){
   const {history:h,setting:s,rooms,puzzles,goal}=w,c=h.cargo;
   const moves=h.trips.flatMap((t,i)=>t.kind==='original'?[i]:[]);
@@ -15,6 +60,7 @@ export function inspectDispatch(w){
     verify(j.appearance&&j.transaction&&j.fixture&&j.kind===puzzles[i].board.kind,'station');
     verify(!activities.has(j.transaction)&&!counters.has(j.mode),'repeated obligation');
     activities.add(j.transaction);counters.add(j.mode);
+    checkFiling(s,e,i===goal);
     verify(!/undefined|\bnull\b|[<>@]|\[object Object\]|look around|you need to|next puzzle/i.test(
       [j.appearance,j.transaction,j.entry,j.opened].join(' ')),'bad caption');
     if(s.mission){

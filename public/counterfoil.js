@@ -3,7 +3,7 @@ import {esc} from './ui.js';
 // One impression straddles both pieces. Cut the same drawing along the
 // same irregular line, then put the two pieces down slightly out of true.
 function mark(kind,date){
-  if(kind==='ink')return `<g stroke="#114d60" stroke-linecap="round" fill="none">
+  if(kind==='ink')return `<g transform="translate(79 0) scale(.5 1)" stroke="#114d60" stroke-linecap="round" fill="none">
     <path d="M119 59C146 32 159 94 199 55M127 73C135 62 142 63 164 74" stroke-width="3"/>
     <path d="M119 60C144 19 172 91 207 49M121 62C145 42 148 71 166 71"/>
     <circle cx="198" cy="54" r="4" fill="#104558"/></g>`;
@@ -33,9 +33,9 @@ export function counterfoil(q,date){
     <g clip-path="url(#claim-${i})">
       <rect x="19" y="14" width="278" height="91" fill="none" stroke="#965132" stroke-width="1.1"/>
       <path d="M19 35H297M19 38H297M29 69H120M196 69H285" stroke="#965132" stroke-width=".8"/>
-      <g transform="translate(${i?237:79} 0)" text-anchor="middle" fill="#283d34">
+      <g transform="translate(${i?239:77} 0)" text-anchor="middle" fill="#283d34">
         <text font-size="11" y="29" letter-spacing=".8" font-weight="780"> ${i?'COLLECTION':'COUNTERFOIL'}</text>
-        <text y="59" font-family="var(--serif)" font-size="${words[i].length>14?'12':'14'}" textLength="${Math.min(106,words[i].length*7.7)}"
+        <text y="59" font-family="var(--serif)" font-size="${words[i].length>14?'12':'14'}" textLength="${Math.min(101,words[i].length*7.7)}"
           lengthAdjust="spacingAndGlyphs" font-weight="660">${esc(words[i])}</text>
         <text y="94" font-size="25" font-weight="660" font-family="var(--pen)" transform="rotate(-5 0 90)">${esc(by)}</text>
       </g>
