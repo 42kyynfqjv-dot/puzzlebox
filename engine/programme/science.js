@@ -1,7 +1,7 @@
 // Local programme for return visits. One exhibit, occasion and closing moment per line.
 export default `
 stars|brass transit telescope|the observatory reunion|At the telescope an observer waits for a star to cross a fine wire. Her old assistant’s finger hovers over an imaginary watch.
-stars|painted moon globe|the lunar landscape exhibition|The guide turns the moon in its cradle. A boy who has been waiting years to see the far side gets the first look.
+stars|painted moon globe|the lunar landscape exhibition|The guide turns the moon in its cradle. Beyond the last painted crater the far side is blank. A schoolboy opens his sketchbook and starts making suggestions.
 stars|folding star tent|the travelling sky school|The tent fills with stars. In one corner the keeper of the little lamps crouches very still, somewhere under the Great Bear.
 stars|clockwork eclipse model|the shadow watchers’ gathering|The moon crosses a little lamp. Down on the blue globe the shadow of a pinhead makes a long, slow journey.
 stars|wide-field sky camera|the night photographers’ fair|The photographer passes round a print. In one corner the stars have drawn the trail of a whole night above her chimney pot.
