@@ -3,6 +3,7 @@ export {brief,story} from './chapters.js';
 import {parcelArt,signedTicket} from './parcel.js';
 import {icon} from './art.js';
 import {plate} from './atlas.js';
+import {postmark} from './postmarks.js';
 import {scene} from './room.js';
 import {miniature} from './objects.js';
 import {btn,esc,frame,levels,lengths,ornament,shareURL} from './ui.js';
@@ -220,7 +221,9 @@ export function explicit(){
 }
 export function share(game){
   const a=game.config;
-  return frame('Share this case',`<p>Anyone with this link starts the same case from the beginning.</p>
+  return frame('Share this case',`<div class="card-name">
+      ${postmark(game.case.site)}<div><div class="eyebrow">${esc(game.case.venue)}</div><h3>${esc(game.case.title)}</h3></div></div>
+    <p>Anyone with this link starts the same case from the beginning.</p>
     <label class="share-box">Replay link<input id="share-url" value="${esc(shareURL(a))}" readonly></label>
     <p class="muted">${esc(a.seed)} · ${levels[a.level]} · ${lengths[a.length]} · Edition ${esc(a.v)}</p>
     ${btn('copy',icon('copy',19)+' Copy link','primary wide')}`);

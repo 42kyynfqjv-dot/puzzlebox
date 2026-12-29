@@ -129,6 +129,13 @@ async function guard(task){
 async function action(cmd,b){
   if(controller)return controller.act(cmd,b);
   if(cmd==='home')home();
+  if(cmd==='customise'){
+    const remember=el('[name=remember]')?.checked;
+    home(false);
+    if(remember&&el('[name=remember]'))el('[name=remember]').checked=true;
+    el('[name=kinds]')?.focus({preventScroll:true});
+    return;
+  }
   if(cmd==='help')show(help());
   if(cmd==='close')hide();
   if(cmd==='locations'){
@@ -194,6 +201,10 @@ document.addEventListener('click',e=>{
 document.addEventListener('submit',e=>{
   e.preventDefault();
   if(e.target.id==='generator')guard(()=>start());
+  if(e.target.id==='invitation'&&shared){
+    const remember=new FormData(e.target).has('remember');
+    guard(()=>start({...shared,remember}));
+  }
 });
 document.addEventListener('change',e=>{if(e.target.closest('#generator'))count();});
 document.addEventListener('input',e=>{
@@ -222,7 +233,28 @@ async function boot(){
   try{
     const r=await fetch('/api/atlas',{cache:'no-store'});
     if(!r.ok)throw Error();
-    atlas=await r.json();shared=sharedCase(atlas.venues);home(false);
+    atlas=await r.json();shared=sharedCase(atlas.venues);
+    if(shared){
+      // Older servers do not have cover sheets. A transient failure or
+      // an exhausted preview allowance must never block a valid replay.
+      const a=new AbortController();
+      const timeout=setTimeout(()=>a.abort(),3200);
+      try{
+        const [{invitation},card]=await Promise.all([
+          import('./invitations.js'),
+          fetch('/api/invitation',{method:'POST',cache:'no-store',signal:a.signal,
+            headers:{'Content-Type':'application/json'},body:JSON.stringify(shared)})
+            .then(r=>r.ok?r.json():null)
+        ]);
+        if(card){
+          main.innerHTML=invitation(shared,card,atlas.venues,saves.list().length,atlas.remember&&saves.available);
+          document.title=card.title+' · The Puzzle Machine';
+          return;
+        }
+      }catch{/* Use the standard cover. */}
+      finally{clearTimeout(timeout);}
+    }
+    home(false);
     if(location.search.includes('seed=')&&!shared)el('#error').textContent='That replay link is incomplete.';
   }catch{
     main.innerHTML='<div class="loading">Could not open the game. <button type="button" class="ghost" id="reload">Try again</button></div>';

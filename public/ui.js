@@ -32,12 +32,14 @@ export function poster(place,classic=false){
     <h1>The Puzzle<br><em>Machine</em></h1></div>
     ${classic?'<p class="legacy-label">First edition</p>':choose}</div>`;
 }
+export const headband=saved=>`<header class="headband"><div class="imprint"><span class="bookplate">${icon('key',18)}</span><span>Escape room mysteries</span></div>
+  <nav>${saved?btn('resume',icon('restart',17)+' Resume','ghost'):''}${btn('help',icon('help',17)+' How to play','ghost')}</nav></header>`;
+export const remember=canSave=>canSave?'<label class="remember"><input type="checkbox" name="remember">Remember on this device</label>':'';
 export function cover(shared,saved,venues=[],canSave=false){
   const place=venues.find(v=>v.id===shared?.venue);
   const version=shared?.v||'3';
   return `<div class="front">
-  <header class="headband"><div class="imprint"><span class="bookplate">${icon('key',18)}</span><span>Escape room mysteries</span></div>
-  <nav>${saved?btn('resume',icon('restart',17)+' Resume','ghost'):''}${btn('help',icon('help',17)+' How to play','ghost')}</nav></header>
+  ${headband(saved)}
   <div class="folio"><div id="poster">${poster(place,version==='1')}</div>
   <form id="generator" autocomplete="off">
     <input type="hidden" name="v" value="${version}"><input type="hidden" name="venue" value="${esc(place?.id)}">
@@ -53,7 +55,7 @@ export function cover(shared,saved,venues=[],canSave=false){
     <fieldset><legend>Case length <span id="how-many"></span></legend>${segments('length',lengths,shared?.length||'regular')}</fieldset></div>
     <div class="extra">
       ${btn('code',icon('link',17)+' Replay code','link',`aria-controls="code-box" aria-expanded="${!!shared}"`)}
-      ${canSave?'<label class="remember"><input type="checkbox" name="remember">Remember on this device</label>':''}
+      ${remember(canSave)}
     </div>
     <label id="code-box" class="seed" ${shared?'':'hidden'}>Seed
       <span class="seed-wrap"><input name="seed" spellcheck="false" maxlength="32" pattern="[A-Za-z0-9_\\-]{1,32}" value="${esc(shared?.seed)}" placeholder="Leave blank for a fresh case"></span></label>

@@ -173,3 +173,81 @@ legend{padding:0;font-size:clamp(22px,2.15vw,32px);letter-spacing:-.034em;line-h
   .face strong{overflow-wrap:normal}
 }
 @media(min-width:600px) and (max-width:875px){.vignette svg{max-height:65px}}
+
+/* A shared case opens like the invitation inside a book jacket. */
+.invitation{max-width:1010px}
+.invitation .folio{grid-template-columns:43% minmax(0,1fr)}
+.wordmark{font:555 clamp(48px,5.3vw,63px)/.98 var(--serif);letter-spacing:-.048em;margin-top:.23em}
+#invitation{min-width:0;display:flex;flex-direction:column;padding:32px clamp(32px,4.2vw,54px) 21px;
+ border-radius:4px 24px 24px 4px;background:linear-gradient(90deg,#85602b33,transparent 4%),radial-gradient(ellipse at 70% 10%,#fffcec 0%,#f7ecd3 100%);
+ color:var(--ink);box-shadow:inset 0 0 0 1px #faefd6,inset 0 0 0 7px #94773809}
+.letterhead,.admit,.ticket-actions,.card-name{display:flex;align-items:center;justify-content:space-between;gap:9px}
+.letterhead{border-bottom:1px solid #d5bc8c;padding-bottom:13px}
+.letterhead .eyebrow,.card-name .eyebrow{font-size:11px;line-height:1.4;letter-spacing:.12em;color:#8e411d}
+.sender{font:570 23px/1.16 var(--serif);letter-spacing:-.02em;margin-top:5px}
+.postmark{width:76px;flex:none;display:block;color:#a34d2b;transform:rotate(-12deg)}
+.card-name{justify-content:flex-start;border-bottom:1px solid #d5bc8c;margin-bottom:15px;padding:0 0 13px;gap:13px}
+.card-name .postmark{width:62px}
+.card-name h3{font:580 23px/1.13 var(--serif);letter-spacing:-.024em;margin-top:3px;text-wrap:balance}
+.billing{padding:28px 0 30px;min-height:194px;display:grid;align-content:center;gap:14px}
+.billing h1{font:585 clamp(38px,4.4vw,52px)/1.025 var(--serif);letter-spacing:-.04em;text-wrap:balance}
+.billing p{font:435 19px/1.42 var(--serif);text-wrap:pretty;color:#324742}
+.admit{border-top:1px dashed #ba965a;padding-top:19px;font-size:14px}
+.admit b{font-size:11px;line-height:1.2;font-weight:755;text-transform:uppercase;letter-spacing:.14em;color:#89411f}
+.admit span{font-weight:705}
+.incl{font:500 15px/1.44 var(--body);color:#435750;margin-block:10px 12px;text-wrap:pretty}
+#invitation .remember{gap:9px;margin-bottom:6px;align-self:flex-start}
+#invitation .send-row{margin-top:0}
+.ticket-actions{margin-top:9px}
+.ticket-actions button{min-height:44px;font-size:14px}
+#invitation .error:empty{display:none}
+@media(max-width:875px){
+ .invitation .folio{display:block}
+ .invitation{max-width:584px}
+ .invitation #poster{height:clamp(154px,25svh,230px)}
+ .invitation .masthead{top:50%;transform:translateY(-50%)}
+ .invitation .wordmark{margin-top:0;font-size:clamp(37px,8.5vw,55px)}
+ .invitation .postcard>.vista{width:72%}
+ .invitation .postcard:after{background:linear-gradient(90deg,#0d2a31 28%,#0d2a3160 55%,transparent 81%),linear-gradient(0deg,#0d2a3166,transparent 20%)}
+ #invitation{border-radius:0 0 16px 16px;padding:19px 26px 9px}
+ .letterhead{padding-bottom:12px}
+ .sender{font-size:20px}
+ .letterhead .postmark{width:63px}
+ .billing{min-height:0;padding:22px 0;gap:10px}
+ .billing h1{font-size:clamp(31px,7.9vw,40px)}
+ .billing p{font-size:17px;line-height:1.4}
+ .admit{padding-top:13px}
+ .incl{margin:7px 0 3px;font-size:14px}
+}
+@media(max-width:480px){
+ #invitation{padding:15px 18px 6px}
+ .invitation #poster{height:clamp(128px,24svh,194px)}
+ .invitation .wordmark{font-size:clamp(32px,8.65vw,43px)}
+ .letterhead .postmark{width:55px}
+ .letterhead .eyebrow,.admit b{font-size:10px}
+ .sender{font-size:18px}
+ .billing{padding:18px 0 20px;gap:9px}
+ .billing p{font-size:16px}
+ .ticket-actions .link{font-size:13px}
+}
+@media(max-height:725px) and (max-width:875px){
+ .invitation #poster{height:117px}
+ #invitation{padding:10px 15px 2px}
+ .letterhead .postmark{width:46px}
+ .sender{font-size:17px}
+ .letterhead{padding-bottom:7px}
+ .billing{padding:12px 0}
+ .billing h1{font-size:28px}
+ .billing p{font-size:15px}
+ .admit{padding-top:10px;font-size:13px}
+ .incl{font-size:13px;line-height:1.34}
+ #invitation .remember{margin-bottom:0}
+ .ticket-actions{margin-top:5px}
+}
+@media(min-width:876px) and (max-height:720px){
+ #invitation{padding-block:20px 10px}
+ .billing{padding-block:18px;min-height:146px}
+ .billing h1{font-size:40px}
+ .letterhead .postmark{width:62px}
+ .incl{margin-bottom:4px}
+}

@@ -181,7 +181,8 @@ class Player(Explorer):
         if config['v']!='3':
             q={**config,'kinds':'.'.join(config['kinds'])}
             p.goto(self.url+'/?'+urlencode(q))
-            p.wait_for_selector('.pick')
+            p.wait_for_selector('#invitation .generate')
+            self.check('invitation')
         else:
             for k in config['kinds']:
                 self.press(f'input[value="{k}"]')
@@ -470,7 +471,13 @@ class Player(Explorer):
         assert again['config']['seed']!=cfg['seed'] and not again['inventory'] and again['revision']==0
         assert again['config'].get('venue')==cfg.get('venue')
         self.page.goto(share)
-        shared=self.exchange('.generate','start')
+        expect(self.page.locator('#invitation h1')).to_have_text(self.game['case']['title'])
+        expect(self.page.locator('#invitation .sender')).to_have_text(self.game['case']['venue'])
+        expect(self.page.locator('#invitation .postmark')).to_have_count(1)
+        expect(self.page.locator('#invitation')).not_to_contain_text(cfg['seed'])
+        self.check('invitation')
+        stats['shared invitations']+=1
+        shared=self.exchange('#invitation .generate','start')
         assert shared['story']==self.reading.start
         expect(self.page.locator('.brief .arrival')).to_have_text(self.reading.role)
         replay=shared['game']
