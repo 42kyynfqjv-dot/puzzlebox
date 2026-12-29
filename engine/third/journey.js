@@ -69,8 +69,12 @@ function specials(kind,s,r){
       'Set the views side by side','The windows have changed. The door is new. A little step in front is exactly the same, right down to a chipped corner.']
   ];
   const [id,title,scene,object,shape,trace,action,after]=common.find(row=>row[0]===kind);
-  const text=s.show?appearance(kind,s.show,name):{title,scene,after};
-  return {id,...text,object,shape,trace,action};
+  const job={id,title,scene,object,shape,trace,action,after};
+  if(s.show){
+    Object.assign(job,appearance(kind,s.show,name));
+    if(kind==='miniature')job.object='tiny replica of the '+p;
+  }
+  return job;
 }
 // Each packing has a real capacity. A flat work can travel under boards,
 // a model needs depth, and a loose piece of glass needs a rigid lining.

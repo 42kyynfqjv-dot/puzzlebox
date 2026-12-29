@@ -19,7 +19,7 @@ export function review(w){
   const {piece,occasion,coda,stand}=event;
   if(!s.intro.includes(occasion)||!s.intro.includes(piece)||s.intro.includes(coda)||
       (s.mission&&s.intro.toLowerCase().includes(s.mission.object.toLowerCase())))return false;
-  if(s.story==='miniature'&&s.mission?.object!=='model of the '+piece)return false;
+  if(s.story==='miniature'&&s.mission?.object!=='tiny replica of the '+piece)return false;
   if(s.story==='loan'&&s.intro.includes('display stand for the ')!==stand)return false;
   const loan=stand?'display stand for the '+piece:piece;
   const read=(line,name)=>line.replaceAll('%name',name).replaceAll('%day',occasion)
