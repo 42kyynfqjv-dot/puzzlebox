@@ -23,6 +23,8 @@ Open [the game](http://127.0.0.1:3000/) in a current browser with JavaScript ena
 
 For a radio play on your first shift doing sound effects, try [A Very Short Shower](http://127.0.0.1:3000/?v=3&seed=9055C704B6&venue=radio&kinds=keys.maps.order&level=classic&length=regular). For a short local case, open [What Held Up the Ship](http://127.0.0.1:3000/?v=3&seed=DEW-SALT&kinds=keys.maps.order&level=classic&length=short) or [The Clover Bell](http://127.0.0.1:3000/?v=3&seed=RUSTIC-BAY&kinds=objects.paper.logic&level=classic&length=short) and press **Play this case**. Earlier links keep their original editions. Try [On Loan](http://127.0.0.1:3000/?v=2&seed=9055C704B6&kinds=keys.maps.order&level=classic&length=regular) or [The Little Brass Bird](http://127.0.0.1:3000/?v=1&seed=JUNE&kinds=keys.objects.paper.logic.maps.order&level=classic&length=regular).
 
+For a visit to a favourite place, leave the seed blank and choose a venue. Each address has two local mysteries and a programme of visiting events. A little newspaper cutting closes each visiting story. Try [And Now for the Unveiling](http://127.0.0.1:3000/?v=3&seed=F9AED2095C7-26JL&venue=radio&kinds=keys.maps.order&level=classic&length=regular) or [A Conspiracy of Thanks](http://127.0.0.1:3000/?v=3&seed=A0DDBF52501-V85Y&kinds=keys.maps.order&level=classic&length=regular).
+
 Use touch, a mouse or the keyboard. Tab and Shift+Tab move focus. Space and Enter activate controls. Arrow keys change radio choices. Escape dismisses a dialog. In a room, **M** opens the map, **B** the bag and **J** the journal. Shape descriptions are available on illustrated key and paper puzzles. Motion respects the browser’s reduced-motion setting.
 
 ## Saves and sharing
