@@ -127,6 +127,13 @@ function spot(s,id){
   const {id:alias,name,skin}=face(s,id);
   return {id:alias,name,skin};
 }
+// A split collection ticket is only visible once the last fitting
+// has been opened. Its two halves label the agent and the actual bag.
+function workTicket(job){
+  if(!job?.stub)return {};
+  const {by,bag,mark,record}=job.stub;
+  return {ticket:{by,bag,mark,record}};
+}
 function closeup(s){
   const id=s.focus,p=station(s,id),x=item(s,id);
   const shell=spot(s,id);
@@ -135,6 +142,7 @@ function closeup(s){
   const job=s.world.history.events[s.world.puzzles.indexOf(p)].work;
   if(s.solved.has(id))return {...shell,leaf:true,...(job?{detail:job.opened}:{}),inside:unclaimed(s,p).map(k=>portable(s,item(s,k))),
     ...(p===goal(s)?{sealed:true,...(s.world.config.v!=='1'?{release:closeLabel(s.world.setting),
+        ...workTicket(job),
         ...(s.world.history.cargo?{parcel:s.world.setting.object,wrap:s.world.setting.incident.wrap}:{})}:{})}:{})};
   if(mounted(s,p))return {...shell,board:surface(s,p)};
   return {...shell,detail:job?(job.appearance||desks.get(job.mode).appearance):face(s,id).detail,cut:profile(s,p),

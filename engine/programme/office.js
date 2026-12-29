@@ -101,11 +101,11 @@ const documents=new Set(('pins aperture floret boltbank keytrail lining imprint 
 // trolley cannot physically contain the master file. A pair of torn stubs
 // identifies a separate wallet in the signatory’s care.
 const wallets=[
-  ['canvas satchel','A streak of sealing wax continues from the stub onto the ticket on a canvas satchel.'],
-  ['leather postbag','The ink on a torn ticket runs straight onto the other half tied to a leather postbag.'],
-  ['linen wallet','Two halves of a date stamp meet, one on the slip and one on the tag of a linen wallet.'],
-  ['buff folder','A torn corner completes the ticket on a buff folder, down to the last tooth of paper.'],
-  ['cloth portfolio','Half a round seal is on the chit. The other half is on the tag of a cloth portfolio.']
+  ['canvas satchel','wax','A fleck of red wax on a torn ticket completes the seal on a canvas satchel.'],
+  ['leather postbag','ink','A stroke of ink runs from the torn slip onto its other half, tied to a leather postbag.'],
+  ['linen wallet','date','Two halves of a date stamp meet, one on a ticket stub and one on a linen wallet.'],
+  ['buff folder','edge','A torn corner completes the ticket on a buff folder, down to the last tooth of paper.'],
+  ['cloth portfolio','seal','Half a round seal on a ticket stub fits the other half on a cloth portfolio.']
 ];
 const receive=(j,main)=>{
   if(j.prior)return 'I already had the '+j.document+'.';
@@ -124,8 +124,16 @@ export function countersign(s,h,e,j){
   const incident=s.incident;
   if(!e.i){
     j.caption='Circulation slip';
-    j.endorsement=incident.start+' '+request;
-    j.entry=j.endorsement+' I marked '+subject+' with '+incident.wrap+'.';
+    const wrap={
+      ink:'I laid blotting paper over '+subject+'.',
+      thread:'I tied '+subject+' up again with blue thread.',
+      wax:'I put a paper band round '+subject+'.',
+      mix:'I gave '+subject+' a striped wrapper.',
+      rain:'I wrapped '+subject+' in waxed paper.',
+      gust:'I fastened '+subject+' with a brass clip.'
+    };
+    j.endorsement=incident.start+' '+(wrap[incident.id]||'I marked '+subject+' with '+incident.wrap+'.');
+    j.entry=j.endorsement+' '+request;
     if(e.copies)j.entry+=' '+s.courier+' took '+(e.copies===1?'a copy':'copies')+' for checking.';
     return;
   }
@@ -146,14 +154,13 @@ export function countersign(s,h,e,j){
     j.entry=receipt+' I left '+subject+' '+j.keeping+'. '+incident.end;
     return;
   }
-  const [bag,match]=wallets[(e.minute+e.actor.length)%wallets.length];
-  j.stub={bag,match,by:e.actor,record:e.record};
+  const [bag,mark,match]=wallets[(e.minute+e.actor.length)%wallets.length];
+  j.stub={bag,mark,match,by:e.actor,record:e.record};
   j.keeping='in a '+bag;
-  j.entry=receipt+' At the '+j.fixture+' I kept '+subject+' in my '+bag+'. Half my ticket stayed with the '+e.record+'. '+incident.end;
+  j.entry=receipt+' I kept '+subject+' in my '+bag+' while I worked at the '+j.fixture+'. My half of the ticket stayed with the '+e.record+'. '+incident.end;
 }
 
 export function collect(j,s){
-  if(!j.keeping)return;
   const name=j.document;
   return j.stub?j.stub.match+' Inside is the '+name+'.':
     'Inside, the '+name+' is marked with '+s.incident.wrap+'.';
