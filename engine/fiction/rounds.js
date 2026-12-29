@@ -273,5 +273,5 @@ export function round(w){
   const b=r.pick([...methods[hand],...remarks[key][hand]]);
   const voice=r.pick(speakers)(a,b);
   // Only a longer visit has time for a comment on the occasion.
-  return {voice,extra:'“'+r.pick(occasion[s.story])+'” ~ adds.'};
+  return {voice,extra:'~ adds, “'+r.pick(occasion[s.story])+'”'};
 }

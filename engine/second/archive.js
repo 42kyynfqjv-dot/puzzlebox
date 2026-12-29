@@ -7,7 +7,7 @@ import {time} from '../history.js';
 const join=xs=>xs.length<2?xs[0]:xs.slice(0,-1).join(', ')+' and '+xs.at(-1);
 const release={
   credit:'Sign the dedication',relief:'Return the badge',chain:'Untie the ribbon',circuit:'Light the display',
-  voucher:'Collect the order',loan:'Return the receipt',proof:'Send to print',invitation:'Open the doors'
+  voucher:'Collect the order',loan:'Draw up the receipt',proof:'Send to print',invitation:'Open the doors'
 };
 export const closeLabel=s=>s.mission?.action||release[s.story];
 
@@ -47,7 +47,7 @@ function receipt(s,h){
     case 'proof':return {...form,seal:'Approved',people:[signed(last.actor)],
       explanation:'The proof in the '+last.at+' bears '+last.actor+'’s signature. The printer can set the entry for the '+piece+' now.'};
     case 'loan':return {...form,seal:'Received',people:[signed(last.actor)],
-      explanation:last.actor+' finds the signed agreement in the '+last.at+'. '+s.courier+' takes a receipt back to the lender.'};
+      explanation:last.actor+' finds the signed agreement in the '+last.at+'. '+s.courier+' lays out a fresh receipt.'};
     default:throw Error('No event to close');
   }
 }
@@ -76,10 +76,10 @@ export function completedFile(w){
   let resolved=explanation;
   if(s.story==='loan'&&note){
     const found=delay?'still in the '+note.fixture:taken+' in the '+h.events.at(-1).at;
-    resolved=(delay?'':why)+'The signed agreement was '+found+'. '+s.courier+' takes the lender a receipt.';
+    resolved=(delay?'':why)+'The signed agreement was '+found+'. '+s.courier+' holds the page flat while you copy out the terms.';
   }
   if(delay)resolved=delay+' '+resolved;
-  const returnText=s.story==='loan'&&note?'The lender confirms the loan. '+s.venue.coda:s.returnText;
+  const returnText=s.story==='loan'&&note?'The loan can go ahead. '+s.venue.coda:s.returnText;
   return {headline:s.title,explanation:resolved,returnText,archive:{
     paper,exhibit:s.venue.exhibit,timeline,stamp:time(h.closed),clerk:s.courier
   }};

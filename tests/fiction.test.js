@@ -492,3 +492,21 @@ test('a wrong choice at the light table cannot move the story or surface the end
   assert.deepEqual(act(s,'journal').story,first.story);
   assert(!first.story.coda);
 });
+
+test('a returning visitor has a recognisable reference after an intervening speaker',()=>{
+  for(const role of all)assert.doesNotMatch(role.turn,/^(?:He|She|His|Her|They|Their)\b/,role.id);
+});
+
+test('the Whitebrook receipt stays with the secretary until it can be stamped',()=>{
+  const state=begin(generate({...base,v:'2',venue:undefined}));
+  assert.equal(compose(state.world).call.id,'loan4');
+  replay(view(state),data=>illustrate(state,play(state,data)),(_,response)=>{
+    const game=response.game;
+    if(game?.focus?.sealed)assert.equal(game.focus.release,'Draw up the receipt');
+    if(!game?.ending)return;
+    assert.match(game.ending.explanation,/holds the page flat/);
+    assert.doesNotMatch(game.ending.explanation,/takes the lender|back to the lender/);
+    assert.match(response.story.coda,/before stamping it/);
+  });
+  assert(state.closed);
+});
