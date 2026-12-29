@@ -66,6 +66,9 @@ const parts={
     turn:'A small platform has been built in hope. The chairman has two speeches ready. One begins “Dear friends”, the other “You know who you are”.',
     coda:'Both donors gave you permission. Under expenses you enter the cost of a platform just wide enough for two.'
   },
+  credit6:{
+    coda:'You fit the next donation box with a little shelf. On it you leave a pencil and a stack of envelopes for anyone who’d like to sign.'
+  },
   relief3:{
     arrival:'You’ve brought a repaired pocket watch back from the workshop. Its owner was on duty at the close. Three people have offered to pass it on.',
     coda:'The keeper tries the watch against one ear. You add one request. “Leave the initials. I know the hand.”'

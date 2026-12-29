@@ -38,6 +38,16 @@ function checkFiling(s,e,closing){
   }
   verify(!j.endorsement&&e.master&&j.keeping&&j.opened.includes(s.object)&&
     j.entry.includes(j.fixture)&&j.entry.endsWith(s.incident.end),'incomplete receipt');
+  // Check the scale of the container as well as the name of the file.
+  if(j.mode==='credit')verify(j.keeping.startsWith('under the guest book')&&
+    j.opened.includes('ledger lies under the guest book')&&!/inside the card|in the card/.test(j.entry+' '+j.opened),
+    'a bound ledger cannot fit in a card');
+  if(j.mode==='circuit')verify(j.keeping.includes('first page')&&j.opened.includes('inspection sheet is on the first page'),
+    'missing lamp test');
+  if(j.mode==='chain')verify(j.keeping.includes('under the ribbon')&&j.opened.includes('stack of signatures, still in order'),
+    'misplaced signature stack');
+  if(j.mode==='relief')verify(j.keeping.includes('back pocket')&&j.opened.includes('pocket inside the back cover'),
+    'misplaced duty card');
   if(filing.has(j.mode)){
     verify(!j.stub&&j.vault&&j.keeping.endsWith('the '+j.fixture)&&
       j.entry.includes(j.keeping)&&j.opened.includes(s.incident.wrap),'wrong cabinet');
@@ -61,7 +71,7 @@ function readReceipts(w,c){
     !!config.venue===(match[1]==='F')&&config.v==='3';
   for(const e of h.events){
     const job=e.work;
-    if(!dated||!c){
+    if(!dated||(!c&&e.i===w.goal)){
       verify(!job.collection,'unexpected tear-off');
       continue;
     }

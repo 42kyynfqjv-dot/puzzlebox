@@ -171,14 +171,19 @@ function signing(s,h,e,j){
   return note+stamp;
 }
 
+export function receipts(e){
+  const j=e.work;
+  const slips=j.outbox.length===1?'a return slip':j.outbox.length===2?'a pair of receipts':'a sheaf of receipts';
+  return attachment(j.mode,e.actor,slips)+(j.pass?' A staff pass is clipped on.':'');
+}
+
 export function fileReturn(s,h,e){
   const j=e.work;
   if(!h.cargo)return;
   j.entry=signing(s,h,e,j);
   e.summary.quote=j.entry;
   if(!j.final){
-    const slips=j.outbox.length===1?'a return slip':j.outbox.length===2?'a pair of receipts':'a sheaf of receipts';
-    j.opened=attachment(j.mode,e.actor,slips)+(j.pass?' A staff pass is clipped on.':'');
+    j.opened=receipts(e);
     return;
   }
 

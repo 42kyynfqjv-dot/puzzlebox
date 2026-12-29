@@ -110,7 +110,9 @@ const special={
   missing:'in a wide drawer of the plan chest',
   hooks:'in one of the staff pigeonholes',
   testimony:'in a wallet at the back of the signing book',
-  credit:'inside the card with the dedication',
+  credit:'under the guest book, open at the dedication',
+  circuit:'on the first page of the inspection register',
+  relief:'in the back pocket of the duty register',
   chain:'under the ribbon in the signature book',
   lining:'under the lining of the stores drawers',
   keytrail:'in the bottom section of the locker bank'
@@ -122,14 +124,28 @@ const wallets=[
   ['buff folder','edge','A torn corner completes the ticket on a buff folder, down to the last tooth of paper.'],
   ['cloth portfolio','seal','Half a round seal on a ticket stub fits the other half on a cloth portfolio.']
 ];
-const receive=(j,main)=>{
+const receive=(j,e,h,s)=>{
+  const main=e.master;
   if(j.prior)return 'I already had the '+j.document+'.';
   if(j.inbox.length===2){
     if(main)return 'I checked the '+j.document+' against the '+j.receipts.find(p=>p!==j.document)+'.';
     const [a,b]=j.receipts;
     return (a===b?'Both copies agree.':'I compared the '+a+' with the '+b+'.')+' I signed a comparison slip.';
   }
-  return 'I initialled the '+j.document+'.';
+  const file='the '+j.document+(j.document==='lighting inspection'?' sheet':'');
+  if(j.final)return 'I signed for '+file+'.';
+  const date=h.events[0].minute;
+  const log=[
+    'I initialled '+file+'.',
+    'My signature on '+file+' is in '+e.ink+' ink.',
+    'I signed '+file+' before handing it back to '+s.courier+'.',
+    'I put my initials on '+file+' and circled them.',
+    'I signed in the margin of '+file+'.',
+    'There wasn’t much space on '+file+'. I signed sideways.',
+    'I signed '+file+' and put the time beside my name.',
+    s.courier+' waited while I added my name to '+file+'.'
+  ];
+  return log[(date+e.i)%log.length];
 };
 
 export function countersign(s,h,e,j){
@@ -152,7 +168,7 @@ export function countersign(s,h,e,j){
     if(e.copies)j.entry+=' '+s.courier+' took '+(e.copies===1?'a copy':'copies')+' for checking.';
     return;
   }
-  const receipt=receive(j,e.master);
+  const receipt=receive(j,e,h,s);
   if(!j.final){
     // A check may precede another branch in play. None of these lines
     // requires the player to have met another character or read a list.
@@ -167,7 +183,9 @@ export function countersign(s,h,e,j){
   j.vault=inside;
   if(inside){
     j.keeping=special[j.mode]||'in the '+j.fixture;
-    const action=j.mode==='missing'||j.mode==='sight'?'I kept it flat ':j.mode==='chain'?'I left the sheets in order ':'I put it away ';
+    const action=j.mode==='missing'||j.mode==='sight'?'I kept it flat ':j.mode==='chain'?'I left the sheets in order ':
+      j.mode==='credit'?'I left the ledger ':j.mode==='circuit'?'I filed the test sheet ':
+      j.mode==='relief'?'I slipped the card ':j.inbox.length>1?'I put the original away ':'I put it away ';
     j.entry=receipt+' '+action+j.keeping+'. '+incident.end;
     return;
   }
@@ -178,6 +196,28 @@ export function countersign(s,h,e,j){
     'I signed for '+subject+' and kept it in my '+bag+'.':
     receipt+' The original went in my '+bag+'.';
   j.entry=body+' '+fastening(j,e.record)+' '+incident.end;
+}
+
+// A card can mark a page, but it cannot hold an entire bound ledger.
+// The working register, its loose sheets and the wrapper are separate.
+const desks={
+  credit:'The thank-you card marks the page for the dedication. The subscription ledger lies under the guest book.',
+  circuit:'The lamp tray lifts to reveal the inspection register. The lighting inspection sheet is on the first page.',
+  relief:'The duty register has a pocket inside the back cover. The duty card slides out.',
+  chain:'The signature book opens at the ribbon. Beneath it lies the stack of signatures, still in order.'
+};
+const marks={
+  ink:'The last entry is still covered with blotting paper.',
+  thread:'The pages are held together with blue thread.',
+  wax:'The cover is fastened with a paper band.',
+  mix:'One cover has a striped wrapper.',
+  rain:'The outer layer of waxed paper is still a little damp.',
+  gust:'The corners are held together with a brass clip.'
+};
+export function openFile(j,s,otherwise){
+  if(j.mode!==s.story||!Object.hasOwn(desks,j.mode))return otherwise;
+  const seal=marks[s.incident.id]||'There’s '+s.incident.wrap+' on the cover.';
+  return desks[j.mode]+' '+seal;
 }
 
 export function collect(j,s){

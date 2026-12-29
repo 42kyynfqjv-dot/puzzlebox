@@ -3,8 +3,8 @@
 // None of these entries may refer to the future contents of the fitting.
 import {assignStation,recovery,sources as custodyFiles} from '../third/dispatch.js';
 import {counter,bays} from '../third/service.js';
-import {countersign,collect} from '../programme/office.js';
-import {fileReturn} from '../programme/returns.js';
+import {countersign,collect,openFile} from '../programme/office.js';
+import {fileReturn,receipts} from '../programme/returns.js';
 import {returnVisit} from '../third/deal.js';
 
 const shop=`
@@ -314,6 +314,7 @@ export function returnSlips(w){
       job.outbox.length>1?e.actor+' kept the returns together.':
       job.vault?e.actor+' left a folded return inside.':'A folded receipt is attached to '+e.actor+'’s entry.';
     job.opened=open+' '+closing;
+    if(s.show&&!s.mission)job.opened=job.final?openFile(job,s,job.opened):receipts(e);
     if(h.cargo&&returnVisit(w.config)){
       // Changing the words upstream of the paper cutter would reroll the
       // scraps and change later props on a rollback. Keep each seam, letter
