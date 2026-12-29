@@ -73,7 +73,7 @@ test('every commission includes the player and keeps its own turning point and a
   assert.deepEqual(new Set(business.keys()),new Set(['borrowed','delivery','keepsake','replica',...scenes.keys()]));
   const conversations=[...company.values(),...local.values(),...business.values()].flat();
   for(const part of ['start','finish']){
-    assert.equal(new Set(conversations.map(c=>c[part])).size,188);
+    assert.equal(new Set(conversations.map(c=>c[part])).size,288);
     for(const t of conversations){
       const line=speak(t[part],'Sam');
       assert.doesNotMatch(line,/[~%]|  /);

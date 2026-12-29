@@ -18,7 +18,7 @@ The sources in `engine/fiction/` contain original, finite building blocks. A sin
 | Earlier roles | 36 | Eighteen first-edition deliveries and three other sets of six roles |
 | Recurring public scenes | 64 | Four ways of presenting each shared occasion. The cast and exhibit agree with the underlying case |
 | Rehearsal scenes | 10 | A short independent account for each performing-arts venue |
-| Paired conversations | 188 | One per venue, 40 tied to a kind of business and 48 tied to an interest |
+| Paired conversations | 288 | Two per venue, 40 tied to a kind of business and 48 tied to an interest |
 | Handover accounts | 116 | 36 accounts of what travelled and 80 specific to both an incident and its method of transport |
 | Staff business | 64 | Eight remarks per kind of business, grounded in the public problem |
 | Details of ordinary objects | 248 | Two per venue and 48 for everyday objects, shown on inspection |
@@ -43,6 +43,12 @@ The first four rows give 476 personal stories across all editions. Only a subset
 7. A shared link starts with a short premise and the address. Its cover uses a drawing of the building and a postmark. Opening the cover tells the player why they came. A seal, clip or ribbon describes the parcel until it is opened. Only then are the name, first impression and one small printing plate sent to the browser. A repair part appears face up. A picture that could give away the resolution waits for the last gesture. The saved state is complete from the moment of unwrapping. Reopening it goes straight to the ending.
 
 This is deterministic composition. No language model, remote call, user profiling or in-browser download of the script library is involved. The script uses its own random streams. Prose can improve across releases without changing a seed’s edition, objects, inputs or solution. A remembered game rebuilds its book from the existing solved-object order. There is no checkpoint migration.
+
+## Conversation rotation
+
+New automatic third-edition seeds use serials 3,900–7,799 in the last three base-36 characters. The place and rule selectors still read the counter modulo 3,900. The first band keeps the original conversation choices for older shared links and saves. A manually entered seed outside these automatic programmes retains the original draws.
+
+In the new band, a pinned address has two local conversations over thirteen rolls, with visiting scenes in between. The opening and response always travel together. The rotation separates repeated dialogue across consecutive rolls without keeping a record of previous games. Short cases can leave these exchanges out. Re-entering the same code deliberately replays a story.
 
 ## Editing safely
 

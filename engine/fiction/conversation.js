@@ -1,5 +1,6 @@
 import {company} from './company.js';
 import {random} from '../random.js';
+import {rotation,rotating} from '../third/deal.js';
 
 // A particular place, a particular public occasion or the personal
 // interests of this visitor. Never mix a question with an unrelated reply.
@@ -117,7 +118,107 @@ lido|~ whistles once. On the far side of the pool a row of small wet heads turns
 lanterns|“See that patch of colour?” ~ points to a red square of light sliding across the floor. A child has been chasing it from one end to the other.|A cloud passes. The square disappears. ~ helps the child stand exactly where it will come back. When the sun returns, a pair of white shoes turns scarlet.
 pony|~ is plaiting a pony’s mane. “This one likes to keep an eye on proceedings.” A large brown eye comes round to check on the latest plait.|The final ribbon goes in. The pony very gently puts a nose among the ribbons on the bench. ~ gets out another colour.
 fair|~ has an enormous cabbage under one arm. There’s a very small label on the stem. “I came second. Wait till you see the winner.”|The winner goes by in a wheelbarrow, followed by a little girl in a green dress. ~ puts the cabbage down to applaud.
-`,1);
+rail|~ has a pair of gloves spread out on the seat. “Try getting those on,” says ~. Both of them are for the left hand.|A passenger comes hurrying back with two right gloves. After a little trading, both pairs fit.
+tram|~ watches a bag of warm rolls go uphill with the driver. “The baker’s son lives at the top. He and his father have breakfast together every day.”|On the next car down comes a pot of fresh coffee for the baker. “They’ve been trying to get a piece of toast down here hot for years,” says ~.
+viaduct|~ waits for the train to pass overhead before speaking. “I learnt the names of all the arches here when I was small.”|The names turn out to belong to an entire class at the village school. ~ had the one with a tree growing out of it.
+coach|~ shows you a little cushion fixed just below the driver’s seat. “There used to be room for two up there until last spring.”|A small terrier trots out, climbs the steps and settles on the cushion. ~ offers it the morning paper.
+airfield|~ is watching a child fly a tiny paper plane. “She sends one up every day with a question for the pilots.”|The plane comes sailing back. ~ reads the question aloud. “Are the clouds wet?” Just below it a pilot has left a damp thumbprint.
+depot|~ is trying out the new seats on the tram. “The upholsterer asked me to tell him if I thought they were soft enough.”|The upholsterer has come for an answer. You both wait a moment for ~ to wake up.
+turnpike|A driver pays the toll in very small coins. “At the fair he sells a look through a telescope,” ~ explains.|The telescope comes out of the cart. ~ asks to look through the wrong end. “I want to see what the queue looked like half an hour ago.”
+cycle|~ knows the boy who delivers flowers by bicycle. “His sister built a little rack to hold the vases upright.”|The boy leans his bicycle against the wall. One tall daisy keeps nodding long after everything else has come to a stop.
+bus|~ is carrying a biscuit tin full of buttons. “The conductors find a surprising number on the stairs.”|A lady in a coat with a single green button comes to see ~. She’d like five more. By good luck she has a choice of two shades.
+airmail|~ is watching a little girl post a letter to herself. “She’s visiting her aunt for a week. She wants to send herself a welcome home.”|The girl comes back with another letter. ~ lends her a stamp. “That one’s a thank you. She likes to get those out of the way.”
+port|“There’s a very good dance band on the island,” says ~. “You can hear them from here on a still night.”|~ taps out a quickstep. “At high water the last boat leaves just as they play this. It’s a very popular tune with people running down the pier.”
+beacon|~ points to a ring worn in the paint on the window ledge. “That’s where the keeper stands his mug on foggy days.”|The keeper comes in with a steaming mug. You watch the base settle exactly into its ring. ~ gives a little nod.
+rowing|~ is practising a cheer under one breath. “It has to last exactly as long as the boats are in sight.”|The crews sweep past. ~ has just enough breath left to say, “They’re getting quicker.”
+canal|A boy on the towpath is keeping pace with a boat. ~ says they’ve been comparing stories since the last bend.|The water in the lock rises. The storyteller on the boat has to lean further and further over to finish the tale.
+baths|~ has a little book of the different ways people try the water. “There’s the toe, the elbow and the very cautious end of a walking stick.”|From beyond the tiles comes a tremendous splash. ~ opens the book again. “The running start.”
+dock|~ is writing a name for a boat on the back of a hand. “The owner has promised to call it after both his daughters.”|“Rose and Mary,” says ~, holding out the hand. “The girls have agreed. His wife thinks it sounds like a herb.”
+salt|~ offers you a slice of apple and shows you how the workers wrap theirs in two cloths before they come out to the pans.|A grain of salt crunches under your teeth. ~ folds the cloths away. “My first week I used three. It gets there just the same.”
+sail|“Every sail gets a little of this floor,” says ~. The boards are covered in pale chalk dust.|A sail is hoisted outside. For a moment the outline of a boot shows against the sun. ~ looks at the sole of a shoe.
+tides|~ shows you a postcard of the shore sent from a long way inland. A visitor has neatly drawn in the sea.|“They bought it at low water,” says ~. “Their little boy wanted his grandmother to know where he’d been swimming.”
+knots|~ produces a handkerchief with knots in three corners. “There’s only one thing I have to remember today.”|“What are the other two for?” you ask. ~ gives one of the knots a tug. “Practice.”
+theatre|~ is waiting for an old friend to finish work. “He’s the front half of the pantomime horse. He has to stay until the other fellow’s ready.”|A pair of enormous brown ears appears in the doorway. ~ waves to the horse. Two separate voices ask for tea.
+cinema|“My uncle once brought me here to see his first film appearance,” says ~. “He was in a crowd at a railway station.”|“Did you spot him?” ~ smiles. “Eventually. We went every afternoon for a week. His hat was famous in our street.”
+bandstand|~ is turning out the pockets of a band jacket. A bus ticket, a boiled sweet and a small photograph of a donkey come out.|The tuba player comes for the jacket and asks about the photograph. “My first audience,” she tells ~. “And still the loudest.”
+puppet|~ has a tiny pair of spectacles balanced on the end of a pencil. “The professor keeps losing them during his lecture.”|The puppeteer shows ~ how the professor bows. Off go the spectacles, straight into a thimble placed there for the purpose.
+dance|~ has been invited to a dance by somebody who lives by the station. “I’ve been practising with the kitchen broom.”|“How did it go?” ~ looks pleased. “By Sunday the floor was spotless.”
+opera|A singer comes by in the robes of a queen, carrying two loaves of bread. ~ makes a very low bow.|“Your Majesty,” ~ calls after her. “You’ve dropped your change.” The queen gathers up her train and comes jingling back.
+radio|A man in a felt hat asks ~ to listen to two different sighs. One is long and weary. The other barely stirs the brim.|“Which did you prefer?” you ask. “The second,” says ~. “He’s just missed his bus. In the first one he’d missed his ship.”
+circus|~ is rinsing a large red nose in a teacup. “The youngest clown has grown. We’re trying to stretch it a little.”|The clown comes to try it on. A tremendous sneeze sends the nose rolling back across the table to ~.
+recital|A beginner plays a careful little scale. ~ listens all the way to the top. “My sister learnt that one on the stairs.”|“She sang a note on every step,” ~ explains. “Coming down was fine. Going up she ran out of voice at the landing.”
+shadow|“Our smallest player has the biggest part,” says ~. A child comes by holding a little paper crown.|The child steps back towards the lamp. A vast crowned head fills the cloth. ~ ducks as the tip of the crown brushes the ceiling.
+garden|~ is trying to describe the smell inside the glasshouse to a friend in a letter. So far the page says “Warm”.|Somebody has given ~ a leaf of lemon verbena. The page goes into an envelope with the leaf folded inside it.
+apiary|~ counts the colours on the bees’ legs as they land. “That one’s been in the poppies. Look at those little black trousers.”|Another forager touches down in bright yellow. “And there,” says ~, “is someone who’s been down to the dandelions.”
+orchard|A little boy wants ~ to tell him which tree grows the apples that go inside pies.|The cook sets two little pies on the sill. ~ calls the boy over. “I think we’ll have to work backwards.”
+tea|~ shows you a cup with a little china face inside. Only the top of its head is visible above the tea.|“We used to race to the nose when we were small,” says ~. “My brother always won. He liked his tea cold.”
+roses|“If you had to post a smell, how would you do it?” ~ is holding a letter from a gardener who lives a week’s journey away.|A rose petal has left a pink oval on the page. ~ folds the letter up. “It gets a little fainter every time I read it.”
+arboretum|~ stands with both arms round a tree. “I’ve been measuring this one for years. When I started I could touch my elbows.”|~ lets go of the trunk. “I thought I was keeping up until I turned fifteen.”
+plots|A gardener sets an empty basket down beside ~. “Whatever you do,” ~ whispers, “keep quiet about courgettes.”|You hear somebody at the door say, “I quite like courgettes.” ~ gets up to help carry the basket.
+lily|~ is sketching a lily bud. “It was half this size on Monday. I thought I’d have a week to finish.”|A new white petal unfolds while you watch. ~ takes out a second sheet. “I shall call the first one Monday.”
+seed|~ has just opened a letter from a customer who grew a very fine sunflower. A piece of string trails out onto the floor.|“That’s how tall it got.” ~ carries one end across the room. The other end is still coming out of the envelope.
+blooms|~ is putting together a posy for a child who spent the morning going round the market asking the names of flowers.|The child comes back and names every flower in the bunch. ~ has to ask for the last one again, a little more slowly.
+press|~ is reading the headline on a proof held upside down. “A printer taught me to do it. There was very little room round his desk.”|You turn the proof round as a courtesy. ~ absent-mindedly turns it back.
+pottery|~ offers to introduce you to the person who puts the ears on the jugs. “We used to give them noses as well.”|The handle maker brings out an old jug. ~ tips it over a basin. A thin stream comes straight out of its nose.
+loom|“I sewed a pocket with my first piece of cloth,” says ~. “It’s had quite a career.”|~ tells you about three jackets, a school bag and a cushion. The pocket is now on its second apron.
+glass|~ holds a pair of little glass strawberries up to the light. “The apprentice makes them while he’s learning to get the red just right.”|The apprentice comes in with a handful of yellow ones. “Gooseberries,” ~ says, by way of encouragement.
+clock|~ points to a small clock that gives a little cough before it strikes. “The clockmaker says he can put that right.”|“Will you let him?” ~ listens to the quiet clearing of the clock’s throat. “I’d miss it terribly.”
+mill|~ has been asked to make a sheet of paper the colour of a wedding dress. “I asked the bride to send me a sample.”|From a little envelope ~ takes a white thread wrapped round a card. “I’ve been trying to tell which is whiter.”
+violin|A young player is choosing a name for a violin. ~ offers a few suggestions. The player tucks it under one ear and listens.|“Agnes,” the player announces. ~ looks surprised. “That was the one I whispered.”
+tin|~ sets a little tin bus on the table. A row of painted faces looks out of the windows, all wearing the same expression.|The bus rolls to a stop. ~ opens the roof to show you the same faces painted on the inside. From here they’re all smiling.
+lace|A lace maker has named a pattern after ~. “I once got the thread round my cuff and carried half her work across the room.”|The lace maker holds it up to the light. A long loop stretches out from a very tidy row. “That’s me,” says ~.
+stone|~ offers you a pebble with a fleck of silver in it. “I spent a whole summer looking for one like that when I was little.”|“Where did you find it?” ~ points at the gravel outside the door. “As soon as I stopped looking.”
+hotel|A guest asks ~ whether there’s a room from which you can hear the sea. “She’s come all the way from the middle of the country.”|The guest comes back beaming. “She’s got the sound she wanted,” says ~. “Now she’d like to know how you turn it off at bedtime.”
+spa|~ has a cup of spring water in one hand and a cup of ordinary water in the other. “I can tell them apart with my eyes shut.”|You offer to hold the cups while ~ tries. “Oh dear. I usually go by the weight of the handles.”
+bread|A neat row of small floury fingerprints stretches across the counter. ~ holds up a finger for comparison. “My nephew’s here.”|A small voice asks if anyone needs help with the buns. ~ hands over a brush and a bowl of glaze. The prints continue in gold.
+lodge|~ is standing a pair of wet mittens beside the stove. They’re so different in size that you look twice.|“I helped a little boy make a snowman,” ~ explains. “He must be wondering what’s happened to his other mitten.”
+picnic|~ finds a tiny paper sun tucked in a picnic basket. There’s a new one in the bottom of every basket that goes out.|“The cook makes them,” ~ says. “She promised everyone a sunny day when they booked.”
+cocoa|~ has a box of chocolates with a blank space in the middle. “I asked them to save room for a message.”|The confectioner places a little chocolate square in the gap. In fine white writing it says “You may start.”
+cafe|A regular is attempting to draw the room on the back of the bill. ~ has been asked to sit still until the tea arrives.|You look over the artist’s shoulder. Two empty cups are beautifully drawn. There’s an excellent likeness of the back of a head. ~ looks it over. “I’d often wondered.”
+dairy|“Visitors always ask for the names of the cows,” says ~. “I’ve been learning them in order of height.”|A worker brings in a photograph of a newborn calf. ~ adds another name in tiny writing at the foot of the list.
+inn|~ has a pocketful of leaflets about a country walk. “I took it yesterday. The last paragraph was the best part.”|You read the last paragraph. Across the road from a splendid old apple tree is an inn serving hot buttered toast. ~ offers you a slice.
+diner|The cook has asked ~ for a word that rhymes with stew. Today’s specials are going up on the board in verse.|~ reads the finished verse twice. “I see we’re having pie.”
+library|~ brings you a book with a flower pressed between the pages. “The librarian knows exactly who put this here.”|The librarian did, on the day they planted the cherry tree. She looks out at the branches, now in full bloom. “There’s the rest of them.”
+mineral|A child asks ~ which stone would make the best present for a giant. ~ has a long look round.|“This one.” ~ points to the smallest crystal in the cabinet. “It would be a lovely surprise if he could find it.”
+toys|~ knows a tune you can play on the little toy piano. “It only needs three keys. Two if you sing the high note.”|Three children gather for the performance. ~ takes the low notes. The high one is very well attended.
+photo|An old photograph of a crowd has attracted a crowd of its own. ~ stands on tiptoe to see what everybody’s looking at.|“There’s a boy in the old picture trying to see over the others,” says ~. “Same height as me.”
+gallery|A visitor asks ~ if the artist who painted the summer landscape lived a long way from here.|“Two streets over,” ~ says. “That little house on the hill? I buy my newspaper there.”
+records|~ is looking for a recording of the village choir. “My grandfather was there. He was too shy to sing.”|You ask how anyone could tell he was there. “You can hear him turning the pages,” says ~. “He liked everyone to be quite sure it was time.”
+maps|“When I was little I thought we lived on a fold,” ~ says, smoothing a map out on the table.|“I looked for that fold for years. I was halfway through school when I realised Mother meant the paper.”
+fashion|~ has been asked to find out how a visitor’s grandmother kept her hat on during a windy day at the races.|An old snapshot supplies the answer. ~ points to a little girl standing on a chair, both hands firmly on the brim.
+fossil|~ is listening to a boy explain how long it takes to make a fossil. He’s been at it for several minutes.|“Very clear,” says ~, as the boy stops for breath. “I feel as though I’ve been there the whole time.”
+stamps|A collector has brought ~ an envelope with no room for an address. Every inch is covered in little portraits of the king.|“How did it get here?” you ask. “He walked,” says ~. The collector waves from the door.
+stars|“My first night here I asked if I could look at my own star,” says ~. “I’d found it from my bedroom window.”|“Did you?” ~ nods. “Four moons of my own as well. I’d been watching Jupiter.”
+weather|~ is trying to remember the finest day last summer. The observer has offered to look up the hours of sunshine.|“We’ve found it,” ~ reports. “Rain until six. Then my sister came home.”
+birds|~ lifts a finger as a complicated whistle rises from the reeds. You both wait for a reply.|The same whistle comes from the path. ~ grins. “I thought so. Two little boys from the village have been practising all week.”
+ice|~ sets a little jar on the window ledge and makes a small mark at the top of the snow packed inside it.|A spoonful of water sits at the bottom of the jar. “That,” says ~, “is why it takes so long to make tea up here.”
+survey|~ knows the length of a hundred paces to the inch. “My brother and I measured the road to school that way.”|The journey home always came out shorter. ~ takes a few steps to show you how the walk became a run.
+prism|~ has a pocket full of coloured glass. Through one piece the sky goes nearly white. Through another the roof turns black.|You get a square of blue glass. ~ holds up a yellow one. In the patch where the two overlap, the white wall turns green.
+whales|A little girl has asked ~ if the whales can hear us as well as we can hear them.|She’s decided to give them the benefit of the doubt. ~ points out a small figure at the end of the pier, waving politely into the water.
+dish|~ hands you a pencil and asks you to write down what you think static sounds like. “The staff are collecting descriptions.”|So far there’s an egg frying, a silk skirt, a wasp at a window and, in very small writing, “my brother eating toast”.
+wings|~ is holding a slice of orange perfectly still. “I’ve been standing here since that butterfly landed.”|At last the butterfly takes off. ~ stretches a cramped hand. For a moment the orange is all yours. Then the butterfly brings a friend.
+time|~ tells you that people come here from all over town to set their watches. “Except the baker. He leaves his ten minutes fast.”|“For the bread?” you ask. “For his brother,” says ~. “They meet for lunch. His brother’s always early.”
+auction|~ is fond of the way the auctioneer describes old chairs. “He makes you feel as though you ought to be introduced.”|The chair is sold. The new owner takes it by the arm. ~ steps aside to let the pair go by.
+fish|A fishmonger holds up seven fingers. ~ holds up five. The fishmonger shakes his head and repeats the seven, very slowly.|“Quite a price,” you say. “We’re counting his grandchildren,” ~ says. “I seem to have missed a pair of twins.”
+books|~ opens a new atlas to the page about the Pacific. A vast expanse of blue holds a single little dot.|“I have a cousin on that island,” ~ tells you. “She keeps asking when I’m coming round for tea.”
+spice|~ is trying to guess which spice has found its way into the market cook’s biscuits today. “It’s on the tip of my tongue.”|The cook comes over with a second plate. “Another little clue?” ~ takes two, for the sake of certainty.
+hats|A lady tries on a hat with an exceptionally wide brim. ~ is asked to stand at a distance and say what it looks like.|“A very fine hat,” ~ calls. A small voice underneath asks if anyone can see the lady.
+umbrellas|~ is sewing a bright yellow button onto an umbrella strap. “My father walks home from the club with a different umbrella every week.”|There’s a knock. A man in a damp coat holds out another umbrella with a bright yellow button. ~ sighs. “My uncle.”
+music|~ asks the piano tuner how he likes to spend a free evening. “I bet you anything he goes dancing,” ~ whispers.|The piano tuner thinks it over. “Fishing,” he says. “Somewhere you can’t hear the church clock.”
+exchange|A tea buyer takes a very noisy sip from a spoon. ~ has a go with a little cold water.|“I did that at home once,” ~ says, putting down the spoon. “I was sent away from the table before I could explain it was a profession.”
+indigo|~ has been sent to match a scrap of blue cloth that spent twenty years in a sunny window.|The dyer turns the hem inside out. ~ has to start again, several stalls further down the row.
+pens|~ shows you the first word a small customer wrote with a new pen. In very careful letters it says “Elephant”.|“Why elephant?” The boy comes back with a little drawing in the margin. ~ holds it up. “He wanted to see how far the ink would go.”
+hall|The town clerk and ~ are putting chairs out for a meeting. Everyone has asked for a seat near the door.|You come back to find the chairs arranged in a long narrow horseshoe. ~ is looking thoughtfully at a second door.
+chess|Two old friends set out their pieces. “They’ve played together every Tuesday for thirty years,” says ~.|A coin goes up in the air. “To see who plays white?” you ask. “To see who goes for the cakes,” says ~.
+rink|Two skaters coast past in perfect step. ~ has been watching them all morning. “You can tell when they’re about to turn.”|You watch. Their heads come round, then their shoulders. On the other side of the glass ~ does exactly the same.
+cricket|~ is mending a little paper flag in the club colours. “The lady who made it has been to every home match in forty years.”|A cheer goes up. The lady comes to collect the flag. ~ shows you exactly where it will need mending again.
+parcel|~ tells you about a postman who could recognise an address by the handwriting of the sender.|“His best customer sent a postcard every Friday for eleven years,” says ~. “Always to the same house. Always to the postman.”
+carriage|~ is buffing a brass hub until you can see your face in it. “The coachman likes to check his tie before he sets off.”|The coachman leans down to take a look. You see a very small upside-down smile. ~ puts the cloth away.
+lido|A swimmer is practising the breaststroke standing up. ~ says he’s been teaching a friend at the other end of the pool.|You spot a second pair of arms moving in time. ~ counts six more pairs. “There’ll be quite a class by teatime.”
+lanterns|~ is helping a little girl cut out paper stars. “She wants to carry the whole sky home in one hand.”|She comes back with a lantern full of stars. ~ asks if she’s got room for the moon. Up goes the other hand.
+pony|~ holds out a hat with a very crooked brim. “I left it hanging on the fence for less than a minute.”|A small grey pony pricks up both ears. ~ puts the hat on. “It suits me better, don’t you think?”
+fair|A boy at the fair has asked ~ to look after a gold paper crown while he goes on the roundabout.|The boy comes back carrying a second crown. He studies the two for a moment. ~ is going to have to wear one.
+`,2);
 
 export const business=exchanges(`
 camera|~ has been asked to stand at the end of the row. “Do you suppose it matters which end? I’ve got a very good left ear.”|The row shuffles round to make room. ~ gives you a magnificent profile. The photographer asks for just a little more of the other ear.
@@ -162,10 +263,36 @@ keepsake|~ asks what you’d save from an ordinary day. You give it some thought
 keepsake|“I once put a letter to my future self in a winter coat,” ~ says. “First really cold day I’d have a letter waiting.”|You ask what it said. “Remember your gloves.” ~ holds up two hands. “I’d like to have that letter back.”
 `,2);
 
+// The first 3,900 numbers in the automatic seed format retain their
+// original conversation. The next band names a new programme. Both
+// bands share the same place, episode and rule counter modulo 3,900.
+// No history is stored. A guest opening a shared link gets the same pair.
+function repertory(c,site,work,theme){
+  if(c.v!=='3'||!rotating(c))return;
+  const serial=parseInt(c.seed.slice(-3),36);
+  if(serial<3900||serial>=7800)return;
+  const {fixed,turn,deck}=rotation(c.seed);
+  const day=(turn+101*parseInt(deck,36))%3900;
+
+  // Leave room for other characters between two visits from the local
+  // cast. A visitor staying at one address hears each local pair just
+  // once per thirteen rolls. Each job has two different exchanges.
+  const house=day%13;
+  if(house===1||house===10||(!fixed&&!c.venue&&(house===4||house===7)))
+    return site[house===1||house===7?0:1];
+  if(work&&(day%5===0||day%5===2))return work[day%5===0?0:1];
+
+  // Each of the eight personal interests has six scenes. Skip one
+  // slot every tenth day so a return after twelve has a different voice.
+  return company.get(theme)[(day+Math.floor(day/10))%6];
+}
+
 export function conversation(w,call){
   const {setting:s,config:c}=w;
   const job=c.v==='1'&&s.story==='loan'?'borrowed':s.story;
   const work=business.get(job),site=c.v!=='1'&&local.get(s.venue.id);
+  const pair=repertory(c,site,work,call.theme);
+  if(pair)return pair;
   // A casting draw must not narrow the range of conversations. Use a
   // separate stream even for typed seeds where casting used one draw.
   const r=random('dialogue/'+c.v+'/'+s.venue.id+'/'+c.seed+'/'+s.story+'/'+call.id);

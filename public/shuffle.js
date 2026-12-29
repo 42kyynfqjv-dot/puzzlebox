@@ -18,7 +18,9 @@ export function nextRoll(fixed=false,env=globalThis){
   }
   const serial=x=>x.toString(36).padStart(3,'0').toUpperCase();
   const fresh=[...raw.slice(3)].map(x=>x.toString(16).padStart(2,'0')).join('').toUpperCase();
-  const seed=(fixed?'F':'A')+fresh+'-'+shuffle+serial(step);
+  // The second serial band opts fresh games into the expanded dialogue.
+  // A saved seed in the original band still selects its original pair.
+  const seed=(fixed?'F':'A')+fresh+'-'+shuffle+serial(step+width);
   fallback=shuffle+serial((step+1)%width);
   try{env.localStorage.setItem(memoryKey,fallback);}catch{}
   return seed;
