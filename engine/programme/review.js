@@ -1,3 +1,4 @@
+import {names} from '../catalog.js';
 import {episode} from '../third/deal.js';
 import {diary} from './index.js';
 import {stops} from './itinerary.js';
@@ -59,5 +60,8 @@ export function review(w){
   const loan=stand?'display stand for the '+piece:piece;
   const read=(line,name)=>line.replaceAll('%name',name).replaceAll('%day',occasion)
     .replaceAll('%piece',piece).replaceAll('%loan',loan);
-  return s.people.some(({name})=>read(printed.scene,name)===s.intro&&read(printed.after,name)===s.returnText);
+  const agrees=name=>read(printed.scene,name)===s.intro&&read(printed.after,name)===s.returnText;
+  if(s.story!=='medal')return agrees('');
+  const working=new Set([s.courier,...s.people.map(p=>p.name),...h.events.map(e=>e.actor)]);
+  return names.some(name=>!working.has(name)&&agrees(name));
 }

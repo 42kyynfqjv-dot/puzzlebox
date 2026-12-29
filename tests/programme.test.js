@@ -171,6 +171,36 @@ test('the public invitation, opening, receipt, cutting and reread agree without 
   }
   assert(played.size>=12,JSON.stringify([...played]));assert.equal(seen.size,5);
 });
+test('the surprise recipient never sends, carries or signs for the gift',()=>{
+  // This particular illustrator used to watch June process her own surprise.
+  const first='F273769E077-97FY';
+  const repeats=Array.from({length:120},(_,i)=>seed(7800+i)).filter(seed=>episode({seed})==='medal');
+  const people=new Set(),slots=new Set();
+  for(const code of [first,...repeats]){
+    const w=generate({...base,seed:code});
+    const {setting:s,history:h}=w;
+    const shape=card('medal',s.show.slot).scene;
+    const prefix=shape.split('%name')[0].replace('%day',s.show.occasion).replace('%piece',s.show.piece);
+    const recipient=s.intro.slice(prefix.length).split(/[ ,]/)[0];
+    assert.equal(s.story,'medal');
+    people.add(recipient);
+    slots.add(s.show.slot);
+    assert(recipient&&s.returnText.includes(recipient));
+    assert(!s.people.some(p=>p.name===recipient));
+    assert.notEqual(recipient,s.courier);
+    for(const record of h.events)assert.notEqual(recipient,record.actor);
+    for(const replacement of [h.events[0].actor,s.courier,'A Stranger']){
+      const q=structuredClone(w),t=q.setting;
+      const {scene,after}=appearance(t.story,t.show,replacement);
+      t.intro=t.mission.scene=scene;
+      t.returnText=t.mission.after=q.history.ending.returnText=after;
+      assert(!review(q),replacement);
+      assert.throws(()=>validate(q),/programme/);
+    }
+  }
+  assert.equal(slots.size,5);
+  assert(people.size>1);
+});
 test('programme review rejects a cross-site import, forged plinth, coda, omitted show and mistaken guest',()=>{
   const w=generate({...base,seed:Array.from({length:12},(_,i)=>seed(i+7800)).find(seed=>episode({seed})==='medal')});
   const cfg={...base,seed:seed(1)};

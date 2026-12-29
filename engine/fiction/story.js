@@ -42,6 +42,7 @@ function cast(w,r){
   const role=visitingCall(w,list,r);
   // The personal discovery must work even when the public question
   // about the old photograph concerns something else in the frame.
+  if(s.show&&role.id==='medal7')return {...role,arrival:'Your class put a handful of pennies into the staff collection. You’re here to help with the surprise and report back to everyone at school.'};
   if(s.show&&role.id==='photograph2')return {...role,coda:'Your mother taps a chipped corner of the step in the old photograph. “There. That cost me a perfectly good heel.”'};
   if(s.show&&role.id==='capsule2')return {...role,coda:'Through her spectacles you make out a tiny line below your grandmother’s name. “Save a place beside me for my grandchild.” You sign.'};
   return role;

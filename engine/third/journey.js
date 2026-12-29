@@ -1,3 +1,4 @@
+import {names} from '../catalog.js';
 import {storage} from './dispatch.js';
 import {time} from '../history.js';
 import {random,upper} from '../random.js';
@@ -71,7 +72,14 @@ function specials(kind,s,r){
   const [id,title,scene,object,shape,trace,action,after]=common.find(row=>row[0]===kind);
   const job={id,title,scene,object,shape,trace,action,after};
   if(s.show){
-    Object.assign(job,appearance(kind,s.show,name));
+    // Everyone in the handling chain can read the gift committee notes.
+    // Cast the honouree from outside that chain on a separate random stream.
+    let recipient=name;
+    if(kind==='medal'){
+      const available=names.filter(n=>n!==s.courier&&!s.people.some(p=>p.name===n));
+      recipient=random('honour/'+v.id+'/'+s.date+'/'+name).pick(available);
+    }
+    Object.assign(job,appearance(kind,s.show,recipient));
     if(kind==='miniature')job.object='tiny replica of the '+p;
   }
   return job;
