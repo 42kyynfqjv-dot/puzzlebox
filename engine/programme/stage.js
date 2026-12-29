@@ -1,6 +1,6 @@
 // Local programme for return visits. One exhibit, occasion and closing moment per line.
 export default `
-theatre|painted orchard arch|the last act in the garden|A boy in the front row spots the one apple the scenery painter has already taken a bite out of.
+theatre|painted orchard arch|the open-air garden comedy|A boy in the front row spots the one apple the scenery painter has already taken a bite out of.
 theatre|velvet train carriage|the railway comedy|As the scenery rolls past the carriage windows, the lady in the fur collar asks to get off at her own house.
 theatre|papier-mâché whale|the sailors’ pantomime|The whale takes a bow. Out of one nostril comes a pair of spectacles someone has been missing all week.
 theatre|gilt dressing mirror|the quick-change revue|In the mirror the duchess notices a familiar moustache. She played the footman in the previous scene.
@@ -8,7 +8,7 @@ theatre|tower with a crooked clock|the understudies’ evening|The smallest unde
 cinema|striped studio aeroplane|the flying pictures festival|The pilot waves from an open cockpit. Below him two boys are pushing the clouds along on wheels.
 cinema|wooden street front|the comedy matinée|A door slams in the picture. The letter box in the wooden door beside the screen falls open a moment later.
 cinema|hand-painted film poster|the colourists’ reunion|An old colourist has brought the blue dress from the poster. In daylight it turns out to be green.
-cinema|velvet foyer settee|the first ushers’ reunion|Three former ushers squeeze back onto the settee. After all these years they still leave room for the tea tray.
+cinema|velvet foyer settee|the reunion of the original ushers|Three former ushers squeeze back onto the settee. After all these years they still leave room for the tea tray.
 cinema|travelling picture van|the village film evening|A white sheet drops down the side of the van. For a little while, the whole village has a front row.
 bandstand|maple bassoon|the woodwind exchange|The bassoon gets the last word. A small dog asleep under the chairs gives a very similar opinion.
 bandstand|painted bass drum|the junior march|On the drum a tiger opens a pink mouth. With each beat the children take a slightly longer step.
@@ -30,7 +30,7 @@ opera|carved gondola|the canal serenade|The gondolier glides across a blue silk 
 opera|peacock headdress|the costume makers’ gala|The peacock turns to show its tail. A whole row of tiny mirrors sends the footlights back at once.
 opera|painted palace gateway|the chorus concert|The chorus comes through the gateway in pairs. The last pair have to turn sideways to let their hats through.
 opera|gilded harp|the garden aria|A moth settles on the harp just in time to hear the line about the butterfly.
-radio|oak wind machine|the polar expedition serial|The actor at the microphone draws his scarf up to his nose. He knows perfectly well the gale is coming from a wooden wheel.
+radio|oak wind machine|the live polar adventure broadcast|The actor at the microphone draws his scarf up to his nose. He knows perfectly well the gale is coming from a wooden wheel.
 radio|painted station clock|the railway comedy broadcast|At the stroke of six the porter calls for the last train. Three people in the audience reach for their coats.
 radio|giant speaking trumpet|the harbour broadcast|One clear call goes down the trumpet. A ferry captain listening at home calls back across his tea table.
 radio|clockwork nightingale|the listeners’ bird concert|A real bird on the studio sill lets the nightingale finish before offering a small correction.
