@@ -6,6 +6,7 @@ import {pathToFileURL} from 'node:url';
 import {gzipSync} from 'node:zlib';
 import {generate} from './engine/generate.js';
 import {illustrate} from './engine/fiction/story.js';
+import {invitation} from './engine/fiction/bills.js';
 import {begin,play,view} from './engine/quiet.js';
 import {checkpoints,acceptsToken,copyProgress} from './engine/checkpoints.js';
 import {atlas} from './engine/second/catalog.js';
@@ -140,7 +141,7 @@ export function app({
         return send(200,gzip?asset.zipped:asset.data,asset.mime,cache);
       }
       if(req.method!=='POST') throw new UserError('Method not allowed.',405);
-      if(path!=='/api/start'&&path!=='/api/play'&&path!=='/api/forget') throw new UserError('Not found.',404);
+      if(path!=='/api/start'&&path!=='/api/play'&&path!=='/api/forget'&&path!=='/api/invitation') throw new UserError('Not found.',404);
       if(['same-site','cross-site'].includes(req.headers['sec-fetch-site'])||(origin&&req.headers.origin&&req.headers.origin!==origin))
         throw new UserError('Open the game on its own site.',403);
       const address=peer(req,trust);
@@ -150,9 +151,20 @@ export function app({
         if(path==='/api/start') {
           limit(buckets,'starts',36,180,clock());
           limit(buckets,'new:'+address,12,30,clock());
+        }else if(path==='/api/invitation'){
+          limit(buckets,'invitations',18,90,clock());
+          limit(buckets,'preview:'+address,8,20,clock());
         }
       }
       const body=await readBody(req);
+      // A link preview must not evict a game or mint a bookmark. Generate
+      // with the same bounded validation as play, including possible redraws.
+      if(path==='/api/invitation'){
+        if(!body||typeof body!=='object'||Array.isArray(body)||!body.seed||
+          Object.keys(body).some(k=>!['v','kinds','seed','length','level','venue'].includes(k)))
+          throw new UserError('Invalid invitation.');
+        return send(200,invitation(generate(body)));
+      }
       const now=clock();
       expire(now);
       if(path==='/api/start') {

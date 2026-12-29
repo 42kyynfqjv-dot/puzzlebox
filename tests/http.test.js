@@ -219,3 +219,40 @@ test('the original crank pin leak stays out of both HTTP payloads',async t=>{
     assert.doesNotMatch(JSON.stringify({...x,rooms:[]}),/Cloakroom/);
   }
 });
+
+test('a shared invitation has only the actual public billing and cannot displace play',async t=>{
+  const {start,post,resume,url}=await serve(t,{maxGames:1});
+  const gameLink={v:'3',venue:'radio',kinds:['keys','maps','order'],level:'classic',length:'regular',seed:'9055C704B6'};
+  const path='/api/invitation';
+  for(const cfg of [settings,{...gameLink,v:'2',venue:undefined},gameLink,{...gameLink,venue:undefined}]){
+    const actual=await start(cfg);
+    const preview=await post(path,cfg);
+    const {site,venue,title,date}=actual.game.case;
+    assert.equal(preview.status,200);
+    assert.equal(typeof preview.hook,'string');
+    const {status,headers,hook,...data}=preview;
+    assert.deepEqual(data,{site,venue,title,date});
+    assert.doesNotMatch(hook,/baffle|order round|cork-lined|release order|Dora|stay fine|herd of cows|Cloakroom|Crank pin/i);
+    if(cfg.venue==='radio'){
+      assert.equal(title,'A Very Short Shower');
+      assert.match(hook,/picnic.*rain/);
+    }
+    assert(!actual.story.arrival.includes(hook));
+    assert.equal((await resume(actual.token)).game.revision,0);
+  }
+  assert.equal((await fetch(url+path)).status,404);
+  for(const bad of [null,[],{...gameLink,v:'4'},{...gameLink,seed:''},{...gameLink,seed:'<b>'},
+      {...gameLink,remember:true},{...gameLink,title:'anything'},{...gameLink,venue:'__proto__'},
+      {...gameLink,kinds:[]},{...gameLink,level:'unknown'},{...gameLink,cmd:'resume'}]){
+    assert.equal((await post(path,bad)).status,400);
+  }
+  assert.equal((await post(path,gameLink,null,{'sec-fetch-site':'cross-site'})).status,403);
+});
+
+test('a burst of invitation views has its own smaller limit and leaves room to play',async t=>{
+  const {post,start}=await serve(t,{clock:()=>123,rateLimit:true});
+  const see=()=>post('/api/invitation',settings);
+  for(let i=0;i<8;i++)assert.equal((await see()).status,200);
+  assert.equal((await see()).status,429);
+  assert.equal((await start()).status,201);
+});

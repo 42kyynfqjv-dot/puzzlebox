@@ -596,3 +596,28 @@ test('new finds precede the dialogue and a repeat inspection preserves it as a m
   });
   assert(checked);
 });
+
+test('all illustrated invitations are brief, clear of the hidden object and suitable for a family',async()=>{
+  const {localBills,events,invitation}=await import('../engine/fiction/bills.js');
+  const hooks=new Set();
+  function check(hook){
+    assert.match(hook,/[?.!“”!]$/);
+    assert(!hooks.has(hook));
+    hooks.add(hook);
+    assert(hook.split(' ').length<=20,hook);
+    assert.doesNotMatch(hook,guide);
+    assert.doesNotMatch(hook,pg);
+    assert.doesNotMatch(hook,/[|{}<>@~]|  /);
+  }
+  assert.deepEqual(new Set(localBills.keys()),new Set(venues.map(v=>v.id)));
+  for(const venue of venues)for(const [story,local] of [['repair',repairs],['witness',witnesses]]){
+    const {title,object}=local.get(venue.id);
+    const {hook}=invitation({config:{v:'3'},setting:{venue,title,story}});
+    assert(!matches(hook,object));
+    assert.equal(hook,localBills.get(venue.id)[story]);
+    check(hook);
+  }
+  assert.deepEqual(new Set(Object.keys(events)),new Set(business.keys()));
+  Object.values(events).forEach(check);
+  assert.equal(hooks.size,220);
+});
